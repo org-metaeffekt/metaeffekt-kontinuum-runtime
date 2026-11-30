@@ -3,11 +3,10 @@ package org.metaeffekt.kontinuum.runtime.models.shared;
 import lombok.Data;
 
 /**
- * Terms metadata service connection and authentication options.
+ * Connection and authentication options for the Terms metadata service.
  */
 @Data
 public class TermsMetadataOptions {
-
     private String password;
     private String userkeysFile;
     private String source = "ae-kosmos";

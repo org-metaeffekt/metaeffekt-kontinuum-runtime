@@ -22,12 +22,26 @@ import java.nio.file.Files;
 @Setter
 public class GenerateGitlabPipelineMojo extends AbstractGeneratePipelineMojo {
 
+    /**
+     * The container image used to run all pipeline jobs. This usually points to
+     * a version of the metaeffekt-kontinuum-runtime container.
+     */
     @Parameter(property = "containerImage", required = true)
     private String containerImage;
 
+    /**
+     * The tag assigned to every GitLab job. This is required if a runner only
+     * picks up jobs with a specific tag.
+     */
     @Parameter(property = "runnerTag")
     private String runnerTag;
 
+    /**
+     * Absolute path to a container patch directory used for development purposes.
+     * The directories and files it contains are copied into the specified container
+     * before each job execution. The patch directory can be treated as the
+     * container's root directory.
+     */
     @Parameter(property = "containerPatchDirectory")
     private String containerPatchDirectory;
 
