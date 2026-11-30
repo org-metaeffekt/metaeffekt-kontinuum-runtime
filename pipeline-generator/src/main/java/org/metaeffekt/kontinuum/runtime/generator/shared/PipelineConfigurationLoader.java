@@ -248,6 +248,11 @@ public class PipelineConfigurationLoader {
             isValid = false;
         }
 
+        if (StringUtils.isBlank(mavenResolver.getArtifactId())) {
+            log.error("Asset {} requires 'mavenResolver.artifactId' to contain an artifact id.", asset);
+            isValid = false;
+        }
+
         if (StringUtils.isBlank(mavenResolver.getArtifactVersion())) {
             log.error("Asset {} requires 'mavenResolver.artifactVersion' to contain a version.", asset);
             isValid = false;

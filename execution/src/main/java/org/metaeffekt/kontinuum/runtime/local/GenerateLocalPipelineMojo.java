@@ -20,6 +20,10 @@ import java.nio.file.Files;
 @Mojo(name = "generate-local-pipeline", defaultPhase = LifecyclePhase.GENERATE_RESOURCES)
 public class GenerateLocalPipelineMojo extends AbstractGeneratePipelineMojo {
 
+    /**
+     * The environment in which the pipeline will run. This can be either UNIX
+     * or WINDOWS.
+     */
     @Parameter(property = "executionEnvironment", defaultValue = "UNIX")
     private LocalConfiguration.ExecutionEnvironment executionEnvironment;
 

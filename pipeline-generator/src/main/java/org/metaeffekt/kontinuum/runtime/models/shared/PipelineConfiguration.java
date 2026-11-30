@@ -25,7 +25,7 @@ public class PipelineConfiguration {
     private List<Dashboard> dashboards;
     private List<Overview> overviews;
     private PortfolioManager portfolioManager;
-    private Options options = new Options(); // Required to gain access to default options
+    private Options options = new Options(); // Object needs to be created for default options.
 
     /**
      * Whether vulnerability enrichment is required by any dashboard or report type.
@@ -211,7 +211,6 @@ public class PipelineConfiguration {
             private String id;
             private String name;
             private String version;
-            private String build;
 
             private List<Asset> assets;
 
