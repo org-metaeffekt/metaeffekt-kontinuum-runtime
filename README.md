@@ -361,11 +361,16 @@ projectProperties:
 | `mavenResolver`     | Conditional | Downloads the asset as a Maven artifact. A top-level asset requires a resolver; a nested asset may omit it.                                    |
 | `containerResolver` | Conditional | Downloads the asset as a container image. A top-level asset requires a resolver; a nested asset may omit it.                                   |
 | `extractionScript`  | No          | Kotlin script applied to the asset inventory.                                                                                                  |
+| `inventory`         | No          | Inventory file name of the asset, used in all stages. Defaults to `<id>-inventory.xlsx`.                                                       |
 | `assets`            | No          | Nested child assets.                                                                                                                           |
 
 Each asset may define at most one resolver. Nested assets inherit `version`, `reference`,
 and `context` from their direct parent when those fields are blank; inheritance cascades
 through all nesting levels. `id`, `name`, `assessmentId`, and resolvers are not inherited.
+
+The `GROUP` stage copies the inventories of all assets of a report into one directory.
+Assets of the same report therefore need different `inventory` names, otherwise they
+overwrite each other.
 
 ##### `urlResolver`
 
@@ -406,8 +411,9 @@ Advanced extraction process for assets requiring additional steps and filtering.
 | Field       | Required       | Description                                                                                        |
 |-------------|----------------|----------------------------------------------------------------------------------------------------|
 | `script`    | Yes | Path to the Kotlin script. Must not be blank.                                                      |
-| `inventory` | No             | Inventory file written by the script. Defaults to `<id>-inventory.xlsx`.                           |
 | `params`    | No             | Map of additional parameters passed to the script. Keys and values must not contain single quotes. |
+
+The script writes the inventory named by the asset's `inventory` field.
 
 #### `reports`
 
