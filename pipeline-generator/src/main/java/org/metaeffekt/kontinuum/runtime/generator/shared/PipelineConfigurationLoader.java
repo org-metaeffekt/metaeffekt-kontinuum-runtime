@@ -248,6 +248,11 @@ public class PipelineConfigurationLoader {
             isValid = false;
         }
 
+        if (StringUtils.isBlank(mavenResolver.getArtifactId())) {
+            log.error("Asset {} requires 'mavenResolver.artifactId' to contain an artifact id.", asset);
+            isValid = false;
+        }
+
         if (StringUtils.isBlank(mavenResolver.getArtifactVersion())) {
             log.error("Asset {} requires 'mavenResolver.artifactVersion' to contain a version.", asset);
             isValid = false;
@@ -507,14 +512,6 @@ public class PipelineConfigurationLoader {
         PipelineConfiguration.Options.GlobalOptions globalOptions = pipelineConfiguration.getOptions().getGlobal();
         if (globalOptions == null) {
             return;
-        }
-
-        if (globalOptions.getEnableResolve() && Objects.nonNull(pipelineConfiguration.getPortfolioManager())) {
-            log.warn("Global Options 'enableResolve' is set to true even though portfolio manager is configured.");
-        }
-
-        if (globalOptions.getEnableScan() && Objects.nonNull(pipelineConfiguration.getPortfolioManager())) {
-            log.warn("Global Options 'enableScan' is set to true even though portfolio manager is configured.");
         }
 
         if (globalOptions.getEnableCycloneDxBom() || globalOptions.getEnableSpdxBom()) {
