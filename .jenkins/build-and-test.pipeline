@@ -22,32 +22,6 @@ pipeline {
             }
         }
 
-        stage('Checkout metaeffekt-kontinuum') {
-            steps {
-                script {
-                    sh 'mkdir -p .metaeffekt-kontinuum'
-                    dir ('.metaeffekt-kontinuum') {
-                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                            git url: 'https://github.com/org-metaeffekt/metaeffekt-kontinuum.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
-                        }
-                    }
-                }
-            }
-        }
-
-        stage('Checkout metaeffekt-workbench') {
-            steps {
-                script {
-                    sh 'mkdir -p .metaeffekt-workbench'
-                    dir ('.metaeffekt-workbench') {
-                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                            git url: 'https://github.com/org-metaeffekt/metaeffekt-workbench.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
-                        }
-                    }
-                }
-            }
-        }
-
         stage('Checkout metaeffekt-core') {
             steps {
                 script {
@@ -92,27 +66,6 @@ pipeline {
             }
         }
 
-        stage('Configure metaeffekt-kontinuum-runtime') {
-            steps {
-                sh 'echo "ae.kontinuum.dir=\\"$(pwd)/.metaeffekt-kontinuum\\"" > .local.properties'
-                sh 'echo "ae.workbench.dir=\\"$(pwd)/.metaeffekt-workbench\\"" >> .local.properties'
-
-                // this is effectively workspace/.vulnerability-mirror_gen7; so next to the jobs workspace; reconsider as shared
-                sh 'echo "vulnerability.mirror.dir=\\"$(dirname $(pwd))/.vulnerability-mirror_gen7\\"" >> .local.properties'
-
-                // specify mirror source
-                sh 'echo "vulnerability.mirror.url=\\"http://ae-scanner/mirror/index/ae-mirror-index_gen7.tar.gz\\"" >> .local.properties'
-
-                // Portfolio Manager Credentials
-                sh 'echo "portfolio.manager.url=\\"https://192.168.178.100:8444\\"" >> .local.properties'
-                sh 'echo "portfolio.manager.client.keystore.password=\\"client-TEST-ks-pw\\"" >> .local.properties'
-                sh 'echo "portfolio.manager.client.truststore.password=\\"client-TEST-ts-pw\\"" >> .local.properties'
-                sh 'echo "portfolio.manager.token=\\"3e6c4faa-4dfc-4bae-b711-22225768274f\\"" >> .local.properties'
-                sh 'echo "tmd.password=EuBsVvcjIElWdXVVtHmPJdsE" >> .local.properties'
-                sh 'echo "tmd.source=ae-kosmos" >> .local.properties'
-            }
-        }
-
         stage('Checkout metaeffekt-vulnerability-correlation') {
             steps {
                 script {
@@ -132,6 +85,53 @@ pipeline {
                         git url: "http://ae-server:7990/scm/ae/metaeffekt-threat-catalog.git", branch: 'main', credentialsId: 'bitbucket-credentials'
                     }
                 }
+            }
+        }
+
+        stage('Checkout metaeffekt-kontinuum') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-kontinuum'
+                    dir ('.metaeffekt-kontinuum') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-kontinuum.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-workbench') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-workbench'
+                    dir ('.metaeffekt-workbench') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-workbench.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Configure metaeffekt-kontinuum-runtime') {
+            steps {
+                sh 'echo "ae.kontinuum.dir=\\"$(pwd)/.metaeffekt-kontinuum\\"" > .local.properties'
+                sh 'echo "ae.workbench.dir=\\"$(pwd)/.metaeffekt-workbench\\"" >> .local.properties'
+
+                // this is effectively workspace/.vulnerability-mirror_gen7; so next to the jobs workspace; reconsider as shared
+                sh 'echo "vulnerability.mirror.dir=\\"$(dirname $(pwd))/.vulnerability-mirror_gen7\\"" >> .local.properties'
+
+                // specify mirror source
+                sh 'echo "vulnerability.mirror.url=\\"http://ae-scanner/mirror/index/ae-mirror-index_gen7.tar.gz\\"" >> .local.properties'
+
+                // Portfolio Manager Credentials
+                sh 'echo "portfolio.manager.url=\\"https://192.168.178.100:8444\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.client.keystore.password=\\"client-TEST-ks-pw\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.client.truststore.password=\\"client-TEST-ts-pw\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.token=\\"3e6c4faa-4dfc-4bae-b711-22225768274f\\"" >> .local.properties'
+                sh 'echo "tmd.password=EuBsVvcjIElWdXVVtHmPJdsE" >> .local.properties'
+                sh 'echo "tmd.source=ae-kosmos" >> .local.properties'
             }
         }
 
