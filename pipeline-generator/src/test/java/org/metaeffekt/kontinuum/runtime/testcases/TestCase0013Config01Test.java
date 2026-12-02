@@ -1,0 +1,64 @@
+package org.metaeffekt.kontinuum.runtime.testcases;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
+import static java.nio.file.Files.size;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Test case 0013 (configuration 01): the inventory of an asset of type {@code cyclonedx} is created by converting the
+ * fetched CycloneDX document.
+ */
+class TestCase0013Config01Test extends AbstractTestCase {
+
+    private static final String POM = "convert/convert_cyclonedx-to-inventory.xml";
+    private static final String BOM = "complex-sample-bom.cdx.json";
+
+    @Test
+    void localPipeline_convertsCycloneDxDocumentToInventory() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        pipeline.step(Stage.FETCH, "download-asset", "sbom")
+                .assertParameter("param.asset.url", "file:" + getTestCaseWorkbenchDir().resolve("boms/" + BOM));
+
+        PipelineStep extraction = pipeline.step(Stage.EXTRACT, "cyclonedx-to-inventory", "sbom");
+        extraction.assertContains(POM);
+        extraction.assertParameter("input.bom.file", stageFile(Stage.FETCH, "sbom", BOM));
+        extraction.assertParameter("output.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
+
+        // the converted inventory is the input of the following stage, and no directory scan runs
+        pipeline.step(Stage.PREPARE, "attach-metadata", "sbom")
+                .assertParameter("input.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
+        assertThrows(AssertionError.class, () -> pipeline.step(Stage.EXTRACT, "scan-directory", "sbom"));
+    }
+
+    @Test
+    void gitlabPipeline_convertsCycloneDxDocumentToInventory() throws IOException {
+        GeneratedPipeline pipeline = generateGitlabPipeline();
+
+        List<List<String>> invocations = pipeline.mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(POM)).toList();
+        assertEquals(1, invocations.size(), pipeline.toString());
+        List<String> lines = invocations.get(0);
+        assertTrue(lines.contains("-Dinput.bom.file='" + stageFile(Stage.FETCH, "sbom", BOM) + "'"), lines.toString());
+        assertTrue(lines.contains("-Doutput.inventory.file='"
+                + stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx") + "'"), lines.toString());
+    }
+
+    @Test
+    @Tag(ROUNDTRIP)
+    void execution_convertsCycloneDxDocumentToInventory() throws Exception {
+        runLocalPipeline();
+
+        Path inventory = stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx");
+        assertFileExists(inventory);
+        assertTrue(size(inventory) > 0, "Inventory expected to be not empty: " + inventory);
+    }
+}
