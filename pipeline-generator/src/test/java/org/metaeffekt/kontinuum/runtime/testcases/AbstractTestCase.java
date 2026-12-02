@@ -72,6 +72,11 @@ abstract class AbstractTestCase {
 
     private static final long TIMEOUT_MINUTES = 10;
 
+    /**
+     * By default, logging to file is activated. Set to <code>false</code> to deactivate file logging and log to console.
+     */
+    private static final boolean LOG_TO_FILE = true;
+
     /** The test case, e.g. {@code tc-0001}. */
     private final String testCaseId;
 
@@ -113,7 +118,6 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(getTestCaseWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .MAVEN_CLI_OPTS("-q")
                 .build();
         String script = new LocalPipeline(loadConfiguration(), localConfiguration).generatePipeline();
         write(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE), script);
@@ -219,23 +223,36 @@ abstract class AbstractTestCase {
 
     private void runScript(Path scriptFile) throws Exception {
         Path logFile = getResultBaseDir().resolve(PIPELINE_LOG_FILE);
-        log.info("Running pipeline script [{}], output is written to [{}].", scriptFile, logFile);
+        if (LOG_TO_FILE) {
+            log.info("Running pipeline script [{}]. Output is written to [{}].", scriptFile, logFile);
+        } else {
+            log.info("Running pipeline script [{}].", scriptFile);
+        }
         Instant start = Instant.now();
-        Process process = new ProcessBuilder(List.of("bash", scriptFile.toString()))
-                .directory(getResultBaseDir().toFile())
-                .redirectErrorStream(true)
-                .redirectOutput(logFile.toFile())
-                .start();
+
+        ProcessBuilder processBuilder = new ProcessBuilder(List.of("bash", scriptFile.toString()))
+            .directory(getResultBaseDir().toFile())
+            .redirectErrorStream(true);
+        if (LOG_TO_FILE) {
+            processBuilder.redirectOutput(logFile.toFile());
+        } else {
+            processBuilder.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        }
+
+        final Process process = processBuilder.start();
 
         if (!process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
             process.destroyForcibly();
             fail("Execution of the pipeline script timed out after " + TIMEOUT_MINUTES + " minutes:\n"
                     + Files.readString(logFile));
         }
+
         log.info("Pipeline script [{}] finished with exit code [{}] in [{}] seconds.",
                 scriptFile, process.exitValue(), Duration.between(start, Instant.now()).toSeconds());
-        assertEquals(0, process.exitValue(),
-                "Execution of the pipeline script failed:\n" + Files.readString(logFile));
+
+        assertEquals(0, process.exitValue(), (LOG_TO_FILE ?
+                "Execution of the pipeline script failed:\n" + Files.readString(logFile) :
+                "Execution of the pipeline script failed."));
     }
 
     private PipelineConfiguration loadConfiguration() {
