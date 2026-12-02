@@ -109,7 +109,7 @@ projectProperties:
 | `reference`        | String | **Yes**  | Path to the reference inventory directory or file relative to the workbench directory.         | Used as an information repository from which information missing in the extracted asset is pulled.                    |
 | `assessmentId`     | String | Optional | Vulnerability assessment identifier.                                                           | Locates manual assessments in the workbench directory: `assessments/<project-name>/<assessmentId>/<context>/context`. |
 | `context`          | String | Optional | Assessment context (e.g., `local`, `remote`).                                                  | Sub-directory qualifier to dynamically resolve context information.                                                   |
-| `type`             | Enum   | Optional | Asset type controlling the extraction: `DEFAULT`, `WINDOWS` or `LINUX`. Defaults to `DEFAULT`. | Selects the extraction processor in the `EXTRACT` stage. See [Asset Types](#24-asset-types-type).                     |
+| `type`             | Enum   | Optional | Asset type controlling the extraction: `DEFAULT`, `WINDOWS`, `LINUX` or `CYCLONEDX`. Defaults to `DEFAULT`. | Selects the extraction processor in the `EXTRACT` stage. See [Asset Types](#24-asset-types-type).                     |
 | `extractionScript` | Object | Optional | Kotlin script applied to the inventory of the asset.                                           | Produces the final inventory of the asset. See [Asset Hierarchies](#25-asset-hierarchies-and-extraction-scripts).     |
 | `inventory`        | String | Optional | File name of the inventory of the asset. Defaults to `<id>-inventory.xlsx`.                    | Names the inventory of the asset in all stages (`<stage>/<asset-id>/<inventory>`). See note below.                    |
 | `assets`           | List   | Optional | Nested list of child assets.                                                                   | Models asset hierarchies. Child assets without a resolver use the inventory of their parent asset.                    |
@@ -208,8 +208,10 @@ The asset type controls how the inventory is extracted from the fetched files in
 | `DEFAULT` | Scans the fetched directory (`extract_scan-directory`).                         |
 | `WINDOWS` | Extracts a Windows appliance extraction archive (`extract_windows-inventory`).  |
 | `LINUX`   | Extracts a Linux appliance extraction archive (`extract_linux-arch-inventory`). |
+| `CYCLONEDX` | Converts a fetched CycloneDX document (JSON/XML) to an inventory (`convert_cyclonedx-to-inventory`). |
 
-`WINDOWS` and `LINUX` are currently only supported in combination with a `urlResolver`.
+`WINDOWS`, `LINUX` and `CYCLONEDX` are currently only supported in combination with a `urlResolver`. For `CYCLONEDX` the
+resolved file must be the CycloneDX document itself; no directory scan is performed.
 
 ---
 
