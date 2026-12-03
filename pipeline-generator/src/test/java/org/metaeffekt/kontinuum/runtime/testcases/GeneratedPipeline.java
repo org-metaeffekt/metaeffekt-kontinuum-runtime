@@ -57,13 +57,35 @@ final class GeneratedPipeline {
     }
 
     /**
+     * Returns the single maven invocation of the given processor pom that passes all given parameters. Works for
+     * local and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the
+     * invocation, including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more
+     * than one.
+     *
+     * @param pom        the processor pom, e.g. {@code report/report_create-document.xml}
+     * @param parameters parameters the invocation must pass, e.g. {@code -Dparam.asset.id='a'}
+     *
+     * @return the invocation
+     */
+    PipelineStep mavenInvocation(String pom, String... parameters) {
+        List<List<String>> matches = mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(pom))
+                .filter(lines -> lines.containsAll(List.of(parameters)))
+                .toList();
+        assertEquals(1, matches.size(), "Expected exactly one invocation of " + pom + " with "
+                                        + List.of(parameters) + ":\n" + content);
+        List<String> lines = matches.get(0);
+        return new PipelineStep(lines.get(0), lines);
+    }
+
+    /**
      * Splits the pipeline into its maven invocations. Each invocation starts with a line beginning with {@code mvn}
      * and continues as long as the previous line ends with a line continuation. The lines are trimmed and stripped of
      * the line continuation, so local and GitLab pipelines yield the same parameter lines.
      *
      * @return the lines of each maven invocation
      */
-    List<List<String>> mavenInvocations() {
+    private List<List<String>> mavenInvocations() {
         List<List<String>> invocations = new ArrayList<>();
         List<String> current = null;
         boolean continued = false;

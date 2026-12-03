@@ -16,6 +16,7 @@ names what it checks:
 | `tc-0002-01`  | The period of cert reports is passed to the report processor.                                    |
 | `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script.     |
 | `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.        |
+| `tc-0005-01`  | The prepared inventory is uploaded to the portfolio manager and the report inventory downloaded. |
 
 Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
 `ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
