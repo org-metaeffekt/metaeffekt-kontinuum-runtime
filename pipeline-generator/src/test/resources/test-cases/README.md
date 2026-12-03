@@ -16,6 +16,14 @@ names what it checks:
 | `tc-0002-01`  | The period of cert reports is passed to the report processor.                                    |
 | `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script.     |
 | `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.        |
+| `tc-0010-01`  | SPDX generation enabled: `inventory-to-spdx` in the prepare and summarize stage.                 |
+| `tc-0010-02`  | SPDX generation disabled, CycloneDX enabled: no SPDX document is created.                        |
+| `tc-0011-01`  | CycloneDX generation enabled: `inventory-to-cyclonedx` in the prepare and summarize stage.       |
+| `tc-0011-02`  | No options: no SBOM is created.                                                                  |
+| `tc-0012-01`  | SBOM generation for an inventory with headers but no content.                                    |
+| `tc-0013-01`  | An asset of type `cyclonedx` is converted to an inventory.                                       |
+| `tc-0013-02`  | A CycloneDX document with an empty components array is converted to an (empty) inventory.        |
+| `tc-0014-01`  | SBOM generation for an inventory with content: the artifacts are in the SPDX and CycloneDX.     |
 
 Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
 `ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
