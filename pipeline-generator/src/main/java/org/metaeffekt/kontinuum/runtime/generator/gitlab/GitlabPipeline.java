@@ -134,7 +134,6 @@ public class GitlabPipeline {
                         }
                         document.blankLine();
                     }
-                    document.line("2>&1 | tee $CI_JOB_NAME.log");
                 }
             }
             generateArtifactsSection(document);
@@ -175,17 +174,16 @@ public class GitlabPipeline {
         }
         document.line(command.toString());
 
-        for (int i = 0; i < nonBlankParams.size(); i++) {
-            ProcessorParameter param = nonBlankParams.get(i);
-            StringBuilder argument = new StringBuilder("-D")
-                    .append(param.getKey())
-                    .append("=")
-                    .append(PosixShellQuoting.quote(param.getValue()));
-            if (i < nonBlankParams.size() - 1) {
-                argument.append(" \\");
-            }
-            document.line(argument.toString());
+        for (ProcessorParameter param : nonBlankParams) {
+            String argument = "-D" +
+                              param.getKey() +
+                              "=" +
+                              PosixShellQuoting.quote(param.getValue()) +
+                              " \\";
+
+            document.line(argument);
         }
+        document.line("2>&1 | tee -a \"$CI_JOB_NAME.log\"");
     }
 
     private void generateStandaloneScriptBlock(LineEmitter document, StandaloneProcessor processor) {
