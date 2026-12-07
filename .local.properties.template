@@ -21,7 +21,7 @@ ae.kosmos.version=0.1.0
 
 # TermsMetaData
 tmd.password=EuBsVvcjIElWdXVVtHmPJdsE
-tmd.userkeys.file=<path-to-workbench/config/kosmos/kosmos.consumer.keys
+tmd.userkeys.file=<path-to-workbench>/config/kosmos/kosmos.consumer.keys
 tmd.source=ae-kosmos
 
 # Docker Build Process

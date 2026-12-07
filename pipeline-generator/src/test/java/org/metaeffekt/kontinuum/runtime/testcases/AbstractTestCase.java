@@ -179,12 +179,14 @@ abstract class AbstractTestCase {
 
     /**
      * Skips the test if no TMD credentials are configured. The processors of license documentations, e.g.
-     * {@code apply-business-case} and {@code aggregate-licenses}, require them.
+     * {@code apply-business-case} and {@code aggregate-licenses}, require them. The keys file must exist, so the
+     * placeholder of the {@code .local.properties.template} skips the test instead of failing the pipeline.
      */
     protected void assumeTmdConfigured() {
-        assumeTrue(TMD_PASSWORD != null && TMD_USERKEYS_FILE != null,
+        boolean keysFileExists = TMD_USERKEYS_FILE != null && Files.isRegularFile(Path.of(TMD_USERKEYS_FILE));
+        assumeTrue(TMD_PASSWORD != null && keysFileExists,
                 "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
-                + " in [" + LOCAL_PROPERTIES_FILE + "].");
+                + " (path of an existing keys file) in [" + LOCAL_PROPERTIES_FILE + "].");
     }
 
     private void runLocalPipeline(Function<GeneratedPipeline, String> toScript) throws Exception {

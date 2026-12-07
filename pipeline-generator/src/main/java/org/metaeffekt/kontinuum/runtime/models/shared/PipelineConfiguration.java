@@ -611,7 +611,6 @@ public class PipelineConfiguration {
         public static class GlobalOptions {
             private Boolean enableSpdxBom = false;
             private Boolean enableCycloneDxBom = false;
-            private Boolean forceDisablePortfolioManager = false;
             private String bomOrganization;
             private String bomOrganizationUrl;
         }

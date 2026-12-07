@@ -457,7 +457,6 @@ options:
 | `enableCycloneDxBom` | Boolean | `false` | Generates a CycloneDX SBOM.                                                          | Creates a CycloneDX Bom.                                    |
 | `bomOrganization`    | String  | None    | Organization used in generated BOMs. Required when either BOM option is enabled.     | Passed as document organization to the SBOM generation.     |
 | `bomOrganizationUrl` | String  | None    | Organization URL used in generated BOMs. Required when either BOM option is enabled. | Passed as document organization URL to the SBOM generation. |
-| `debugParam`         | String  | None    | Optional debug parameter passed to the grouping stage.                               |                                                             |
 
 Local resolving and scanning are not configured here. They are enabled with the plugin parameters
 `overwriteOptions.forceEnableLocalResolve` and `overwriteOptions.forceEnableLocalScan` (see
