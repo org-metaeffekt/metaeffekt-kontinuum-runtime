@@ -2,6 +2,7 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.metaeffekt.core.inventory.processor.reader.InventoryReader;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
@@ -9,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -59,6 +59,7 @@ class TestCase0013Config02Test extends AbstractTestCase {
 
         Path inventory = stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx");
         assertFileExists(inventory);
-        assertTrue(size(inventory) > 0, "Inventory expected to be not empty: " + inventory);
+        assertTrue(new InventoryReader().readInventory(inventory.toFile()).getArtifacts().isEmpty(),
+                "Inventory expected to have no artifacts: " + inventory);
     }
 }
