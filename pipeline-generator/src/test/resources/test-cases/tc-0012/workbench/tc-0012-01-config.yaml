@@ -10,7 +10,13 @@ projectProperties:
       version: "1.0.0"
       reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
       urlResolver:
-        url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx" # empty inventory
+        url: "file:${workspace.dir}/01_extracted/empty-input-inventory.xlsx"
+    - id: "b"
+      name: "Application B"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/non-empty-input-inventory.xlsx"
 options:
   global:
     enableSpdxBom: true
