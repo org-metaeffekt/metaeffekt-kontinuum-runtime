@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -186,7 +187,7 @@ abstract class AbstractTestCase {
                 + " in [" + LOCAL_PROPERTIES_FILE + "].");
     }
 
-    private void runLocalPipeline(Function<GeneratedPipeline, String> script) throws Exception {
+    private void runLocalPipeline(Function<GeneratedPipeline, String> toScript) throws Exception {
         assumeTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
                 "Kontinuum checkout not found at [" + KONTINUUM_DIR + "].");
         if (localPipelineExecuted) {
@@ -199,7 +200,7 @@ abstract class AbstractTestCase {
         localPipelineExecuted = true;
         try {
             Path scriptFile = getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE);
-            write(scriptFile, script.apply(generateLocalPipeline()));
+            write(scriptFile, toScript.apply(generateLocalPipeline()));
             runScript(scriptFile);
         } catch (Exception | AssertionError e) {
             localPipelineFailure = e;
@@ -341,19 +342,17 @@ abstract class AbstractTestCase {
      * runtime. Falls back to a checkout next to the runtime, so setups without the property keep working.
      */
     private static Path resolveKontinuumDir() {
-        String configuredDir = localProperty(KONTINUUM_DIR_PROPERTY);
-        if (configuredDir == null) {
-            return Path.of(DEFAULT_KONTINUUM_DIR).toAbsolutePath().normalize();
-        }
-        return Path.of(configuredDir).toAbsolutePath().normalize();
+        String dir = Objects.requireNonNullElse(localProperty(KONTINUUM_DIR_PROPERTY), DEFAULT_KONTINUUM_DIR);
+        return Path.of(dir).toAbsolutePath().normalize();
     }
 
     /**
      * Returns a property of the {@code .local.properties}, or {@code null} if it is not set or empty.
      */
     private static String localProperty(String key) {
+        String value = StringUtils.trim(LOCAL_PROPERTIES.getProperty(key));
         // values in .local.properties may be quoted
-        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(LOCAL_PROPERTIES.getProperty(key)), '"'));
+        return StringUtils.trimToNull(StringUtils.unwrap(value, '"'));
     }
 
     private static Properties readLocalProperties() {

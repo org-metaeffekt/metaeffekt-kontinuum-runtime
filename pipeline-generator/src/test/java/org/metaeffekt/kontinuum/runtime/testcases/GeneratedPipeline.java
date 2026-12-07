@@ -59,8 +59,9 @@ final class GeneratedPipeline {
         if (next == steps.size()) {
             return content;
         }
-        int lastStart = content.indexOf(last.header());
-        return content.substring(0, content.indexOf(steps.get(next).header(), lastStart + last.header().length()));
+        int lastHeaderEnd = content.indexOf(last.header()) + last.header().length();
+        int nextHeaderStart = content.indexOf(steps.get(next).header(), lastHeaderEnd);
+        return content.substring(0, nextHeaderStart);
     }
 
     /**
@@ -112,7 +113,7 @@ final class GeneratedPipeline {
 
         for (String line : content.lines().toList()) {
             String trimmed = line.trim();
-            if (continued && current != null) {
+            if (continued) {
                 current.add(stripContinuation(trimmed));
             } else if (trimmed.startsWith("mvn ")) {
                 current = new ArrayList<>();
@@ -137,7 +138,7 @@ final class GeneratedPipeline {
      */
     private void assertHasSteps() {
         assertFalse(steps.isEmpty(), "The pipeline has no step headers. Only local pipelines are split into steps, "
-                                     + "use mavenInvocations() for GitLab pipelines.");
+                                     + "use mavenInvocation(...) for GitLab pipelines.");
     }
 
     /**
@@ -163,7 +164,8 @@ final class GeneratedPipeline {
     }
 
     /**
-     * A step of a local pipeline: the header line and the lines of the processor invocation.
+     * A step of a local pipeline or a maven invocation of a local or GitLab pipeline: the header line and the lines of
+     * the processor invocation.
      */
     record PipelineStep(String header, List<String> lines) {
 
