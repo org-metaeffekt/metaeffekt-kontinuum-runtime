@@ -44,6 +44,26 @@ final class GeneratedPipeline {
     }
 
     /**
+     * Returns the local pipeline up to and including the given step, so a roundtrip can stop before steps it cannot
+     * execute. Fails the test if there is no such step or more than one.
+     *
+     * @param stage       the stage of the last step
+     * @param processorId the id of the processor of the last step
+     * @param context     the asset id, the report group or {@code pipeline}
+     *
+     * @return the script up to the header of the following step
+     */
+    String until(Stage stage, String processorId, String context) {
+        PipelineStep last = step(stage, processorId, context);
+        int next = steps.indexOf(last) + 1;
+        if (next == steps.size()) {
+            return content;
+        }
+        int lastStart = content.indexOf(last.header());
+        return content.substring(0, content.indexOf(steps.get(next).header(), lastStart + last.header().length()));
+    }
+
+    /**
      * Fails the test if the local pipeline contains a step of the given stage.
      *
      * @param stage the stage that must not have steps

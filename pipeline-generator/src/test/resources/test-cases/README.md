@@ -17,18 +17,25 @@ names what it checks:
 | `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script.     |
 | `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.        |
 | `tc-0005-01`  | The prepared inventory is uploaded to the portfolio manager and the report inventory downloaded. |
+| `tc-0006-01`  | The sources of a license documentation are aggregated from the merged inventory.                 |
+| `tc-0007-01`  | The licenses of an initial license documentation are aggregated from the merged inventory.       |
 
 Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
 `ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
 runtime at `../../metaeffekt-kontinuum` is used. Generation tests run without it, and the files referenced by their
 configuration do not need to exist.
 
-Roundtrip tests are tagged with `@Tag(ROUNDTRIP)` (tag `roundtrip`). They run by default and can be excluded or run on
-their own:
+Roundtrip tests of license documentations also require the TMD credentials `tmd.password` and `tmd.userkeys.file`
+(absolute path of the keys file) in the `.local.properties` and are skipped without them. The first run downloads the
+TMD artifact from the metaeffekt Maven repository. A roundtrip may stop after a given step, e.g. before the document
+generation, which requires the report templates of a workbench.
+
+Roundtrip tests are tagged with `@Tag(ROUNDTRIP)` (tag `roundtrip`). They are excluded by default and run with the
+profile `roundtrip-tests`, as in Jenkins, together with all other tests or on their own:
 
 ```
-mvn -pl pipeline-generator test -DexcludedGroups=roundtrip
-mvn -pl pipeline-generator test -Dgroups=roundtrip
+mvn -pl pipeline-generator test -Proundtrip-tests
+mvn -pl pipeline-generator test -Proundtrip-tests -DincludedTestGroups=roundtrip
 ```
 
 ## Naming

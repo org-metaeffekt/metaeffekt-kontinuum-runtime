@@ -615,7 +615,6 @@ public class PipelineConfiguration {
             private Boolean enableSpdxBom = false;
             private Boolean enableCycloneDxBom = false;
             private Boolean forceDisablePortfolioManager = false;
-            private String debugParam;
             private String bomOrganization;
             private String bomOrganizationUrl;
         }

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -38,7 +39,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * are replaced with absolute paths. The tests generate the local or GitLab pipeline from this resolved copy and check
  * it with {@link GeneratedPipeline}. Roundtrip tests (tagged {@value #ROUNDTRIP}) also execute the local pipeline. It
  * is executed from the result directory, not from the workbench, so paths must not work by accident. Roundtrips
- * require a Kontinuum checkout and are skipped otherwise.
+ * require a Kontinuum checkout, roundtrips of license documentations also TMD credentials, and are skipped otherwise.
  * <p>
  * One instance is used for all tests of a class, so the local pipeline is executed at most once and all roundtrip
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
@@ -50,7 +51,7 @@ abstract class AbstractTestCase {
 
     /**
      * Tag of the tests that execute the local pipeline. Roundtrips take long and require a Kontinuum checkout, so they
-     * can be excluded ({@code -DexcludedGroups=roundtrip}) or run on their own ({@code -Dgroups=roundtrip}).
+     * only run with the profile {@code roundtrip-tests} ({@code -Proundtrip-tests}).
      */
     protected static final String ROUNDTRIP = "roundtrip";
 
@@ -62,9 +63,16 @@ abstract class AbstractTestCase {
     private static final Path SHARED_WORKBENCH_DIR = TEST_CASES_BASE_DIR.resolve("shared").resolve("workbench");
 
     private static final Path LOCAL_PROPERTIES_FILE = Path.of("../.local.properties").toAbsolutePath().normalize();
+    private static final Properties LOCAL_PROPERTIES = readLocalProperties();
+
     private static final String KONTINUUM_DIR_PROPERTY = "ae.kontinuum.dir";
     private static final String DEFAULT_KONTINUUM_DIR = "../../metaeffekt-kontinuum";
     private static final Path KONTINUUM_DIR = resolveKontinuumDir();
+
+    private static final String TMD_PASSWORD_PROPERTY = "tmd.password";
+    private static final String TMD_USERKEYS_FILE_PROPERTY = "tmd.userkeys.file";
+    private static final String TMD_PASSWORD = localProperty(TMD_PASSWORD_PROPERTY);
+    private static final String TMD_USERKEYS_FILE = localProperty(TMD_USERKEYS_FILE_PROPERTY);
 
     private static final String LOCAL_PIPELINE_FILE = "pipeline.sh";
     private static final String GITLAB_PIPELINE_FILE = "gitlab-ci.yml";
@@ -102,7 +110,8 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Generates the local pipeline script of the configuration and writes it to the result directory.
+     * Generates the local pipeline script of the configuration and writes it to the result directory. The TMD
+     * credentials of the {@code .local.properties} are passed, so the script contains them if they are configured.
      *
      * @return the generated script
      *
@@ -114,6 +123,8 @@ abstract class AbstractTestCase {
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .MAVEN_CLI_OPTS("-q")
+                .TMD_PASSWORD(TMD_PASSWORD)
+                .TMD_USERKEYS_FILE(TMD_USERKEYS_FILE)
                 .build();
         String script = new LocalPipeline(loadConfiguration(), localConfiguration).generatePipeline();
         write(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE), script);
@@ -147,6 +158,35 @@ abstract class AbstractTestCase {
      * @throws Exception if the pipeline cannot be generated or executed
      */
     protected void runLocalPipeline() throws Exception {
+        runLocalPipeline(GeneratedPipeline::toString);
+    }
+
+    /**
+     * Like {@link #runLocalPipeline()}, but executes the local pipeline only up to and including the given step. Used
+     * when later steps require resources the test case does not provide, e.g. the report templates required by the
+     * document generation.
+     *
+     * @param stage       the stage of the last executed step
+     * @param processorId the id of the processor of the last executed step
+     * @param context     the asset id, the report group or {@code pipeline}
+     *
+     * @throws Exception if the pipeline cannot be generated or executed
+     */
+    protected void runLocalPipelineUntil(Stage stage, String processorId, String context) throws Exception {
+        runLocalPipeline(pipeline -> pipeline.until(stage, processorId, context));
+    }
+
+    /**
+     * Skips the test if no TMD credentials are configured. The processors of license documentations, e.g.
+     * {@code apply-business-case} and {@code aggregate-licenses}, require them.
+     */
+    protected void assumeTmdConfigured() {
+        assumeTrue(TMD_PASSWORD != null && TMD_USERKEYS_FILE != null,
+                "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
+                + " in [" + LOCAL_PROPERTIES_FILE + "].");
+    }
+
+    private void runLocalPipeline(Function<GeneratedPipeline, String> script) throws Exception {
         assumeTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
                 "Kontinuum checkout not found at [" + KONTINUUM_DIR + "].");
         if (localPipelineExecuted) {
@@ -158,8 +198,9 @@ abstract class AbstractTestCase {
 
         localPipelineExecuted = true;
         try {
-            generateLocalPipeline();
-            runScript(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE));
+            Path scriptFile = getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE);
+            write(scriptFile, script.apply(generateLocalPipeline()));
+            runScript(scriptFile);
         } catch (Exception | AssertionError e) {
             localPipelineFailure = e;
             throw e;
@@ -300,12 +341,19 @@ abstract class AbstractTestCase {
      * runtime. Falls back to a checkout next to the runtime, so setups without the property keep working.
      */
     private static Path resolveKontinuumDir() {
-        // values in .local.properties may be quoted
-        String configuredDir = StringUtils.unwrap(StringUtils.trim(readLocalProperties().getProperty(KONTINUUM_DIR_PROPERTY)), '"');
-        if (StringUtils.isEmpty(configuredDir)) {
+        String configuredDir = localProperty(KONTINUUM_DIR_PROPERTY);
+        if (configuredDir == null) {
             return Path.of(DEFAULT_KONTINUUM_DIR).toAbsolutePath().normalize();
         }
         return Path.of(configuredDir).toAbsolutePath().normalize();
+    }
+
+    /**
+     * Returns a property of the {@code .local.properties}, or {@code null} if it is not set or empty.
+     */
+    private static String localProperty(String key) {
+        // values in .local.properties may be quoted
+        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(LOCAL_PROPERTIES.getProperty(key)), '"'));
     }
 
     private static Properties readLocalProperties() {

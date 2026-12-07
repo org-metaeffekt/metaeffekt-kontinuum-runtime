@@ -180,8 +180,8 @@ public class GroupStageHandler implements AssetStageHandler {
         processor.setProcessorParameter(ENV_TMD_SOURCE, context.getEnvironment().TMD_SOURCE);
         processor.setProcessorParameter(PARAM_LANGUAGE_MODE, locale.getIdentifier());
         processor.setProcessorParameter(PARAM_REFERENCE_INVENTORY_DIR,
-                                        context.getEnvironment().getWorkbenchDirNormalized() +
-                                        context.getConfiguration().getOptions().getGlobal().getDebugParam());
+                                        context.getAsset().getReferenceDir(
+                                                context.getEnvironment().getWorkbenchDirNormalized()));
 
         return processor;
     }
