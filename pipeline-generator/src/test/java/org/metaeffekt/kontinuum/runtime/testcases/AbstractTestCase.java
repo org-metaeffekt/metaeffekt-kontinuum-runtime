@@ -13,6 +13,7 @@ import org.metaeffekt.kontinuum.runtime.models.gitlab.GitlabConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.models.shared.TermsMetadataOptions;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -124,8 +125,7 @@ abstract class AbstractTestCase {
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .MAVEN_CLI_OPTS("-q")
-                .TMD_PASSWORD(TMD_PASSWORD)
-                .TMD_USERKEYS_FILE(TMD_USERKEYS_FILE)
+                .termsMetadataOptions(termsMetadataOptions())
                 .build();
         String script = new LocalPipeline(loadConfiguration(), localConfiguration).generatePipeline();
         write(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE), script);
@@ -330,6 +330,16 @@ abstract class AbstractTestCase {
 
     private Path getResultWorkspaceDir() {
         return getResultBaseDir().resolve("workspace");
+    }
+
+    /**
+     * Returns the TMD credentials of the {@code .local.properties}. The source keeps its default.
+     */
+    private static TermsMetadataOptions termsMetadataOptions() {
+        TermsMetadataOptions options = new TermsMetadataOptions();
+        options.setPassword(TMD_PASSWORD);
+        options.setUserkeysFile(TMD_USERKEYS_FILE);
+        return options;
     }
 
     private static void write(Path file, String content) throws IOException {
