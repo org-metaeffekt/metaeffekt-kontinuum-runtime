@@ -1,0 +1,16 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# The CycloneDX document has an empty components array, the converted inventory must still be created.
+projectProperties:
+  project:
+    id: "tc-0013"
+    name: "Test Case #0013"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "sbom"
+      name: "SBOM Application"
+      version: "1.0.0"
+      type: "CYCLONEDX"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workbench.dir}/boms/empty-components-bom.cdx.json"

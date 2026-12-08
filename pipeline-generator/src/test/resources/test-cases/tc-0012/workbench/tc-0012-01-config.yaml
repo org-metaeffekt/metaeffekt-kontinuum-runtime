@@ -1,0 +1,25 @@
+projectProperties:
+  project:
+    id: "tc-0012"
+    name: "Test Case #0012"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/empty-input-inventory.xlsx"
+    - id: "b"
+      name: "Application B"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/non-empty-input-inventory.xlsx"
+options:
+  global:
+    enableSpdxBom: true
+    enableCycloneDxBom: true
+    bomOrganization: "Test Organization"
+    bomOrganizationUrl: "https://example.com"
