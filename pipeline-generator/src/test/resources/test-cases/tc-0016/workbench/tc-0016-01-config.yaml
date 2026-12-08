@@ -1,0 +1,42 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# Reports of all vulnerability types for a single asset: a vulnerability report in two languages and a cert report. The pipeline is executed, which needs the vulnerability mirror.
+projectProperties:
+  project:
+    id: "tc-0016"
+    name: "Test Case #0016"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      assessmentId: "tc-0016"
+      context: "local"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/importer-service-inventory.xlsx"
+
+reports:
+  - id: "vr"
+    assetIds: [ "a" ]
+    types: [ "VR" ]
+    locales: [ "en_US", "de_DE" ]
+    organization: "metaeffekt"
+    classificationRating: "DEFAULT"
+    controlRating: "DEFAULT"
+    productName: "Application A"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+    overviewAdvisors: [ "CERT_FR" ]
+  - id: "cr"
+    assetIds: [ "a" ]
+    types: [ "CR" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "Application A"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+
+options:
+  enrichment:
+    securityPolicyFile: "${shared.workbench.dir}/policies/security-policy/security-policy.json"
