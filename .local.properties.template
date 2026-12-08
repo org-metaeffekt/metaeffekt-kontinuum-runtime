@@ -21,6 +21,7 @@ ae.kosmos.version=0.1.0
 
 # TermsMetaData
 tmd.password=
+tmd.userkeys.file=
 tmd.source=kosmos
 
 # Docker Build Process
