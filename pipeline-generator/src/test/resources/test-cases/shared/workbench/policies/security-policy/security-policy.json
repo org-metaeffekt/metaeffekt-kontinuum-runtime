@@ -1,0 +1,129 @@
+{
+  "name": "Workbench Security Policy Configuration",
+  "description": "See the security-policy.md file for more details on what configurations to activate in what cases.",
+  "version": "1",
+  "configurations": [
+    {
+      "id": "assessment_enrichment_configuration",
+      "configuration": {
+        "insignificantThreshold": 7.0,
+        "includeScoreThreshold": -1.0,
+        "vulnerabilityStatusDisplayMapperName": "unmodified",
+        "priorityScoreConfiguration": {
+          "vulnerabilityStatus": {
+            "set": {
+              "void": 0.0,
+              "not applicable": 0.0
+            },
+            "add": {
+              "applicable": 0.5
+            }
+          },
+          "epss": {
+            "min": 0.5,
+            "f": 0.0,
+            "F": 0.0
+          },
+          "kev": {
+            "exploit": 0.0,
+            "ransomware": 0.0
+          },
+          "eol": {
+            "noExtendedSupport": {
+              "supportValid": 0.0,
+              "supportEndingSoon": 1.0,
+              "supportExpired": 1.5
+            },
+            "extendedSupport": {
+              "supportValid": 0.0,
+              "supportEndingSoon": 0.5,
+              "extendedSupportValid": 1.0,
+              "extendedSupportEndingSoon": 1.2,
+              "extendedSupportExpired": 1.5
+            }
+          },
+          "threat": {
+            "relatedToWeight": 0.5,
+            "scale": 1.5,
+            "active": true,
+            "max": 2
+          },
+          "exploitability": {
+            "active": true,
+            "labels": {
+              "Undefined": 0,
+              "Not Evident": 0,
+              "Unconfirmed": 1,
+              "Evident": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "base_configuration",
+      "configuration": {
+        "insignificantThreshold": 0.0,
+        "vulnerabilityStatusDisplayMapperName": "abstracted",
+        "includeVulnerabilitiesWithAdvisoryProviders": [ { "src": "CERT_FR", "impl": "CERT_FR", "st": "sa" } ]
+      }
+    },
+    {
+      "id": "vulnerability_configuration",
+      "extends": [ "base_configuration" ],
+      "configuration": {
+        "priorityScoreConfiguration": {
+          "vulnerabilityStatus": {
+            "set": {
+              "void": 0.0,
+              "not applicable": 0.0
+            },
+            "add": {
+              "applicable": 0.5
+            }
+          },
+          "eol": {
+            "noExtendedSupport": {
+              "supportValid": 0.0,
+              "supportEndingSoon": 1.0,
+              "supportExpired": 1.5
+            },
+            "extendedSupport": {
+              "supportValid": 0.0,
+              "supportEndingSoon": 0.5,
+              "extendedSupportValid": 1.0,
+              "extendedSupportEndingSoon": 1.2,
+              "extendedSupportExpired": 1.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cert_configuration",
+      "extends": [ "base_configuration" ],
+      "configuration": {
+        "includeAdvisoryProviders": [ { "src": "CERT_FR", "impl": "CERT_FR", "st": "sa" } ],
+        "generateOverviewTablesForAdvisories": [ { "src": "CERT_FR", "impl": "CERT_FR", "st": "sa" } ],
+        "includeAdvisoryTypes": [ "alert", "news", "notice" ]
+      }
+    },
+    {
+      "id": "cert_extended_configuration",
+      "extends": [ "cert_configuration" ],
+      "configuration": {
+        "includeVulnerabilitiesWithAdvisoryReviewStatus": [ "new", "in review", "reviewed" ]
+      }
+    },
+    {
+      "id": "summary-report-overall",
+      "configuration": {
+        "vulnerabilityStatusDisplayMapperName": "default",
+        "includeAdvisoryTypes": [
+          "alert",
+          "news"
+        ]
+      }
+    }
+  ]
+}
