@@ -16,6 +16,11 @@ names what it checks:
 | `tc-0002-01`  | The period of cert reports is passed to the report processor.                                    |
 | `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script.     |
 | `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.        |
+| `tc-0015-01`  | A vulnerability report (VR) in English for a single asset (needs the vulnerability mirror).      |
+| `tc-0016-01`  | VR (English and German) and CR for a single asset, checked in both pipelines and executed.       |
+| `tc-0017-01`  | VR and CR for two assets in one report entry, and a second entry for one asset.                 |
+| `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).                  |
+| `tc-0019-01`  | VSR for a single asset.                                                                          |
 
 Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
 `ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
