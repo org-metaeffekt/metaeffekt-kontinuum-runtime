@@ -30,4 +30,4 @@ reports:
 
 options:
   enrichment:
-    securityPolicyFile: "${shared.workbench.dir}/policies/security-policy/security-policy.json"
+    securityPolicyFile: "policies/security-policy/security-policy.json"

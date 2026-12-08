@@ -18,7 +18,6 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -71,7 +69,7 @@ abstract class AbstractTestCase {
     private static final Path KONTINUUM_DIR = resolveKontinuumDir();
 
     private static final String WORKBENCH_DIR_PROPERTY = "ae.workbench.dir";
-    private static final Path EXTERNAL_WORKBENCH_DIR = resolveExternalWorkbenchDir();
+    private static final Path WORKBENCH_CHECKOUT_DIR = resolveWorkbenchCheckoutDir();
 
     // The vulnerability mirror shared by all test cases. It is kept between runs, as only the result directories of the
     // configurations are cleaned. The pipeline step mirror_download-index fills it and updates it when it is outdated.
@@ -186,7 +184,7 @@ abstract class AbstractTestCase {
 
         localPipelineExecuted = true;
         try {
-            generateLocalPipeline(hasReports() ? composeWorkbenchWithReportTemplates() : getTestCaseWorkbenchDir());
+            generateLocalPipeline(hasReports() ? requireWorkbenchCheckout() : getTestCaseWorkbenchDir());
             runScript(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE));
         } catch (Exception | AssertionError e) {
             localPipelineFailure = e;
@@ -200,50 +198,16 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Creates the workbench of a pipeline that generates reports: the shared workbench, the workbench of the test
-     * case and the report templates of the workbench configured by {@code ae.workbench.dir}. The report build writes generated files into
-     * the template directory, so the templates are copied to the result directory and the workbench of the test case
-     * and the configured workbench stay unchanged. Skips the test if no templates are available.
-     *
-     * @return the composed workbench directory in the result directory
-     *
-     * @throws IOException if the workbench cannot be composed
+     * Returns the workbench of a pipeline that generates reports: the checkout configured by {@code ae.workbench.dir},
+     * which provides the report templates, descriptors and policies, as for a real project. The configuration and the
+     * inputs of the test case are referenced by absolute paths. The report build writes into git-ignored
+     * directories of the checkout. Skips the test if no checkout with report templates is available.
      */
-    private Path composeWorkbenchWithReportTemplates() throws IOException {
-        Path templates = EXTERNAL_WORKBENCH_DIR == null ? null : EXTERNAL_WORKBENCH_DIR.resolve("templates");
-        assumeTrue(templates != null && Files.isRegularFile(templates.resolve("report-template/pom.xml")),
-                "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench with templates.");
-
-        Path composed = getResultBaseDir().resolve("workbench");
-        FileUtils.deleteDirectory(composed.toFile());
-        copyDirectory(SHARED_WORKBENCH_DIR, composed);
-        copyDirectory(getTestCaseWorkbenchDir(), composed);
-        copyDirectory(templates, composed.resolve("templates"));
-        return composed;
-    }
-
-    /** Copies a directory, without the build output ({@code target}) of an earlier run. */
-    private static void copyDirectory(Path source, Path target) throws IOException {
-        try (Stream<Path> paths = Files.walk(source)) {
-            for (Path path : (Iterable<Path>) paths.filter(p -> !isInTargetDir(source, p))::iterator) {
-                Path destination = target.resolve(source.relativize(path).toString());
-                if (Files.isDirectory(path)) {
-                    Files.createDirectories(destination);
-                } else {
-                    Files.createDirectories(destination.getParent());
-                    Files.copy(path, destination, StandardCopyOption.REPLACE_EXISTING);
-                }
-            }
-        }
-    }
-
-    private static boolean isInTargetDir(Path root, Path path) {
-        for (Path element : root.relativize(path)) {
-            if (element.toString().equals("target")) {
-                return true;
-            }
-        }
-        return false;
+    private Path requireWorkbenchCheckout() {
+        assumeTrue(WORKBENCH_CHECKOUT_DIR != null
+                        && Files.isRegularFile(WORKBENCH_CHECKOUT_DIR.resolve("templates/report-template/pom.xml")),
+                "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
+        return WORKBENCH_CHECKOUT_DIR;
     }
 
     protected Path getTestCaseWorkbenchDir() {
@@ -391,10 +355,10 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Returns the workbench configured by {@code ae.workbench.dir} in the {@code .local.properties} of the runtime, or
-     * null if there is none. Report tests take the report templates from it.
+     * Returns the workbench checkout configured by {@code ae.workbench.dir} in the {@code .local.properties} of the runtime, or
+     * null if there is none. Report roundtrips use it as their workbench.
      */
-    private static Path resolveExternalWorkbenchDir() {
+    private static Path resolveWorkbenchCheckoutDir() {
         String configuredDir = StringUtils.unwrap(
                 StringUtils.trim(readLocalProperties().getProperty(WORKBENCH_DIR_PROPERTY)), '"');
         return StringUtils.isEmpty(configuredDir) ? null : Path.of(configuredDir).toAbsolutePath().normalize();
