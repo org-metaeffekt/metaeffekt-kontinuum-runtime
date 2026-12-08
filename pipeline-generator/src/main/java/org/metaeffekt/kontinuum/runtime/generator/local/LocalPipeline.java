@@ -12,6 +12,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Maven
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.ProcessorParameter;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.StandaloneProcessor;
+import org.metaeffekt.kontinuum.runtime.placeholder.DeferredPlaceholder;
 
 import java.util.List;
 
@@ -60,7 +61,14 @@ public class LocalPipeline {
     public String generatePipeline() {
         generateHeader();
         generateProcessorSteps();
-        return scriptDocument.toString();
+
+        String script = scriptDocument.toString();
+        List<String> keys = DeferredPlaceholder.keys(script);
+        if (!keys.isEmpty()) {
+            throw new IllegalStateException(
+                    "Sensitive placeholder(s) " + keys + " must be resolved before generating a local pipeline.");
+        }
+        return script;
     }
 
     private void generateHeader() {
