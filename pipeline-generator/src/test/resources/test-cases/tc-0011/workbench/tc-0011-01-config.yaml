@@ -1,0 +1,31 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# The pipelines of this test case are only generated, not executed; referenced files do not need to exist.
+# CycloneDX generation is enabled: every asset gets a CycloneDX document in the prepare and in the summarize stage.
+projectProperties:
+  project:
+    id: "tc-0011"
+    name: "Test Case #0011"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    # default inventory name (a-inventory.xlsx)
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx"
+    # inventory name configured on asset level
+    - id: "b"
+      name: "Application B"
+      version: "2.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      inventory: "my-b-inventory.xlsx"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx"
+
+options:
+  global:
+    enableCycloneDxBom: true
+    bomOrganization: "Test Organization"
+    bomOrganizationUrl: "https://example.com"

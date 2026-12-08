@@ -67,6 +67,29 @@ class ExtractStageHandlerTest {
     }
 
     @Test
+    void cyclonedxAssetTypeUsesCyclonedxToInventoryConversion() {
+        asset.setType(AssetType.CYCLONEDX);
+
+        handler.process(context);
+
+        assertEquals("cyclonedx-to-inventory", extraction().getId());
+        assertEquals("convert/convert_cyclonedx-to-inventory.xml", extraction().getPomLocation());
+    }
+
+    @Test
+    void cyclonedxConversionSetsParametersAndCurrentInventory() {
+        asset.setType(AssetType.CYCLONEDX);
+
+        handler.process(context);
+
+        assertEquals(1, context.getProcessors().size());
+        assertTrue(param(INPUT_BOM_FILE).endsWith("/sample-extract.tar"));
+        assertTrue(param(OUTPUT_INVENTORY_FILE).endsWith("/" + asset.getId() + "-inventory.xlsx"));
+        assertEquals(param(OUTPUT_INVENTORY_FILE), context.getCurrentInventoryFile());
+        assertTrue(param(OUTPUT_INVENTORY_FILE).startsWith(context.getCurrentInventoryDir()));
+    }
+
+    @Test
     void applianceExtractionSetsRequiredParameters() {
         asset.setType(AssetType.WINDOWS);
 

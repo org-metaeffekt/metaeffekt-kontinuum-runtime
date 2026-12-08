@@ -1,0 +1,476 @@
+{
+  "$schema": "http://cyclonedx.org",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T10:30:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "Anchore, Inc.",
+          "name": "syft",
+          "version": "1.14.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "Jane Doe",
+        "email": "jane.doe@example.com",
+        "phone": "+1-555-0199"
+      }
+    ],
+    "component": {
+      "bom-ref": "pkg:oci/acme-checkout-service@2.4.1?repository_url=://example.com",
+      "type": "container",
+      "name": "acme-checkout-service",
+      "group": "com.fasterxml.jackson.core",
+      "version": "2.4.1",
+      "description": "Core payment and checkout microservice for Acme E-Commerce Platform",
+      "supplier": {
+        "name": "Acme Corp",
+        "url": [
+          "https://example.com"
+        ],
+        "contact": [
+          {
+            "name": "Acme Security Team",
+            "email": "security@://example.com"
+          }
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:oci/acme-checkout-service@2.4.1?repository_url=://example.com",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://jira.://example.com/projects/CHK"
+        }
+      ],
+      "properties": [
+        {
+          "name": "acme:team",
+          "value": "payments-core"
+        },
+        {
+          "name": "acme:environment",
+          "value": "production"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:deb/debian/debian@12.7?arch=amd64",
+      "type": "operating-system",
+      "name": "debian",
+      "version": "12.7",
+      "description": "Debian GNU/Linux 12 (bookworm)",
+      "cpe": "cpe:2.3:o:debian:debian_linux:12.7:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/debian/debian@12.7?arch=amd64",
+      "swid": {
+        "tagId": "debian-12.7",
+        "name": "Debian",
+        "version": "12.7"
+      }
+    },
+    {
+      "bom-ref": "pkg:deb/debian/openssl@3.0.14-1~deb12u2?arch=amd64",
+      "type": "library",
+      "publisher": "Debian OpenSSL Team",
+      "name": "openssl",
+      "version": "3.0.14-1~deb12u2",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://apache.org"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:openssl:openssl:3.0.14:*:*:*:*:*:*:*",
+      "purl": "pkg:deb/debian/openssl@3.0.14-1~deb12u2?arch=amd64"
+    },
+    {
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4",
+      "type": "framework",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-web",
+      "version": "3.3.4",
+      "description": "Starter for building web, including RESTful, applications using Spring MVC",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a3b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://spring.io"
+        },
+        {
+          "type": "distribution",
+          "url": "https://maven.org"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.17.2",
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-databind",
+      "version": "2.17.2",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "(Apache-2.0 OR LGPL-2.1-only)"
+        }
+      ],
+      "cpe": "cpe:2.3:a:fasterxml:jackson-databind:2.17.2:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.17.2"
+    },
+    {
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+      "type": "library",
+      "group": "org.apache.logging.log4j",
+      "name": "log4j-core",
+      "version": "2.14.1",
+      "description": "The Apache Log4j Implementation (Included intentionally for vulnerability testing)",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:apache:log4j:2.14.1:*:*:*:*:*:*:*",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"
+    },
+    {
+      "bom-ref": "pkg:npm/lodash@4.17.20",
+      "type": "library",
+      "name": "lodash",
+      "version": "4.17.20",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:lodash:lodash:4.17.20:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/lodash@4.17.20"
+    },
+    {
+      "bom-ref": "custom-internal-crypto-lib@1.0.0",
+      "type": "library",
+      "name": "acme-internal-crypto",
+      "version": "1.0.0",
+      "description": "Proprietary cryptographic wrapper without a public PURL",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Acme Proprietary Commercial License",
+            "text": {
+              "contentType": "text/plain",
+              "encoding": "base64",
+              "content": "Q29weXJpZ2h0IChjKSAyMDI2IEFjbWUgQ29ycC4gQWxsIHJpZ2h0cyByZXNlcnZlZC4="
+            }
+          }
+        }
+      ],
+      "components": [
+        {
+          "bom-ref": "custom-internal-crypto-submod@1.0.0",
+          "type": "library",
+          "name": "acme-asn1-parser",
+          "version": "1.0.0",
+          "description": "Nested sub-component inside proprietary library"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "urn:service:stripe-payment-gateway",
+      "provider": {
+        "name": "Stripe, Inc.",
+        "url": [
+          "https://stripe.com"
+        ]
+      },
+      "group": "com.stripe",
+      "name": "Stripe Payment API",
+      "version": "2024-06-20",
+      "description": "External payment processing gateway",
+      "endpoints": [
+        "https://stripe.com",
+        "https://stripe.com"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "PII / PCI-DSS"
+        },
+        {
+          "flow": "inbound",
+          "classification": "Transaction Metadata"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Stripe Services Agreement"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:service:internal-fraud-engine",
+      "name": "Acme Fraud Detection Service",
+      "version": "4.2.0",
+      "endpoints": [
+        "https://fraud.internal.://example.com/grpc"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "data": [
+        {
+          "flow": "bi-directional",
+          "classification": "Internal Confidential"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:oci/acme-checkout-service@2.4.1?repository_url=://example.com",
+      "dependsOn": [
+        "pkg:deb/debian/debian@12.7?arch=amd64",
+        "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4",
+        "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+        "pkg:npm/lodash@4.17.20",
+        "custom-internal-crypto-lib@1.0.0",
+        "urn:service:stripe-payment-gateway",
+        "urn:service:internal-fraud-engine"
+      ]
+    },
+    {
+      "ref": "pkg:deb/debian/debian@12.7?arch=amd64",
+      "dependsOn": [
+        "pkg:deb/debian/openssl@3.0.14-1~deb12u2?arch=amd64"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4",
+      "dependsOn": [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.17.2"
+      ]
+    },
+    {
+      "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.17.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/lodash@4.17.20",
+      "dependsOn": []
+    },
+    {
+      "ref": "custom-internal-crypto-lib@1.0.0",
+      "dependsOn": [
+        "custom-internal-crypto-submod@1.0.0"
+      ]
+    }
+  ],"compositions": [
+  {
+    "bom-ref": "composition-1",
+    "aggregate": "complete",
+    "assemblies": [
+      "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4"
+    ],
+    "dependencies": [
+      "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.3.4"
+    ]
+  },
+  {
+    "bom-ref": "composition-2",
+    "aggregate": "incomplete_first_party_only",
+    "assemblies": [
+      "custom-internal-crypto-lib@1.0.0"
+    ]
+  }
+],
+  "vulnerabilities": [
+    {
+      "bom-ref": "vuln-cve-2021-44228",
+      "id": "CVE-2021-44228",
+      "source": {
+        "name": "NVD",
+        "url": "nist.gov"
+      },
+      "references": [
+        {
+          "id": "GHSA-jfh8-c2jp-5v3q",
+          "source": {
+            "name": "GitHub Advisories",
+            "url": "github.com"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 10.0,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+        }
+      ],
+      "cwes": [
+        20,
+        400,
+        502
+      ],
+      "description": "Apache Log4j2 2.0-beta9 through 2.15.0 JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+      "recommendation": "Upgrade log4j-core to version 2.17.1 or later.",
+      "advisories": [
+        {
+          "title": "Apache Log4j Security Vulnerabilities",
+          "url": "apache.org"
+        }
+      ],
+      "created": "2021-12-10T10:15:00Z",
+      "published": "2021-12-10T10:15:00Z",
+      "updated": "2023-11-07T03:39:00Z",
+      "analysis": {
+        "state": "exploitable",
+        "justification": "requires_configuration",
+        "response": [
+          "update"
+        ],
+        "detail": "Confirmed active JNDI lookup path in legacy logging configuration; scheduled for immediate hotfix."
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+          "versions": [
+            {
+              "version": "2.14.1",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "vuln-cve-2021-23337",
+      "id": "CVE-2021-23337",
+      "source": {
+        "name": "NVD",
+        "url": "nist.gov"
+      },
+      "ratings": [
+        {
+          "score": 7.2,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "cwes": [
+        77
+      ],
+      "description": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The _.template function is never invoked in the production bundle."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/lodash@4.17.20",
+          "versions": [
+            {
+              "range": "vers:npm/<4.17.21",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

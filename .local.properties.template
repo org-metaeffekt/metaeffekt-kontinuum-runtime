@@ -5,7 +5,6 @@ ae.workbench.branch=main
 ae.components.branch=main
 ae.examples.branch=main
 ae.mock.workbench.branch=main
-s-dit-007.workbench.branch=main
 
 # Maven Versions (for POM property alignment and dependencies)
 ae.core.version=HEAD-SNAPSHOT
@@ -14,10 +13,9 @@ ae.kontinuum.version=HEAD-SNAPSHOT
 ae.workbench.version=HEAD-SNAPSHOT
 ae.kontinuum.runtime.version=HEAD-SNAPSHOT
 ae.portfolio.manager.version=HEAD-SNAPSHOT
-s-dit-007.workbench.version=HEAD-SNAPSHOT
 ae.dita.version=0.31.0
-ae.universe.version=3.1.0
-ae.kosmos.version=0.1.0
+ae.universe.version=3.4.0
+ae.kosmos.version=0.2.0
 
 # TermsMetaData
 tmd.password=
@@ -36,7 +34,7 @@ portfolio.manager.client.keystore.password=
 portfolio.manager.client.truststore.password=
 portfolio.manager.token=
 
-# Vulnerability Mirrror
+# Vulnerability Mirror
 vulnerability.mirror.dir=
 vulnerability.mirror.url=http://vulnerabilty.mirror.download.url/index.zip
 nvd.api.key=
