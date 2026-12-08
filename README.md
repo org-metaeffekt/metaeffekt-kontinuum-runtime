@@ -253,6 +253,7 @@ Maven, setup, vulnerability mirror, portfolio manager, and overwrite options.
 | `setupCommand`               | No       | A Bash command, or a series of commands, executed before every pipeline execution step.            |
 | `vulnerabilityMirrorDir`     | No       | Directory in which the vulnerability mirror index is saved.                                        |
 | `vulnerabilityMirrorUrl`     | No       | URL from which the vulnerability mirror index archive is downloaded.                               |
+| `placeholderValuesFile`      | No       | File providing the values of the `${...}` placeholders used by the pipeline configuration.         |
 
 #### GitLab-Specific Parameters
 
@@ -299,6 +300,63 @@ The examples use Maven property placeholders so that credentials and environment
 `.local.properties`, `settings.xml`, or the command line. We strongly recommend not to define these parameters in the
 pom,
 as they might vary between projects or contain passwords and secrets.
+
+#### Placeholder Values
+
+The pipeline configuration may use `${AE_KEY}` placeholders in any string value; they are resolved before the
+configuration is validated. The values are supplied through `placeholderValuesFile`, which contains one `KEY=value`
+entry per line:
+
+```properties
+# Values are taken literally; only the key is trimmed.
+AE_ASSET_URL=https://example.com/sample-asset-1.0.0.zip
+AE_SECRET_TOKEN=s3cr3t
+```
+
+- A line is split at its **first** `=`; the key is trimmed and the value is used verbatim. No escape processing is
+  applied, so URLs, regular expressions and Windows paths survive unchanged.
+- Blank lines and lines starting with `#` are ignored. Files with CRLF line endings are accepted.
+- Keys must match `[A-Za-z_][A-Za-z0-9_.-]*` and must not be used twice.
+- Values must be single-line. Empty values are allowed.
+- Every placeholder used by the configuration must have a value, otherwise generation fails and reports all missing
+  placeholders with their location in the configuration. Values that are not used only produce a warning.
+
+The placeholder syntax, the built-in `name` and `version` placeholders of `urlResolver.urlPattern`, and the escaping
+of literal `${...}` are documented in
+[pipeline-configuration.md](pipeline-configuration.md#11-placeholders).
+
+**Sensitive placeholders.** Values of `urlResolver.username`, `password`, `token` and `headerValue`, as well as every
+value whose key starts with `AE_SECRET_`, are never written into a generated GitLab pipeline. They are replaced by
+references that the generated jobs resolve from their environment at runtime, for example:
+
+```yaml
+-Dparam.token="${AE_SECRET_TOKEN}"
+```
+
+Each job that uses such a reference starts with a guard that fails the job when the variable is not available:
+
+```sh
+: "${AE_SECRET_TOKEN?Missing placeholder AE_SECRET_TOKEN}"
+```
+
+The variables must therefore be available in the child pipeline. When the child pipeline is triggered from a parent
+pipeline, forward the pipeline variables:
+
+```yaml
+trigger:
+  include:
+    - artifact: dynamic-pipeline.yml
+      job: generate-dynamic-pipeline
+  strategy: depend
+  forward:
+    yaml_variables: true
+    pipeline_variables: true
+```
+
+Sensitive placeholders cannot be used in values that the generator needs to compute job names, ids, paths,
+dependencies or file names; such a configuration is rejected. Use a non-sensitive placeholder for those fields.
+
+The local goal accepts the same file, but resolves every placeholder into the generated script.
 
 ### Pipeline Configuration File
 

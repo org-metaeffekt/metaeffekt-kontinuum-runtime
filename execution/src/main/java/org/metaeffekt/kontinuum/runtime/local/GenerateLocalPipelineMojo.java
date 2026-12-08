@@ -6,11 +6,9 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.metaeffekt.kontinuum.runtime.AbstractGeneratePipelineMojo;
 import org.metaeffekt.kontinuum.runtime.generator.local.LocalPipeline;
-import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLoader;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -30,13 +28,6 @@ public class GenerateLocalPipelineMojo extends AbstractGeneratePipelineMojo {
     @Override
     public void execute() throws MojoExecutionException {
         getLog().info("Generating local execution pipeline from: " + pipelineConfigPath);
-
-        File pipelineConfigFile = new File(pipelineConfigPath);
-
-        if (!pipelineConfigFile.exists()) {
-            throw new MojoExecutionException(
-                    "The pipeline configuration file " + pipelineConfigFile.getAbsolutePath() + " does not exist.");
-        }
 
         LocalConfiguration localConfiguration = LocalConfiguration.builder()
                 .executionEnvironment(executionEnvironment)
@@ -58,7 +49,7 @@ public class GenerateLocalPipelineMojo extends AbstractGeneratePipelineMojo {
                 .overwriteOptions(overwriteOptions)
                 .build();
 
-        PipelineConfiguration pipelineConfiguration = new PipelineConfigurationLoader().readConfig(pipelineConfigFile);
+        PipelineConfiguration pipelineConfiguration = readPipelineConfiguration(false);
 
         LocalPipeline localPipeline = new LocalPipeline(pipelineConfiguration, localConfiguration);
 

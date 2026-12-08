@@ -11,12 +11,14 @@ The pipeline generator compiles this YAML configuration into either a dynamic **
 ## Table of Contents
 
 1. [High-Level Structure](#1-high-level-structure)
+    - [Placeholders](#11-placeholders)
 2. [Project Properties (`projectProperties`)](#2-project-properties-projectproperties)
     - [Project Metadata (`project`)](#21-project-metadata-project)
     - [Asset Definitions (`assets`)](#22-asset-definitions-assets)
     - [Asset Resolvers (`urlResolver`, `mavenResolver`, `containerResolver`)](#23-asset-resolvers)
     - [Asset Types (`type`)](#24-asset-types-type)
-    - [Asset Hierarchies and Extraction Scripts (`assets`, `extractionScript`)](#25-asset-hierarchies-and-extraction-scripts)
+    - [Asset Hierarchies and Extraction Scripts (`assets`,
+      `extractionScript`)](#25-asset-hierarchies-and-extraction-scripts)
 3. [Reports Configuration (`reports`)](#3-reports-configuration-reports)
     - [Supported Report Types](#31-supported-report-types)
 4. [Dashboards Configuration (`dashboards`)](#4-dashboards-configuration-dashboards)
@@ -61,6 +63,77 @@ options:
 | `options`           | Optional | Global execution and enrichment options. Defaults apply when omitted. |
 
 `projectProperties` must contain a `project` object and a non-empty top-level `assets` list.
+
+Any string value of the configuration may contain placeholders that are filled from outside the configuration; see
+[Placeholders](#11-placeholders).
+
+---
+
+### 1.1 Placeholders
+
+Every string value of the configuration may contain `${KEY}` placeholders. They are resolved before the configuration
+is validated, so a single configuration file can be reused for different assets, environments and credentials without
+being edited:
+
+```yaml
+projectProperties:
+  project:
+    id: "${AE_PROJECT_ID}"
+  assets:
+    - id: "sample-asset"
+      reference: "inventories/sample/inventory"
+      urlResolver:
+        url: "${AE_ASSET_URL}"
+        token: "${AE_SECRET_TOKEN}"
+```
+
+The values are supplied from outside the configuration through the `placeholderValuesFile` plugin parameter, see
+[Placeholder Values](README.md#placeholder-values).
+
+| Aspect              | Behavior                                                                                                                                            |
+|:--------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Syntax              | `${AE_KEY}`, where `KEY` matches `[A-Za-z_][A-Za-z0-9_.-]*`.                                                                                        |
+| Scope               | Every string value, including list items and map values. Object keys are not affected.                                                              |
+| Structure           | Placeholders cannot add or remove YAML keys and cannot change non-string values such as booleans or numbers.                                        |
+| Resolution order    | An explicitly provided value wins, then the built-in `name` and `version` of `urlResolver.urlPattern`, otherwise the placeholder counts as missing. |
+| Missing placeholder | Generation fails and reports every missing placeholder together with its location in the configuration.                                             |
+| Unused value        | A provided value that no placeholder uses only produces a warning.                                                                                  |
+| Empty value         | Allowed; the placeholder is replaced by an empty string.                                                                                            |
+| Value constraints   | Values must be single-line.                                                                                                                         |
+| Escaping            | `$${KEY}` produces the literal text `${KEY}`.                                                                                                       |
+
+#### Built-in placeholders of `urlPattern`
+
+`urlResolver.urlPattern` additionally supports the built-in placeholders `${name}` and `${version}`, which are resolved
+from the `name` and `version` of the asset. A provided value for `name` or `version` takes precedence over the asset
+field.
+
+#### Sensitive placeholders
+
+A placeholder is sensitive if it is used in `urlResolver.username`, `password`, `token` or `headerValue`, or if its key
+starts with `AE_SECRET_`. Sensitive values are never written into a generated GitLab pipeline; the generated jobs
+resolve them from their environment at runtime:
+
+```yaml
+-Dparam.token="${AE_SECRET_TOKEN}"
+```
+
+Each job that uses such a reference starts with a guard that fails the job when the variable is not available, so the
+value must be forwarded to the child pipeline.
+
+Sensitive placeholders cannot be used in values that the generator needs to compute job names, ids, paths, dependencies
+or file names. The following fields are rejected for sensitive placeholders:
+
+`id`, `name`, `version`, `tenant`, `reference`, `context`, `assessmentId`, `inventory`, `url`, `urlPattern`,
+`assetIds`, `types`, `locales`
+
+In particular, a secret must not be part of `url` or `urlPattern`, because the URL determines the downloaded file name
+and whether the asset is treated as an already extracted inventory. Put secrets into the credential fields instead.
+
+The key of a sensitive placeholder must be a valid environment variable name (`[A-Za-z_][A-Za-z0-9_]*`), since it is
+referenced as a shell variable in the generated jobs.
+
+Local pipelines resolve every placeholder into the generated script, including sensitive ones.
 
 ---
 
@@ -142,7 +215,7 @@ one** resolver:
 
 #### `urlResolver`
 
-Downloads an asset from an HTTP(S) URL or a local/remote file URL.
+Downloads an asset from an HTTP (S) URL or a local/remote file URL.
 
 ```yaml
 urlResolver:
@@ -157,16 +230,16 @@ urlResolver:
   headerValue: "Bearer secret-token"
 ```
 
-| Parameter            | Type   | Required    | Description                                                                                                                           |
-|:---------------------|:-------|:------------|:--------------------------------------------------------------------------------------------------------------------------------------|
-| `url`                | String | Conditional | A valid URL. Either `url` or `urlPattern` must be set.                                                                                |
-| `urlPattern`         | String | Conditional | URL pattern supporting `${name}` and `${version}` placeholders. The corresponding asset fields must be set. Used when `url` is blank. |
-| `username`           | String | Optional    | Username for authentication.                                                                                                          |
-| `password`           | String | Optional    | Password for authentication.                                                                                                          |
-| `token`              | String | Optional    | Token for authentication.                                                                                                             |
-| `headerName`         | String | Optional    | Name of a custom request header.                                                                                                      |
-| `headerValue`        | String | Optional    | Value of the custom request header.                                                                                                   |
-| `excludePatternFile` | String | Optional    | Extraction exclude-pattern file relative to the workbench directory, used for `windows` and `linux` assets.                           |
+| Parameter            | Type   | Required    | Description                                                                                                                                                                                                    |
+|:---------------------|:-------|:------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `url`                | String | Conditional | A valid URL. Either `url` or `urlPattern` must be set.                                                                                                                                                         |
+| `urlPattern`         | String | Conditional | URL pattern supporting `${name}` and `${version}` placeholders, as well as the generic placeholders of [Placeholders](#11-placeholders). The corresponding asset fields must be set. Used when `url` is blank. |
+| `username`           | String | Optional    | Username for authentication.                                                                                                                                                                                   |
+| `password`           | String | Optional    | Password for authentication.                                                                                                                                                                                   |
+| `token`              | String | Optional    | Token for authentication.                                                                                                                                                                                      |
+| `headerName`         | String | Optional    | Name of a custom request header.                                                                                                                                                                               |
+| `headerValue`        | String | Optional    | Value of the custom request header.                                                                                                                                                                            |
+| `excludePatternFile` | String | Optional    | Extraction exclude-pattern file relative to the workbench directory, used for `windows` and `linux` assets.                                                                                                    |
 
 `file:` URLs reference local files. A relative file URL (`file:path`) is resolved against the workbench directory by the
 runtime; absolute file URLs (`file:/path`, `file:///path`) are used as they are. A file URL ending in `.xls` or `.xlsx`
@@ -184,6 +257,9 @@ Parameterized URLs can also be expressed with `urlPattern`:
 urlResolver:
   urlPattern: "https://github.com/example/${name}/archive/refs/tags/v${version}.zip"
 ```
+
+A value provided from outside the configuration takes precedence over the asset fields, see
+[Placeholders](#11-placeholders).
 
 #### `mavenResolver`
 
@@ -256,29 +332,29 @@ steps and filtering.
 
 ```yaml
 projectProperties:
-   assets:
-      - id: "appliance"
-        name: "appliance"
-        version: "1.0.0"
-        reference: "inventories/appliance/inventory"
-        context: "local"
-        type: "windows"
-        urlResolver:
-           url: "file:///data/appliance-extract.tar"
-        assets:
-           - id: "appliance-os"
-             name: "appliance-os"
-             assessmentId: "appliance-os"
-             inventory: "os-inventory.xlsx"
-             extractionScript:
-                script: "scripts/extract-os.kts"
-                params:
-                   filter: "os"
-           - id: "appliance-drivers"
-             name: "appliance-drivers"
-             assessmentId: "appliance-drivers"
-             extractionScript:
-                script: "scripts/extract-drivers.kts"
+  assets:
+    - id: "appliance"
+      name: "appliance"
+      version: "1.0.0"
+      reference: "inventories/appliance/inventory"
+      context: "local"
+      type: "windows"
+      urlResolver:
+        url: "file:///data/appliance-extract.tar"
+      assets:
+        - id: "appliance-os"
+          name: "appliance-os"
+          assessmentId: "appliance-os"
+          inventory: "os-inventory.xlsx"
+          extractionScript:
+            script: "scripts/extract-os.kts"
+            params:
+              filter: "os"
+        - id: "appliance-drivers"
+          name: "appliance-drivers"
+          assessmentId: "appliance-drivers"
+          extractionScript:
+            script: "scripts/extract-drivers.kts"
 ```
 
 | Parameter                 | Type   | Required | Description                                                                                                                                 |
@@ -322,7 +398,7 @@ reports:
     productWatermark: "CONFIDENTIAL"
     overviewAdvisors: [ "CERT_FR", "NVD" ]
     preReportFilterFile: "scripts/prepare.kts"
-    period:                          # Query period of cert reports (CR only)
+    period: # Query period of cert reports (CR only)
       since: "1 week"
       until: "now"
 ```
@@ -561,14 +637,14 @@ projectProperties:
       context: "production"
       type: "windows"
       urlResolver:
-         url: "file:///data/windows-appliance-extract.tar"
-         excludePatternFile: "config/extraction/exclude-patterns.yaml"
+        url: "file:///data/windows-appliance-extract.tar"
+        excludePatternFile: "config/extraction/exclude-patterns.yaml"
       assets:
-         - id: "windows-appliance-drivers"
-           name: "windows-appliance-drivers"
-           assessmentId: "windows-appliance-drivers"
-           extractionScript:
-              script: "scripts/extract-drivers.kts"
+        - id: "windows-appliance-drivers"
+          name: "windows-appliance-drivers"
+          assessmentId: "windows-appliance-drivers"
+          extractionScript:
+            script: "scripts/extract-drivers.kts"
 
 reports:
   # Multi-asset Vulnerability Report
