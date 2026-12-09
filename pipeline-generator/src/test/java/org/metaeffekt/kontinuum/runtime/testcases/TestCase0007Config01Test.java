@@ -49,7 +49,7 @@ class TestCase0007Config01Test extends AbstractTestCase {
     @Test
     @Tag(ROUNDTRIP)
     void execution_aggregatesLicenses() throws Exception {
-        assumeTmdConfigured();
+        assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
         runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
 
@@ -73,6 +73,6 @@ class TestCase0007Config01Test extends AbstractTestCase {
     }
 
     private String workbenchDir(String dirName) {
-        return getTestCaseWorkbenchDir().resolve(dirName) + "/";
+        return getWorkbenchDir().resolve(dirName) + "/";
     }
 }

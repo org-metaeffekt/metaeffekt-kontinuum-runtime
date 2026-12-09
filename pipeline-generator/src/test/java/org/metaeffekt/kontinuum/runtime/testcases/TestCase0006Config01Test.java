@@ -48,7 +48,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
     @Test
     @Tag(ROUNDTRIP)
     void execution_aggregatesSources() throws Exception {
-        assumeTmdConfigured();
+        assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
         runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
 
@@ -59,7 +59,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
     private void assertSourceAggregation(PipelineStep aggregation) {
         aggregation.assertParameter("input.inventory.file", reportFile(MERGED_INVENTORY));
         aggregation.assertParameter("output.target.dir", reportFile(SOURCES_DIR) + "/");
-        aggregation.assertParameter("param.config.file", getTestCaseWorkbenchDir().resolve(CONFIG_FILE));
+        aggregation.assertParameter("param.config.file", getWorkbenchDir().resolve(CONFIG_FILE));
         aggregation.assertParameter("param.protocol.file", reportFile(PROTOCOL_FILE));
         aggregation.assertParameter("param.fail.on.missing.sources", false);
     }

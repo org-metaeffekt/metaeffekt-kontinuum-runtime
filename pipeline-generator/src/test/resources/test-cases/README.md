@@ -35,8 +35,11 @@ names what it checks:
 Roundtrip tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in
 the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
 
+The local and the GitLab pipeline are generated with the workbench checkout configured by `ae.workbench.dir` in the
+`.local.properties`. Without the property, the workbench of the test case is used.
+
 Roundtrip tests of license documentations also require the TMD credentials `tmd.password` and `tmd.userkeys.file`
-(absolute path of the keys file) in the `.local.properties` and are skipped without them. The first run downloads the
+(absolute path of the keys file) in the `.local.properties` and fail without them. The first run downloads the
 TMD artifact from the metaeffekt Maven repository. A roundtrip may stop after a given step, e.g. before the document
 generation, which requires the report templates of a workbench.
 

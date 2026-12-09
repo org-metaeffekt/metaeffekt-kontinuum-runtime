@@ -30,7 +30,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Base class of the test cases. The test case and its configuration are derived from the class name
@@ -42,7 +41,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * it with {@link GeneratedPipeline}. Roundtrip tests (tagged {@value #ROUNDTRIP}) also execute the local pipeline. It
  * is executed from the result directory, not from the workbench, so paths must not work by accident. Tests are
  * never skipped: they fail if a prerequisite is missing, i.e. the Kontinuum checkout, the workbench checkout (report
- * roundtrips) and the settings of the vulnerability mirror, which all test cases share.
+ * roundtrips), the TMD credentials (license roundtrips) and the settings of the vulnerability mirror, which all test
+ * cases share.
  * <p>
  * One instance is used for all tests of a class, so the local pipeline is executed at most once and all roundtrip
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
@@ -74,16 +74,13 @@ abstract class AbstractTestCase {
 
     private static final String TMD_PASSWORD_PROPERTY = "tmd.password";
     private static final String TMD_USERKEYS_FILE_PROPERTY = "tmd.userkeys.file";
-    private static final String TMD_PASSWORD = localProperty(TMD_PASSWORD_PROPERTY);
-    private static final String TMD_USERKEYS_FILE = localProperty(TMD_USERKEYS_FILE_PROPERTY);
+
+    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataConfiguration();
 
     private static final String WORKBENCH_DIR_PROPERTY = "ae.workbench.dir";
 
     private static final String MIRROR_DIR_PROPERTY = "vulnerability.mirror.dir";
     private static final String MIRROR_URL_PROPERTY = "vulnerability.mirror.url";
-
-    // access to the license database, which license reports like the SDA need
-    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataConfiguration();
 
     private static final String LOCAL_PIPELINE_FILE = "pipeline.sh";
     private static final String GITLAB_PIPELINE_FILE = "gitlab-ci.yml";
@@ -134,11 +131,8 @@ abstract class AbstractTestCase {
      * @throws IOException if the script cannot be written
      */
     protected GeneratedPipeline generateLocalPipeline() throws IOException {
-
-        Path externalWorkbenchDir = resolveWorkbenchDir();
-
         LocalConfiguration localConfiguration = LocalConfiguration.builder()
-                .WORKBENCH_DIR(externalWorkbenchDir.toString())
+                .WORKBENCH_DIR(getWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
@@ -151,7 +145,8 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Generates the GitLab pipeline of the configuration and writes it to the result directory.
+     * Generates the GitLab pipeline of the configuration and writes it to the result directory. It uses the same
+     * workbench as the local pipeline, so both pipelines pass the same workbench paths.
      *
      * @return the generated pipeline
      *
@@ -159,7 +154,7 @@ abstract class AbstractTestCase {
      */
     protected GeneratedPipeline generateGitlabPipeline() throws IOException {
         GitlabConfiguration gitlabConfiguration = GitlabConfiguration.builder()
-                .WORKBENCH_DIR(getTestCaseWorkbenchDir().toString())
+                .WORKBENCH_DIR(getWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
@@ -198,13 +193,15 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Skips the test if no TMD credentials are configured. The processors of license documentations, e.g.
+     * Fails the test if no TMD credentials are configured. The processors of license documentations, e.g.
      * {@code apply-business-case} and {@code aggregate-licenses}, require them. The keys file must exist, so the
-     * placeholder of the {@code .local.properties.template} skips the test instead of failing the pipeline.
+     * placeholder of the {@code .local.properties.template} fails the test with this message instead of failing the
+     * pipeline.
      */
-    protected void assumeTmdConfigured() {
-        boolean keysFileExists = TMD_USERKEYS_FILE != null && Files.isRegularFile(Path.of(TMD_USERKEYS_FILE));
-        assumeTrue(TMD_PASSWORD != null && keysFileExists,
+    protected void assertTmdConfigured() {
+        String userkeysFile = TERMS_METADATA_OPTIONS.getUserkeysFile();
+        boolean keysFileExists = userkeysFile != null && Files.isRegularFile(Path.of(userkeysFile));
+        assertTrue(TERMS_METADATA_OPTIONS.getPassword() != null && keysFileExists,
                 "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
                 + " (path of an existing keys file) in [" + LOCAL_PROPERTIES_FILE + "].");
     }
@@ -369,16 +366,6 @@ abstract class AbstractTestCase {
         return getResultBaseDir().resolve("workspace");
     }
 
-    /**
-     * Returns the TMD credentials of the {@code .local.properties}. The source keeps its default.
-     */
-    private static TermsMetadataOptions termsMetadataOptions() {
-        TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(TMD_PASSWORD);
-        options.setUserkeysFile(TMD_USERKEYS_FILE);
-        return options;
-    }
-
     private static void write(Path file, String content) throws IOException {
         Files.createDirectories(file.getParent());
         Files.writeString(file, content);
@@ -403,10 +390,13 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Returns the workbench checkout configured by {@code ae.workbench.dir} in the {@code .local.properties} of the
-     * runtime, or the test-case workbench dir if there is none.
+     * Returns the workbench the local and the GitLab pipeline are generated with: the workbench checkout configured by
+     * {@code ae.workbench.dir} in the {@code .local.properties} of the runtime, or the test-case workbench dir if there
+     * is none.
+     *
+     * @return the workbench directory of the pipelines
      */
-    private Path resolveWorkbenchDir() {
+    protected Path getWorkbenchDir() {
         String configuredDir = StringUtils.unwrap(
                 StringUtils.trim(readLocalProperties().getProperty(WORKBENCH_DIR_PROPERTY)), '"');
         return StringUtils.isEmpty(configuredDir) ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
@@ -417,10 +407,9 @@ abstract class AbstractTestCase {
      * {@code .local.properties} of the runtime. The source keeps its default ({@code ae-kosmos}).
      */
     private static TermsMetadataOptions resolveTermsMetadataConfiguration() {
-        Properties properties = readLocalProperties();
         TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(getLocalProperty(properties, "tmd.password"));
-        options.setUserkeysFile(getLocalProperty(properties, "tmd.userkeys.file"));
+        options.setPassword(localProperty(TMD_PASSWORD_PROPERTY));
+        options.setUserkeysFile(localProperty(TMD_USERKEYS_FILE_PROPERTY));
         return options;
     }
 
@@ -457,7 +446,7 @@ abstract class AbstractTestCase {
     }
 
     protected void assertReportTemplateAvailable() {
-        assertTrue(Files.isRegularFile(resolveWorkbenchDir().resolve("templates/report-template/pom.xml")),
+        assertTrue(Files.isRegularFile(getWorkbenchDir().resolve("templates/report-template/pom.xml")),
                 "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
     }
 
