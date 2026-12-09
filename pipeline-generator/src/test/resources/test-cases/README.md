@@ -19,6 +19,13 @@ names what it checks:
 | `tc-0005-01`  | The prepared inventory is uploaded to the portfolio manager and the report inventory downloaded. |
 | `tc-0006-01`  | The sources of a license documentation are aggregated from the merged inventory.                 |
 | `tc-0007-01`  | The licenses of an initial license documentation are aggregated from the merged inventory.       |
+| `tc-0010-01`  | SPDX generation enabled: `inventory-to-spdx` in the prepare and summarize stage.                 |
+| `tc-0010-02`  | SPDX generation disabled, CycloneDX enabled: no SPDX document is created.                        |
+| `tc-0011-01`  | CycloneDX generation enabled: `inventory-to-cyclonedx` in the prepare and summarize stage.       |
+| `tc-0011-02`  | No options: no SBOM is created.                                                                  |
+| `tc-0012-01`  | SBOM generation for an empty inventory (headers only) and for an inventory with content.         |
+| `tc-0013-01`  | An asset of type `cyclonedx` is converted to an inventory.                                       |
+| `tc-0013-02`  | A CycloneDX document with an empty components array is converted to an (empty) inventory.        |
 
 Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
 `ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the

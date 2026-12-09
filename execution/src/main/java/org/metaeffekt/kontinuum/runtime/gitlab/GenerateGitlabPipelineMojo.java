@@ -7,11 +7,9 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.metaeffekt.kontinuum.runtime.AbstractGeneratePipelineMojo;
 import org.metaeffekt.kontinuum.runtime.generator.gitlab.GitlabPipeline;
-import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLoader;
 import org.metaeffekt.kontinuum.runtime.models.gitlab.GitlabConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -49,13 +47,6 @@ public class GenerateGitlabPipelineMojo extends AbstractGeneratePipelineMojo {
     public void execute() throws MojoExecutionException {
         getLog().info("Generating GitLab CI pipeline from: " + pipelineConfigPath);
 
-        File pipelineConfigFile = new File(pipelineConfigPath);
-
-        if (!pipelineConfigFile.exists()) {
-            throw new MojoExecutionException(
-                    "The pipeline configuration file " + pipelineConfigFile.getAbsolutePath() + " does not exist.");
-        }
-
         GitlabConfiguration gitlabConfiguration = GitlabConfiguration.builder()
                 .ARTIFACT_RESOLVER_CONFIG_FILE(
                         artifactResolverConfigFile)
@@ -79,7 +70,7 @@ public class GenerateGitlabPipelineMojo extends AbstractGeneratePipelineMojo {
                 .build();
 
 
-        PipelineConfiguration pipelineConfiguration = new PipelineConfigurationLoader().readConfig(pipelineConfigFile);
+        PipelineConfiguration pipelineConfiguration = readPipelineConfiguration(true);
 
         GitlabPipeline gitlabPipeline = new GitlabPipeline(pipelineConfiguration, gitlabConfiguration);
 

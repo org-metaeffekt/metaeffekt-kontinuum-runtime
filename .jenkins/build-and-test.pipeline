@@ -1,0 +1,147 @@
+#!/usr/bin/env groovy
+pipeline {
+    agent {
+        // bound to astronaut as various pre-conditions are required:
+        // - docker required
+        label 'metaeffekt-astronaut'
+    }
+
+    tools {
+        jdk 'ZULU17'
+        maven 'MAVEN3912'
+    }
+
+    stages {
+        stage('Cleanup') {
+            steps {
+                script {
+                    // NOTE: clearWs is not applicable for multibranch/single pipeline shared configuration; delete specifically
+                    // sh 'rm -rf ../.vulnerability-mirror_gen7'
+                    sh 'rm -rf .logs'
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-core') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-core'
+                    dir ('.metaeffekt-core') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-core.git', branch: 'master', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+        stage('Build metaeffekt-core (skipping tests and javadoc)') {
+            steps {
+                dir ('.metaeffekt-core') {
+                    withMaven(maven: 'MAVEN3912') {
+                        sh 'mvn -B clean install -DskipTests -Dmaven.javadoc.skip=true'
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-artifact-analysis') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-artifact-analysis'
+                    dir ('.metaeffekt-artifact-analysis') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-artifact-analysis.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+        stage('Build metaeffekt-artifact-analysis (skipping tests)') {
+            steps {
+                dir ('.metaeffekt-artifact-analysis') {
+                    withMaven(maven: 'MAVEN3912') {
+                        sh 'mvn -B clean install -DskipTests  -Dmaven.javadoc.skip=true'
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-vulnerability-correlation') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-vulnerability-correlation'
+                    dir ('.metaeffekt-vulnerability-correlation') {
+                        git url: "http://ae-server:7990/scm/ae/metaeffekt-vulnerability-correlation.git", branch: 'master', credentialsId: 'bitbucket-credentials'
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-threat-catalog') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-threat-catalog'
+                    dir ('.metaeffekt-threat-catalog') {
+                        git url: "http://ae-server:7990/scm/ae/metaeffekt-threat-catalog.git", branch: 'main', credentialsId: 'bitbucket-credentials'
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-kontinuum') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-kontinuum'
+                    dir ('.metaeffekt-kontinuum') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-kontinuum.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Checkout metaeffekt-workbench') {
+            steps {
+                script {
+                    sh 'mkdir -p .metaeffekt-workbench'
+                    dir ('.metaeffekt-workbench') {
+                        withCredentials([usernamePassword(credentialsId: 'JenkinsGithubAccess', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            git url: 'https://github.com/org-metaeffekt/metaeffekt-workbench.git', branch: 'main', credentialsId: 'JenkinsGithubAccess'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Configure metaeffekt-kontinuum-runtime') {
+            steps {
+                sh 'echo "ae.kontinuum.dir=\\"$(pwd)/.metaeffekt-kontinuum\\"" > .local.properties'
+                sh 'echo "ae.workbench.dir=\\"$(pwd)/.metaeffekt-workbench\\"" >> .local.properties'
+
+                // this is effectively workspace/.vulnerability-mirror_gen7; so next to the jobs workspace; reconsider as shared
+                sh 'echo "vulnerability.mirror.dir=\\"$(dirname $(pwd))/.vulnerability-mirror_gen7\\"" >> .local.properties'
+
+                // specify mirror source
+                sh 'echo "vulnerability.mirror.url=\\"http://ae-scanner/mirror/index/ae-mirror-index_gen7.tar.gz\\"" >> .local.properties'
+
+                // Portfolio Manager Credentials
+                sh 'echo "portfolio.manager.url=\\"https://192.168.178.100:8444\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.client.keystore.password=\\"client-TEST-ks-pw\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.client.truststore.password=\\"client-TEST-ts-pw\\"" >> .local.properties'
+                sh 'echo "portfolio.manager.token=\\"3e6c4faa-4dfc-4bae-b711-22225768274f\\"" >> .local.properties'
+                sh 'echo "tmd.password=EuBsVvcjIElWdXVVtHmPJdsE" >> .local.properties'
+                sh 'echo "tmd.source=ae-kosmos" >> .local.properties'
+            }
+        }
+
+        stage('Build metaeffekt-kontinuum-runtime') {
+            steps {
+                // run pipeline
+                withMaven(maven: 'MAVEN3912') {
+                    sh 'mvn -B clean install'
+                }
+            }
+        }
+    }
+}

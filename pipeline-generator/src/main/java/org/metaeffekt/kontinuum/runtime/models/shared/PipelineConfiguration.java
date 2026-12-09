@@ -35,8 +35,7 @@ public class PipelineConfiguration {
     public boolean requiresVulnerabilityEnrichment() {
         boolean hasDashboard = dashboards != null && dashboards.stream()
                 .filter(Objects::nonNull)
-                .anyMatch(d -> d.getAssetIds() != null &&
-                               !d.getAssetIds().isEmpty());
+                .anyMatch(d -> d.getAssetIds() != null && !d.getAssetIds().isEmpty());
         if (hasDashboard) {
             return true;
         }

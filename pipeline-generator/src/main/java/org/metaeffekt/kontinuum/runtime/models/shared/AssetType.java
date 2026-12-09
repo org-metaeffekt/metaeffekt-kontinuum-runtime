@@ -9,7 +9,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum AssetType {
     DEFAULT("default"),
     WINDOWS("windows"),
-    LINUX("linux");
+    LINUX("linux"),
+    CYCLONEDX("cyclonedx");
 
     private final String identifier;
 
@@ -39,6 +40,6 @@ public enum AssetType {
             }
         }
         throw new IllegalArgumentException(
-                "Unknown type: '" + value + "'. Supported values are [default, windows, linux].");
+                "Unknown type: '" + value + "'. Supported values are [default, windows, linux, cyclonedx].");
     }
 }
