@@ -131,8 +131,11 @@ abstract class AbstractTestCase {
      * @throws IOException if the script cannot be written
      */
     protected GeneratedPipeline generateLocalPipeline() throws IOException {
+
+        Path externalWorkbenchDir = getWorkbenchDir();
+
         LocalConfiguration localConfiguration = LocalConfiguration.builder()
-                .WORKBENCH_DIR(getWorkbenchDir().toString())
+                .WORKBENCH_DIR(externalWorkbenchDir.toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
