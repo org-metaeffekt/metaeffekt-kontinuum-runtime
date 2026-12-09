@@ -29,10 +29,8 @@ names what it checks:
 | `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).              |
 | `tc-0019-01`  | VSR for a single asset.                                                                      |
 
-Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
-`ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
-runtime at `../../metaeffekt-kontinuum` is used. Generation tests run without it, and the files referenced by their
-configuration do not need to exist.
+Roundtrip tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in 
+the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
 
 Roundtrip tests are tagged with `@Tag(ROUNDTRIP)` (tag `roundtrip`). They run by default and can be excluded or run on
 their own:

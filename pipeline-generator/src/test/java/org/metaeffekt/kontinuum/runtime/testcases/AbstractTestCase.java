@@ -187,11 +187,6 @@ abstract class AbstractTestCase {
         }
     }
 
-    private boolean hasReports() {
-        List<PipelineConfiguration.Report> reports = loadConfiguration().getReports();
-        return reports != null && !reports.isEmpty();
-    }
-
     protected Path getTestCaseWorkbenchDir() {
         return TEST_CASES_BASE_DIR.resolve(testCaseId).resolve("workbench");
     }

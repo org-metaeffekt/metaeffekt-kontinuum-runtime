@@ -45,7 +45,7 @@ final class ReportAssertions {
      * @param language the language, e.g. {@code de}
      */
     static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
-        List<List<String>> invocations = createDocumentInvocations(pipeline).stream()
+        List<List<String>> invocations = extractDocumentInvocations(pipeline).stream()
                 .filter(lines -> lines.contains("-Doutput.document.file='" + document + "'")).toList();
         assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document
                                             + ":\n" + pipeline);
@@ -59,7 +59,7 @@ final class ReportAssertions {
      * expected.
      */
     static void assertCreateDocumentCount(GeneratedPipeline pipeline, int expected) {
-        assertEquals(expected, createDocumentInvocations(pipeline).size(), pipeline.toString());
+        assertEquals(expected, extractDocumentInvocations(pipeline).size(), pipeline.toString());
     }
 
     static void assertDocumentCreated(Path document) throws java.io.IOException {
@@ -68,7 +68,7 @@ final class ReportAssertions {
 
     }
 
-    private static List<List<String>> createDocumentInvocations(GeneratedPipeline pipeline) {
+    private static List<List<String>> extractDocumentInvocations(GeneratedPipeline pipeline) {
         return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CREATE_DOCUMENT_POM)).toList();
     }
 }
