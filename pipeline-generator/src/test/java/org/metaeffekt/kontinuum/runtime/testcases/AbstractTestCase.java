@@ -290,7 +290,7 @@ abstract class AbstractTestCase {
                 scriptFile, process.exitValue(), Duration.between(start, Instant.now()).toSeconds());
 
         assertEquals(0, process.exitValue(), (LOG_TO_FILE ?
-                "Execution of the pipeline script failed:\n" + Files.readString(logFile) :
+                "Execution of the pipeline script failed: file:" + logFile.toFile().getAbsolutePath() :
                 "Execution of the pipeline script failed."));
     }
 
