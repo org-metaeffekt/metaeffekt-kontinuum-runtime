@@ -68,7 +68,6 @@ abstract class AbstractTestCase {
     private static final Path KONTINUUM_DIR = resolveKontinuumDir();
 
     private static final String WORKBENCH_DIR_PROPERTY = "ae.workbench.dir";
-    private static final Path WORKBENCH_CHECKOUT_DIR = resolveWorkbenchCheckoutDir();
 
     private static final String MIRROR_DIR_PROPERTY = "vulnerability.mirror.dir";
     private static final String MIRROR_URL_PROPERTY = "vulnerability.mirror.url";
@@ -124,16 +123,15 @@ abstract class AbstractTestCase {
      * @throws IOException if the script cannot be written
      */
     protected GeneratedPipeline generateLocalPipeline() throws IOException {
-        return generateLocalPipeline(getTestCaseWorkbenchDir());
-    }
 
-    private GeneratedPipeline generateLocalPipeline(Path workbenchDir) throws IOException {
+        Path externalWorkbenchDir = resolveWorkbenchDir();
+
         LocalConfiguration localConfiguration = LocalConfiguration.builder()
-                .WORKBENCH_DIR(workbenchDir.toString())
+                .WORKBENCH_DIR(externalWorkbenchDir.toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(getMirrorDir().toString())
-                .VULNERABILITY_MIRROR_URL(getRequiredSetting(MIRROR_URL_PROPERTY))
+                .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
+                .VULNERABILITY_MIRROR_URL(getSetting(MIRROR_URL_PROPERTY, false))
                 .termsMetadataOptions(TERMS_METADATA_OPTIONS)
                 .build();
         String script = new LocalPipeline(loadConfiguration(), localConfiguration).generatePipeline();
@@ -153,8 +151,8 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(getTestCaseWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(getMirrorDir().toString())
-                .VULNERABILITY_MIRROR_URL(getRequiredSetting(MIRROR_URL_PROPERTY))
+                .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
+                .VULNERABILITY_MIRROR_URL(getSetting(MIRROR_URL_PROPERTY, false))
                 .MAVEN_CLI_OPTS("-q")
                 .build();
         String pipeline = new GitlabPipeline(loadConfiguration(), gitlabConfiguration).generatePipeline();
@@ -181,7 +179,7 @@ abstract class AbstractTestCase {
 
         localPipelineExecuted = true;
         try {
-            generateLocalPipeline(hasReports() ? requireWorkbenchCheckout() : getTestCaseWorkbenchDir());
+            generateLocalPipeline();
             runScript(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE));
         } catch (Exception | AssertionError e) {
             localPipelineFailure = e;
@@ -192,19 +190,6 @@ abstract class AbstractTestCase {
     private boolean hasReports() {
         List<PipelineConfiguration.Report> reports = loadConfiguration().getReports();
         return reports != null && !reports.isEmpty();
-    }
-
-    /**
-     * Returns the workbench of a pipeline that generates reports: the checkout configured by {@code ae.workbench.dir},
-     * which provides the report templates, descriptors and policies, as for a real project. The configuration and the
-     * inputs of the test case are referenced by absolute paths. The report build writes into git-ignored
-     * directories of the checkout. Fails the test if no checkout with report templates is available.
-     */
-    private Path requireWorkbenchCheckout() {
-        assertTrue(WORKBENCH_CHECKOUT_DIR != null
-                        && Files.isRegularFile(WORKBENCH_CHECKOUT_DIR.resolve("templates/report-template/pom.xml")),
-                "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
-        return WORKBENCH_CHECKOUT_DIR;
     }
 
     protected Path getTestCaseWorkbenchDir() {
@@ -365,13 +350,13 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Returns the workbench checkout configured by {@code ae.workbench.dir} in the {@code .local.properties} of the runtime, or
-     * null if there is none. Report roundtrips use it as their workbench.
+     * Returns the workbench checkout configured by {@code ae.workbench.dir} in the {@code .local.properties} of the
+     * runtime, or the test-case workbench dir if there is none.
      */
-    private static Path resolveWorkbenchCheckoutDir() {
+    private Path resolveWorkbenchDir() {
         String configuredDir = StringUtils.unwrap(
                 StringUtils.trim(readLocalProperties().getProperty(WORKBENCH_DIR_PROPERTY)), '"');
-        return StringUtils.isEmpty(configuredDir) ? null : Path.of(configuredDir).toAbsolutePath().normalize();
+        return StringUtils.isEmpty(configuredDir) ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
     }
 
     /**
@@ -392,19 +377,20 @@ abstract class AbstractTestCase {
     }
 
     private Path getMirrorDir() {
-        return Path.of(getRequiredSetting(MIRROR_DIR_PROPERTY)).toAbsolutePath().normalize();
+        String mirrorDir = getSetting(MIRROR_DIR_PROPERTY, false);
+        return StringUtils.isEmpty(mirrorDir) ? null : Path.of(mirrorDir).toAbsolutePath().normalize();
     }
 
     /**
      * Returns a setting that is required by the tests: the system property, or else the entry of the
      * {@code .local.properties} of the runtime. Fails the test if neither is set.
      */
-    private static String getRequiredSetting(String key) {
+    private static String getSetting(String key, boolean isRequired) {
         String value = StringUtils.trimToNull(System.getProperty(key));
         if (value == null) {
             value = getLocalProperty(readLocalProperties(), key);
         }
-        if (value == null) {
+        if (value == null && isRequired) {
             fail("Setting [" + key + "] is required, set it in [" + LOCAL_PROPERTIES_FILE + "] or with -D" + key + "=<value>.");
         }
         return value;
@@ -416,5 +402,11 @@ abstract class AbstractTestCase {
         }
         return PropertiesUtils.loadPropertiesFile(LOCAL_PROPERTIES_FILE.toFile(), true);
     }
+
+    protected void assertReportTemplateAvailable() {
+        assertTrue(Files.isRegularFile(resolveWorkbenchDir().resolve("templates/report-template/pom.xml")),
+                "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
+    }
+
 
 }

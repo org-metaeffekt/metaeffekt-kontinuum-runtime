@@ -71,11 +71,12 @@ The workbench and the workspace are shared by all configurations of a test case.
 The configurations in `tc-NNNN/workbench/` are templates. All paths in them use placeholders, which the test replaces
 with absolute paths before the configuration is used:
 
-| Placeholder               | Replaced with                    |
-|:--------------------------|:---------------------------------|
-| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`   |
-| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`   |
-| `${shared.workbench.dir}` | `test-cases/shared/workbench`    |
+| Placeholder               | Replaced with                              |
+|:--------------------------|:-------------------------------------------|
+| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`             |
+| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`; deprecated |
+| `${local.workbench.dir}`  | `test-cases/tc-NNNN/workbench`             |
+| `${shared.workbench.dir}` | `test-cases/shared/workbench`              |
 
 The test writes the resolved configuration to its result directory and only uses that copy for loading the
 configuration, generating the pipeline and executing it. A placeholder left after the replacement fails the test.

@@ -29,6 +29,9 @@ class TestCase0015Config01Test extends AbstractTestCase {
     @Test
     @Tag(ROUNDTRIP)
     void execution_createsVulnerabilityReport() throws Exception {
+
+        assertReportTemplateAvailable();
+
         runLocalPipeline();
 
         Path report = getResultProjectWorkspaceDir().resolve(Stage.REPORT.getStageDirectory())
@@ -36,4 +39,5 @@ class TestCase0015Config01Test extends AbstractTestCase {
         assertFileExists(report);
         assertTrue(size(report) > 0, "Report expected to be not empty: " + report);
     }
+
 }
