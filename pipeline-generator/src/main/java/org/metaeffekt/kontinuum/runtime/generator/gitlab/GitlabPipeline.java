@@ -11,6 +11,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Maven
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.ProcessorParameter;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.StandaloneProcessor;
+import org.metaeffekt.kontinuum.runtime.placeholder.DeferredPlaceholder;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -50,7 +51,19 @@ public class GitlabPipeline {
         generateVariablesSection(document);
         generateDefaultSection(document);
         generateJobsSection(document);
-        return document.render();
+
+        String rendered = document.render();
+        assertNoUnresolvedDeferredPlaceholders(rendered);
+        return rendered;
+    }
+
+    private void assertNoUnresolvedDeferredPlaceholders(String document) {
+        List<String> keys = DeferredPlaceholder.keys(document);
+        if (!keys.isEmpty()) {
+            throw new IllegalStateException(
+                    "Sensitive placeholder(s) " + keys + " are used in values that must be resolved at generation "
+                    + "time. Use a non-sensitive placeholder for names, ids, paths and urls.");
+        }
     }
 
     private void generateStagesSection(LineEmitter document) {
@@ -117,6 +130,9 @@ public class GitlabPipeline {
                 document.line("- |");
                 try (var scriptIndent = document.indent()) {
                     document.line("set -o pipefail");
+                    for (String key : collectDeferredKeys(processors)) {
+                        document.line(": \"${" + key + "?Missing placeholder " + key + "}\"");
+                    }
                     for (Processor processor : processors) {
                         if (processor instanceof MavenProcessor mavenProcessor) {
                             if (StringUtils.isNotEmpty(gitlabConfiguration.CONTAINER_PATCH_DIRECTORY)) {
@@ -134,7 +150,6 @@ public class GitlabPipeline {
                         }
                         document.blankLine();
                     }
-                    document.line("2>&1 | tee $CI_JOB_NAME.log");
                 }
             }
             generateArtifactsSection(document);
@@ -175,17 +190,16 @@ public class GitlabPipeline {
         }
         document.line(command.toString());
 
-        for (int i = 0; i < nonBlankParams.size(); i++) {
-            ProcessorParameter param = nonBlankParams.get(i);
-            StringBuilder argument = new StringBuilder("-D")
-                    .append(param.getKey())
-                    .append("=")
-                    .append(PosixShellQuoting.quote(param.getValue()));
-            if (i < nonBlankParams.size() - 1) {
-                argument.append(" \\");
-            }
-            document.line(argument.toString());
+        for (ProcessorParameter param : nonBlankParams) {
+            String argument = "-D" +
+                              param.getKey() +
+                              "=" +
+                              PosixShellQuoting.quoteTemplate(param.getValue()) +
+                              " \\";
+
+            document.line(argument);
         }
+        document.line("2>&1 | tee -a \"$CI_JOB_NAME.log\"");
     }
 
     private void generateStandaloneScriptBlock(LineEmitter document, StandaloneProcessor processor) {
@@ -194,10 +208,32 @@ public class GitlabPipeline {
 
         for (ProcessorParameter parameter : processor.getParameters()) {
             if (parameter != null && StringUtils.isNotBlank(parameter.getValue())) {
-                command.append(" ").append(PosixShellQuoting.quote(parameter.getValue()));
+                command.append(" ").append(PosixShellQuoting.quoteTemplate(parameter.getValue()));
             }
         }
         document.line(command.toString());
+    }
+
+    private List<String> collectDeferredKeys(List<Processor> processors) {
+        Set<String> keys = new TreeSet<>();
+
+        for (Processor processor : processors) {
+            if (processor == null) {
+                continue;
+            }
+            keys.addAll(DeferredPlaceholder.keys(processor.getPreScript()));
+            keys.addAll(DeferredPlaceholder.keys(processor.getPostScript()));
+
+            if (processor.getParameters() != null) {
+                for (ProcessorParameter parameter : processor.getParameters()) {
+                    if (parameter != null) {
+                        keys.addAll(DeferredPlaceholder.keys(parameter.getValue()));
+                    }
+                }
+            }
+        }
+
+        return List.copyOf(keys);
     }
 
     private void generateContainerPatchScript(LineEmitter document) {
