@@ -30,7 +30,7 @@ final class ReportAssertions {
      *
      * @return the report document
      */
-    static Path reportFile(Path projectWorkspaceDir, String reportId, String type, String locale) {
+    static Path getReportFile(Path projectWorkspaceDir, String reportId, String type, String locale) {
         return projectWorkspaceDir.resolve(Stage.REPORT.getStageDirectory()).resolve(reportId)
                 .resolve(reportId + "-" + type + "-" + locale + ".pdf");
     }
@@ -44,7 +44,7 @@ final class ReportAssertions {
      * @param type     the key of the report type, e.g. {@code VR}
      * @param language the language, e.g. {@code de}
      */
-    static void assertCreateDocument(GeneratedPipeline pipeline, Path document, String type, String language) {
+    static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
         List<List<String>> invocations = createDocumentInvocations(pipeline).stream()
                 .filter(lines -> lines.contains("-Doutput.document.file='" + document + "'")).toList();
         assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document

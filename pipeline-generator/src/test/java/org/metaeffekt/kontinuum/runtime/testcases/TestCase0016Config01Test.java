@@ -31,13 +31,13 @@ class TestCase0016Config01Test extends AbstractTestCase {
     }
 
     private void assertCreateDocuments(GeneratedPipeline pipeline) {
-        assertCreateDocument(pipeline, document("vr", "VR", "en_US"), "VR", "en");
-        assertCreateDocument(pipeline, document("vr", "VR", "de_DE"), "VR", "de");
-        assertCreateDocument(pipeline, document("cr", "CR", "en_US"), "CR", "en");
+        assertCreateDocumentIncluded(pipeline, document("vr", "VR", "en_US"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, document("vr", "VR", "de_DE"), "VR", "de");
+        assertCreateDocumentIncluded(pipeline, document("cr", "CR", "en_US"), "CR", "en");
         assertCreateDocumentCount(pipeline, 3);
     }
 
     private Path document(String reportId, String type, String locale) {
-        return reportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
+        return getReportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
     }
 }

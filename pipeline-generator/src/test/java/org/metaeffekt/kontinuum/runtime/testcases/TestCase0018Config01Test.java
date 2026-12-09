@@ -53,9 +53,9 @@ class TestCase0018Config01Test extends AbstractTestCase {
     }
 
     private void assertAnnex(GeneratedPipeline pipeline) {
-        assertCreateDocument(pipeline, document("sda-a", "en_US"), "SDA", "en");
-        assertCreateDocument(pipeline, document("sda-a", "de_DE"), "SDA", "de");
-        assertCreateDocument(pipeline, document("sda-ab", "en_US"), "SDA", "en");
+        assertCreateDocumentIncluded(pipeline, document("sda-a", "en_US"), "SDA", "en");
+        assertCreateDocumentIncluded(pipeline, document("sda-a", "de_DE"), "SDA", "de");
+        assertCreateDocumentIncluded(pipeline, document("sda-ab", "en_US"), "SDA", "en");
         assertCreateDocumentCount(pipeline, 3);
 
         List<List<String>> archives = pipeline.mavenInvocations().stream()
@@ -66,7 +66,7 @@ class TestCase0018Config01Test extends AbstractTestCase {
     }
 
     private Path document(String reportId, String locale) {
-        return reportFile(getResultProjectWorkspaceDir(), reportId, "SDA", locale);
+        return getReportFile(getResultProjectWorkspaceDir(), reportId, "SDA", locale);
     }
 
     private Path annexArchive(String reportId, String locale) {

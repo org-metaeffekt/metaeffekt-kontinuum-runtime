@@ -45,15 +45,15 @@ class TestCase0017Config01Test extends AbstractTestCase {
     private void assertCreateDocuments(GeneratedPipeline pipeline) {
         for (String type : TYPES) {
             for (String[] locale : LOCALES) {
-                assertCreateDocument(pipeline, document("ab", type, locale[0]), type, locale[1]);
+                assertCreateDocumentIncluded(pipeline, document("ab", type, locale[0]), type, locale[1]);
             }
         }
-        assertCreateDocument(pipeline, document("b-only", "VR", "en_US"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, document("b-only", "VR", "en_US"), "VR", "en");
         // 2 types in 2 locales for both assets together and one for asset b: not one document per asset
         assertCreateDocumentCount(pipeline, 5);
     }
 
     private Path document(String reportId, String type, String locale) {
-        return reportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
+        return getReportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
     }
 }

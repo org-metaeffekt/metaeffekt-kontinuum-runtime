@@ -15,12 +15,12 @@ class TestCase0019Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_createsDocument() throws IOException {
-        assertCreateDocument(generateLocalPipeline(), document(), "VSR", "en");
+        assertCreateDocumentIncluded(generateLocalPipeline(), document(), "VSR", "en");
     }
 
     @Test
     void gitlabPipeline_createsDocument() throws IOException {
-        assertCreateDocument(generateGitlabPipeline(), document(), "VSR", "en");
+        assertCreateDocumentIncluded(generateGitlabPipeline(), document(), "VSR", "en");
     }
 
     @Test
@@ -32,6 +32,6 @@ class TestCase0019Config01Test extends AbstractTestCase {
     }
 
     private Path document() {
-        return reportFile(getResultProjectWorkspaceDir(), "vsr", "VSR", "en_US");
+        return getReportFile(getResultProjectWorkspaceDir(), "vsr", "VSR", "en_US");
     }
 }

@@ -28,7 +28,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Base class of the test cases. The test case and its configuration are derived from the class name
@@ -38,9 +37,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * Before the tests of a class, the result directory is cleaned and the placeholders of the configuration template
  * are replaced with absolute paths. The tests generate the local or GitLab pipeline from this resolved copy and check
  * it with {@link GeneratedPipeline}. Roundtrip tests (tagged {@value #ROUNDTRIP}) also execute the local pipeline. It
- * is executed from the result directory, not from the workbench, so paths must not work by accident. Roundtrips
- * require a Kontinuum checkout and are skipped otherwise. Pipelines with vulnerability processing share one mirror in
- * {@code target/test-cases/mirror/}, which is downloaded by the pipeline itself.
+ * is executed from the result directory, not from the workbench, so paths must not work by accident. Tests are
+ * never skipped: they fail if a prerequisite is missing, i.e. the Kontinuum checkout, the workbench checkout (report
+ * roundtrips) and the settings of the vulnerability mirror, which all test cases share.
  * <p>
  * One instance is used for all tests of a class, so the local pipeline is executed at most once and all roundtrip
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
@@ -71,16 +70,11 @@ abstract class AbstractTestCase {
     private static final String WORKBENCH_DIR_PROPERTY = "ae.workbench.dir";
     private static final Path WORKBENCH_CHECKOUT_DIR = resolveWorkbenchCheckoutDir();
 
-    // The vulnerability mirror shared by all test cases. It is kept between runs, as only the result directories of the
-    // configurations are cleaned. The pipeline step mirror_download-index fills it and updates it when it is outdated.
-    // The system property places it elsewhere, e.g. outside the workspace of a CI job, where "mvn clean" keeps it.
-    private static final Path MIRROR_DIR = Path.of(System.getProperty("vulnerability.mirror.dir",
-            RESULTS_BASE_DIR.resolve("mirror").toString())).toAbsolutePath().normalize();
-    private static final String MIRROR_URL = System.getProperty("vulnerability.mirror.url",
-            "http://ae-scanner/mirror/index/ae-mirror-index_gen7.tar.gz");
+    private static final String MIRROR_DIR_PROPERTY = "vulnerability.mirror.dir";
+    private static final String MIRROR_URL_PROPERTY = "vulnerability.mirror.url";
 
     // access to the license database, which license reports like the SDA need
-    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataOptions();
+    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataConfiguration();
 
     private static final String LOCAL_PIPELINE_FILE = "pipeline.sh";
     private static final String GITLAB_PIPELINE_FILE = "gitlab-ci.yml";
@@ -138,8 +132,8 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(workbenchDir.toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(MIRROR_DIR.toString())
-                .VULNERABILITY_MIRROR_URL(MIRROR_URL)
+                .VULNERABILITY_MIRROR_DIR(getMirrorDir().toString())
+                .VULNERABILITY_MIRROR_URL(getRequiredSetting(MIRROR_URL_PROPERTY))
                 .termsMetadataOptions(TERMS_METADATA_OPTIONS)
                 .build();
         String script = new LocalPipeline(loadConfiguration(), localConfiguration).generatePipeline();
@@ -159,8 +153,8 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(getTestCaseWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(MIRROR_DIR.toString())
-                .VULNERABILITY_MIRROR_URL(MIRROR_URL)
+                .VULNERABILITY_MIRROR_DIR(getMirrorDir().toString())
+                .VULNERABILITY_MIRROR_URL(getRequiredSetting(MIRROR_URL_PROPERTY))
                 .MAVEN_CLI_OPTS("-q")
                 .build();
         String pipeline = new GitlabPipeline(loadConfiguration(), gitlabConfiguration).generatePipeline();
@@ -170,14 +164,14 @@ abstract class AbstractTestCase {
 
     /**
      * Generates and executes the local pipeline of the configuration. The pipeline is executed at most once per test
-     * class; later calls reuse the result or fail with the error of the first execution. Skips the test if no
+     * class; later calls reuse the result or fail with the error of the first execution. Fails the test if no
      * Kontinuum checkout is available.
      *
      * @throws Exception if the pipeline cannot be generated or executed
      */
     protected void runLocalPipeline() throws Exception {
-        assumeTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
-                "Kontinuum checkout not found at [" + KONTINUUM_DIR + "].");
+        assertTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
+                "Kontinuum checkout not found at [" + KONTINUUM_DIR + "], set [" + KONTINUUM_DIR_PROPERTY + "].");
         if (localPipelineExecuted) {
             if (localPipelineFailure != null) {
                 fail("Execution of the local pipeline already failed in an earlier test.", localPipelineFailure);
@@ -204,10 +198,10 @@ abstract class AbstractTestCase {
      * Returns the workbench of a pipeline that generates reports: the checkout configured by {@code ae.workbench.dir},
      * which provides the report templates, descriptors and policies, as for a real project. The configuration and the
      * inputs of the test case are referenced by absolute paths. The report build writes into git-ignored
-     * directories of the checkout. Skips the test if no checkout with report templates is available.
+     * directories of the checkout. Fails the test if no checkout with report templates is available.
      */
     private Path requireWorkbenchCheckout() {
-        assumeTrue(WORKBENCH_CHECKOUT_DIR != null
+        assertTrue(WORKBENCH_CHECKOUT_DIR != null
                         && Files.isRegularFile(WORKBENCH_CHECKOUT_DIR.resolve("templates/report-template/pom.xml")),
                 "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
         return WORKBENCH_CHECKOUT_DIR;
@@ -384,17 +378,36 @@ abstract class AbstractTestCase {
      * Returns the terms metadata options with {@code tmd.password} and {@code tmd.userkeys.file} of the
      * {@code .local.properties} of the runtime. The source keeps its default ({@code ae-kosmos}).
      */
-    private static TermsMetadataOptions resolveTermsMetadataOptions() {
+    private static TermsMetadataOptions resolveTermsMetadataConfiguration() {
         Properties properties = readLocalProperties();
         TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(localProperty(properties, "tmd.password"));
-        options.setUserkeysFile(localProperty(properties, "tmd.userkeys.file"));
+        options.setPassword(getLocalProperty(properties, "tmd.password"));
+        options.setUserkeysFile(getLocalProperty(properties, "tmd.userkeys.file"));
         return options;
     }
 
-    private static String localProperty(Properties properties, String key) {
+    private static String getLocalProperty(Properties properties, String key) {
         // values in .local.properties may be quoted
         return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(properties.getProperty(key)), '"'));
+    }
+
+    private Path getMirrorDir() {
+        return Path.of(getRequiredSetting(MIRROR_DIR_PROPERTY)).toAbsolutePath().normalize();
+    }
+
+    /**
+     * Returns a setting that is required by the tests: the system property, or else the entry of the
+     * {@code .local.properties} of the runtime. Fails the test if neither is set.
+     */
+    private static String getRequiredSetting(String key) {
+        String value = StringUtils.trimToNull(System.getProperty(key));
+        if (value == null) {
+            value = getLocalProperty(readLocalProperties(), key);
+        }
+        if (value == null) {
+            fail("Setting [" + key + "] is required, set it in [" + LOCAL_PROPERTIES_FILE + "] or with -D" + key + "=<value>.");
+        }
+        return value;
     }
 
     private static Properties readLocalProperties() {
