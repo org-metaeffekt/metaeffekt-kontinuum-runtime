@@ -24,6 +24,7 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterK
 class ExtractStageHandlerTest {
 
     private static final String ARCHIVE_URL = "https://test-url.com/sample-extract.tar";
+    private static final String SPDX_URL = "https://test-url.com/sample.spdx.json";
 
     private AssetExecutionContext context;
     private UrlResolver urlResolver;
@@ -84,6 +85,30 @@ class ExtractStageHandlerTest {
 
         assertEquals(1, context.getProcessors().size());
         assertTrue(param(INPUT_BOM_FILE).endsWith("/sample-extract.tar"));
+        assertTrue(param(OUTPUT_INVENTORY_FILE).endsWith("/" + asset.getId() + "-inventory.xlsx"));
+        assertEquals(param(OUTPUT_INVENTORY_FILE), context.getCurrentInventoryFile());
+        assertTrue(param(OUTPUT_INVENTORY_FILE).startsWith(context.getCurrentInventoryDir()));
+    }
+
+    @Test
+    void spdxUsesSpdxConversion() {
+        asset.setType(AssetType.SPDX);
+
+        handler.process(context);
+
+        assertEquals("spdx-to-inventory", extraction().getId());
+        assertEquals("convert/convert_spdx-to-inventory.xml", extraction().getPomLocation());
+    }
+
+    @Test
+    void spdxConversionSetsParameters() {
+        urlResolver.setUrl(SPDX_URL);
+        asset.setType(AssetType.SPDX);
+
+        handler.process(context);
+
+        assertEquals(1, context.getProcessors().size());
+        assertTrue(param(INPUT_BOM_FILE).endsWith("/sample.spdx.json"));
         assertTrue(param(OUTPUT_INVENTORY_FILE).endsWith("/" + asset.getId() + "-inventory.xlsx"));
         assertEquals(param(OUTPUT_INVENTORY_FILE), context.getCurrentInventoryFile());
         assertTrue(param(OUTPUT_INVENTORY_FILE).startsWith(context.getCurrentInventoryDir()));

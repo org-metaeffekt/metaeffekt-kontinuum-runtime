@@ -77,6 +77,7 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
         SAVE_INSPECT_IMAGE("save-inspect-image"),
         SCAN_DIRECTORY("scan-directory"),
         SCAN_INVENTORY("scan-inventory"),
+        SPDX_TO_INVENTORY("spdx-to-inventory"),
         TRANSFORM_INVENTORIES("transform-inventories"),
         UPDATE_INDEX("update-index"),
         UPDATE_INDEX_EXTERNAL("update-index_external"),
@@ -166,6 +167,7 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
         list.add(saveInspectImage());
         list.add(scanDirectory());
         list.add(scanInventory());
+        list.add(spdxToInventory());
         list.add(transformInventories());
         list.add(updateIndex());
         list.add(updateIndexExternal());
@@ -698,6 +700,14 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
                               processorParameter(INPUT_OUTPUT_ANALYSIS_BASE_DIR, true),
                               processorParameter(OUTPUT_INVENTORY_FILE, true),
                               processorParameter(PARAM_PROPERTIES_FILE, true)
+        );
+    }
+
+    private static ProcessorDefinitions.MavenProcessor spdxToInventory() {
+        return mavenProcessor(SPDX_TO_INVENTORY, "Spdx To Inventory", "convert/convert_spdx-to-inventory.xml",
+                              processorParameter(INPUT_BOM_FILE, true),
+                              processorParameter(OUTPUT_INVENTORY_FILE, true),
+                              processorParameter(PARAM_INCLUDE_LICENSES_ENABLED, false)
         );
     }
 
