@@ -10,23 +10,27 @@ names what it checks:
 | `gitlabPipeline_` | The GitLab pipeline is generated, and the parameters of the processors are checked.             |
 | `execution_`      | Roundtrip: the local pipeline is executed, and the produced files are checked.                  |
 
-| Configuration | Scenario                                                                                         |
-|:--------------|:-------------------------------------------------------------------------------------------------|
-| `tc-0001-01`  | An extraction script selects the inventory of an artifact from a prepared inventory.             |
-| `tc-0002-01`  | The period of cert reports is passed to the report processor.                                    |
-| `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script.     |
-| `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.        |
-| `tc-0010-01`  | SPDX generation enabled: `inventory-to-spdx` in the prepare and summarize stage.                 |
-| `tc-0010-02`  | SPDX generation disabled, CycloneDX enabled: no SPDX document is created.                        |
-| `tc-0011-01`  | CycloneDX generation enabled: `inventory-to-cyclonedx` in the prepare and summarize stage.       |
-| `tc-0011-02`  | No options: no SBOM is created.                                                                  |
-| `tc-0012-01`  | SBOM generation for an empty inventory (headers only) and for an inventory with content.         |
-| `tc-0013-01`  | An asset of type `cyclonedx` is converted to an inventory.                                       |
-| `tc-0013-02`  | A CycloneDX document with an empty components array is converted to an (empty) inventory.        |
-Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
-`ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
-runtime at `../../metaeffekt-kontinuum` is used. Generation tests run without it, and the files referenced by their
-configuration do not need to exist.
+| Configuration | Scenario                                                                                     |
+|:--------------|:---------------------------------------------------------------------------------------------|
+| `tc-0001-01`  | An extraction script selects the inventory of an artifact from a prepared inventory.         |
+| `tc-0002-01`  | The period of cert reports is passed to the report processor.                                |
+| `tc-0003-01`  | A Windows appliance is extracted, split into parts and an inventory is selected by a script. |
+| `tc-0004-01`  | The inventories of all stages are named after the asset-level `inventory` or the default.    |
+| `tc-0010-01`  | SPDX generation enabled: `inventory-to-spdx` in the prepare and summarize stage.             |
+| `tc-0010-02`  | SPDX generation disabled, CycloneDX enabled: no SPDX document is created.                    |
+| `tc-0011-01`  | CycloneDX generation enabled: `inventory-to-cyclonedx` in the prepare and summarize stage.   |
+| `tc-0011-02`  | No options: no SBOM is created.                                                              |
+| `tc-0012-01`  | SBOM generation for an empty inventory (headers only) and for an inventory with content.     |
+| `tc-0013-01`  | An asset of type `cyclonedx` is converted to an inventory.                                   |
+| `tc-0013-02`  | A CycloneDX document with an empty components array is converted to an (empty) inventory.    |
+| `tc-0015-01`  | A vulnerability report (VR) in English for a single asset (needs the vulnerability mirror).  |
+| `tc-0016-01`  | VR (English and German) and CR for a single asset, checked in both pipelines and executed.   |
+| `tc-0017-01`  | VR and CR for two assets in one report entry, and a second entry for one asset.              |
+| `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).              |
+| `tc-0019-01`  | VSR for a single asset.                                                                      |
+
+Roundtrip tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in 
+the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
 
 Roundtrip tests are tagged with `@Tag(ROUNDTRIP)` (tag `roundtrip`). They run by default and can be excluded or run on
 their own:
@@ -65,11 +69,12 @@ The workbench and the workspace are shared by all configurations of a test case.
 The configurations in `tc-NNNN/workbench/` are templates. All paths in them use placeholders, which the test replaces
 with absolute paths before the configuration is used:
 
-| Placeholder               | Replaced with                    |
-|:--------------------------|:---------------------------------|
-| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`   |
-| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`   |
-| `${shared.workbench.dir}` | `test-cases/shared/workbench`    |
+| Placeholder               | Replaced with                              |
+|:--------------------------|:-------------------------------------------|
+| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`             |
+| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`; deprecated |
+| `${local.workbench.dir}`  | `test-cases/tc-NNNN/workbench`             |
+| `${shared.workbench.dir}` | `test-cases/shared/workbench`              |
 
 The test writes the resolved configuration to its result directory and only uses that copy for loading the
 configuration, generating the pipeline and executing it. A placeholder left after the replacement fails the test.

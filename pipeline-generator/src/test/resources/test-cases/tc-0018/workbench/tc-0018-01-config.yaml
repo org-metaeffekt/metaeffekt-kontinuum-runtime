@@ -1,0 +1,41 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# The pipelines of this test case are only generated, not executed: a software distribution annex needs the license
+# database (Kosmos or Universe), which is not available to the tests. A single asset and several assets, in two
+# languages.
+projectProperties:
+  project:
+    id: "tc-0018"
+    name: "Test Case #0018"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/importer-service-inventory.xlsx"
+    - id: "b"
+      name: "Application B"
+      version: "2.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/importer-service-inventory.xlsx"
+
+reports:
+  - id: "sda-a"
+    assetIds: [ "a" ]
+    types: [ "SDA" ]
+    locales: [ "en_US", "de_DE" ]
+    organization: "metaeffekt"
+    productName: "Application A"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+  - id: "sda-ab"
+    assetIds: [ "a", "b" ]
+    types: [ "SDA" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "Applications A and B"
+    productVersion: "1.0.0"
+    productWatermark: "Test"

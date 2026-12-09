@@ -1,0 +1,53 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# One report for two assets (asset a has content, asset b has headers but no content) and one report for asset b only.
+# Every report creates exactly one document per type and locale, not one per asset. The pipeline is executed, which
+# needs the vulnerability mirror.
+projectProperties:
+  project:
+    id: "tc-0017"
+    name: "Test Case #0017"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      assessmentId: "tc-0017"
+      context: "local"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/importer-service-inventory.xlsx"
+    - id: "b"
+      name: "Application B"
+      version: "2.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      assessmentId: "tc-0017"
+      context: "local"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/empty-inventory.xlsx"
+
+reports:
+  - id: "ab"
+    assetIds: [ "a", "b" ]
+    types: [ "VR", "CR" ]
+    locales: [ "en_US", "de_DE" ]
+    organization: "metaeffekt"
+    classificationRating: "DEFAULT"
+    controlRating: "DEFAULT"
+    productName: "Applications A and B"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+    overviewAdvisors: [ "CERT_FR" ]
+  - id: "b-only"
+    assetIds: [ "b" ]
+    types: [ "VR" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "Application B"
+    productVersion: "2.0.0"
+    productWatermark: "Test"
+    overviewAdvisors: [ "CERT_FR" ]
+
+options:
+  enrichment:
+    securityPolicyFile: "policies/security-policy/security-policy.json"

@@ -18,8 +18,9 @@ ae.universe.version=3.4.0
 ae.kosmos.version=0.2.0
 
 # TermsMetaData
-tmd.password=
-tmd.source=kosmos
+tmd.password="EuBsVvcjIElWdXVVtHmPJdsE"
+tmd.userkeys.file="<path-to-kontinuum-runtime/config/kosmos/kosmos.consumer.keys>"
+tmd.source="ae-kosmos"
 
 # Docker Build Process
 docker.image.tag=
@@ -35,7 +36,7 @@ portfolio.manager.token=
 
 # Vulnerability Mirror
 vulnerability.mirror.dir=
-vulnerability.mirror.url=http://vulnerabilty.mirror.download.url/index.zip
+vulnerability.mirror.url=
 nvd.api.key=
 
 # Repository Paths
