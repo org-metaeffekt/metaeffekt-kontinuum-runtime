@@ -106,7 +106,7 @@ final class GeneratedPipeline {
      *
      * @return the lines of each maven invocation
      */
-    private List<List<String>> mavenInvocations() {
+     List<List<String>> mavenInvocations() {
         List<List<String>> invocations = new ArrayList<>();
         List<String> current = null;
         boolean continued = false;
