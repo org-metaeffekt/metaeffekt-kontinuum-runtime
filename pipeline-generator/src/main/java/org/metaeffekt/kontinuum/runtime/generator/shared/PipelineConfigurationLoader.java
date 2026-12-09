@@ -1,5 +1,6 @@
 package org.metaeffekt.kontinuum.runtime.generator.shared;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Proj
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Report;
 import org.metaeffekt.kontinuum.runtime.models.shared.ReportType;
 import org.metaeffekt.kontinuum.runtime.models.shared.SupportedLocale;
+import org.metaeffekt.kontinuum.runtime.placeholder.PipelinePlaceholderResolver;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,15 +34,37 @@ public class PipelineConfigurationLoader {
     private PipelineConfiguration pipelineConfiguration;
 
     /**
-     * Reads and validates the pipeline configuration from the given file.
+     * Reads and validates the pipeline configuration from the given file without any placeholder values.
      *
      * @param pipelineConfigFile the YAML pipeline configuration file
      * @return the validated pipeline configuration
      */
     public PipelineConfiguration readConfig(File pipelineConfigFile) {
+        return readConfig(pipelineConfigFile, Collections.emptyMap(), false);
+    }
+
+    /**
+     * Reads and validates the pipeline configuration from the given file, resolving its placeholders first.
+     *
+     * @param pipelineConfigFile         the YAML pipeline configuration file
+     * @param placeholderValues          the explicitly provided placeholder values, may be empty
+     * @param deferSensitivePlaceholders whether sensitive placeholders are replaced by deferred references instead
+     *                                   of their values
+     * @return the validated pipeline configuration
+     */
+    public PipelineConfiguration readConfig(File pipelineConfigFile, Map<String, String> placeholderValues,
+                                           boolean deferSensitivePlaceholders) {
         ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
         try {
-            validatePipelineConfigFile(objectMapper.readValue(pipelineConfigFile, PipelineConfiguration.class));
+            JsonNode root = objectMapper.readTree(pipelineConfigFile);
+
+            if (root == null || root.isNull()) {
+                validatePipelineConfigFile(null);
+                return pipelineConfiguration;
+            }
+
+            new PipelinePlaceholderResolver(placeholderValues, deferSensitivePlaceholders).resolve(root);
+            validatePipelineConfigFile(objectMapper.treeToValue(root, PipelineConfiguration.class));
             return pipelineConfiguration;
         } catch (IOException e) {
             throw new RuntimeException("Failed to read pipeline configuration file.", e);
