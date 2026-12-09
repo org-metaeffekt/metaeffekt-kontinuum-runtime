@@ -18,9 +18,9 @@ ae.universe.version=3.4.0
 ae.kosmos.version=0.2.0
 
 # TermsMetaData
-tmd.password=
-tmd.userkeys.file=
-tmd.source=kosmos
+tmd.password="EuBsVvcjIElWdXVVtHmPJdsE"
+tmd.userkeys.file="<path-to-kontinuum-runtime/config/kosmos/kosmos.consumer.keys>"
+tmd.source="ae-kosmos"
 
 # Docker Build Process
 docker.image.tag=
