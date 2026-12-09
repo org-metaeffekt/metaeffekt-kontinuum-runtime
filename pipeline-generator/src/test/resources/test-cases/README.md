@@ -26,11 +26,14 @@ names what it checks:
 | `tc-0012-01`  | SBOM generation for an empty inventory (headers only) and for an inventory with content.         |
 | `tc-0013-01`  | An asset of type `cyclonedx` is converted to an inventory.                                       |
 | `tc-0013-02`  | A CycloneDX document with an empty components array is converted to an (empty) inventory.        |
+| `tc-0015-01`  | A vulnerability report (VR) in English for a single asset (needs the vulnerability mirror).  |
+| `tc-0016-01`  | VR (English and German) and CR for a single asset, checked in both pipelines and executed.   |
+| `tc-0017-01`  | VR and CR for two assets in one report entry, and a second entry for one asset.              |
+| `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).              |
+| `tc-0019-01`  | VSR for a single asset.                                                                      |
 
-Roundtrip tests require a Kontinuum checkout and are skipped otherwise. The checkout is configured by
-`ae.kontinuum.dir` in the `.local.properties` of the runtime root. Without the property, a checkout next to the
-runtime at `../../metaeffekt-kontinuum` is used. Generation tests run without it, and the files referenced by their
-configuration do not need to exist.
+Roundtrip tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in
+the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
 
 Roundtrip tests of license documentations also require the TMD credentials `tmd.password` and `tmd.userkeys.file`
 (absolute path of the keys file) in the `.local.properties` and are skipped without them. The first run downloads the
@@ -74,11 +77,12 @@ The workbench and the workspace are shared by all configurations of a test case.
 The configurations in `tc-NNNN/workbench/` are templates. All paths in them use placeholders, which the test replaces
 with absolute paths before the configuration is used:
 
-| Placeholder               | Replaced with                    |
-|:--------------------------|:---------------------------------|
-| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`   |
-| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`   |
-| `${shared.workbench.dir}` | `test-cases/shared/workbench`    |
+| Placeholder               | Replaced with                              |
+|:--------------------------|:-------------------------------------------|
+| `${workspace.dir}`        | `test-cases/tc-NNNN/workspace`             |
+| `${workbench.dir}`        | `test-cases/tc-NNNN/workbench`; deprecated |
+| `${local.workbench.dir}`  | `test-cases/tc-NNNN/workbench`             |
+| `${shared.workbench.dir}` | `test-cases/shared/workbench`              |
 
 The test writes the resolved configuration to its result directory and only uses that copy for loading the
 configuration, generating the pipeline and executing it. A placeholder left after the replacement fails the test.

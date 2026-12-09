@@ -237,6 +237,8 @@ public class ReportStageHandler implements ReportGroupStageHandler {
                                         context.getEnvironment().getKontinuumProcessorsDirNormalized());
         processor.setProcessorParameter(ENV_WORKBENCH_DIR,
                                         context.getEnvironment().getWorkbenchDirNormalized());
+
+        // FIXME: vulnerability mirror is optional here; wire only for CR
         processor.setProcessorParameter(ENV_VULNERABILITY_MIRROR_DIR,
                                         context.getEnvironment().getMirrorDatabaseDirNormalized());
 

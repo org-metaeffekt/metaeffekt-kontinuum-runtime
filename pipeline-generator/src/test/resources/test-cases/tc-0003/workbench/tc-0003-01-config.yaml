@@ -11,32 +11,32 @@ projectProperties:
       type: "WINDOWS"
       reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
       urlResolver:
-        url: "file:extractions/windows-extract.tar"
-        excludePatternFile: "configs/exclude-patterns.yaml"
+        url: "file:${workbench.dir}/extractions/windows-extract.tar"
+        excludePatternFile: "${workbench.dir}/configs/exclude-patterns.yaml"
       assets:
         - id: "application"
           name: "Application"
           extractionScript:
-            script: "scripts/filter-part-inventory.kts"
+            script: "${workbench.dir}/scripts/filter-part-inventory.kts"
             params:
               part: "application"
         - id: "os"
           name: "OS"
           extractionScript:
-            script: "scripts/filter-part-inventory.kts"
+            script: "${workbench.dir}/scripts/filter-part-inventory.kts"
             params:
               part: "os"
         - id: "driver"
           name: "Driver"
           extractionScript:
-            script: "scripts/filter-part-inventory.kts"
+            script: "${workbench.dir}/scripts/filter-part-inventory.kts"
             params:
               part: "driver"
         - id: "sumatrapdf"
           name: "SumatraPDF"
           inventory: "sumatrapdf-inventory.xlsx"
           extractionScript:
-            script: "scripts/select-inventory.kts"
+            script: "${workbench.dir}/scripts/select-inventory.kts"
             params:
               artifactIdPattern: "SumatraPDF-.*"
               inventoriesDir: "${workbench.dir}/inventories"

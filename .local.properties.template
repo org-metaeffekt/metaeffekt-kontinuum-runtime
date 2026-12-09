@@ -36,7 +36,7 @@ portfolio.manager.token=
 
 # Vulnerability Mirror
 vulnerability.mirror.dir=
-vulnerability.mirror.url=http://vulnerabilty.mirror.download.url/index.zip
+vulnerability.mirror.url=
 nvd.api.key=
 
 # Repository Paths
