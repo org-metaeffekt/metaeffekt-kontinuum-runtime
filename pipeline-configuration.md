@@ -187,7 +187,7 @@ projectProperties:
 | `version`           | String | **Yes**     | Asset version. Inherited from the parent when blank.                                                                                           | Asset version utilized throughout the pipeline run.                                                                              |
 | `assessmentId`      | String | Conditional | Required when the asset is listed in a dashboard or in a `CR`, `VR`, or `VSR` report.                                                          | Locates manual assessments in the workbench directory: `assessments/<tenant>/<assessmentId>/<context>/context`.                  |
 | `context`           | String | Conditional | Required when the asset is listed in a dashboard or in a `CR`, `VR`, or `VSR` report.                                                          | Sub-directory qualifier to dynamically resolve context information.                                                              |
-| `type`              | Enum   | Optional    | Asset type controlling the extraction: `DEFAULT`, `WINDOWS`, `LINUX` or `CYCLONEDX`. Defaults to `DEFAULT`. | Selects the extraction processor in the `EXTRACT` stage. See [Asset Types](#24-asset-types-type).                                |
+| `type`              | Enum   | Optional    | Asset type controlling the extraction: `DEFAULT`, `WINDOWS`, `LINUX`, `CYCLONEDX` or `SPDX`. Defaults to `DEFAULT`.                            | Selects the extraction processor in the `EXTRACT` stage. See [Asset Types](#24-asset-types-type).                                |
 | `urlResolver`       | Object | Conditional | Downloads the asset from a URL or file URL. A top-level asset requires a resolver; a nested asset may omit it and use its parent's inventory.  | See [Asset Resolvers](#23-asset-resolvers).                                                                                      |
 | `mavenResolver`     | Object | Conditional | Downloads the asset as a Maven artifact. A top-level asset requires a resolver; a nested asset may omit it.                                    | See [Asset Resolvers](#23-asset-resolvers).                                                                                      |
 | `containerResolver` | Object | Conditional | Downloads the asset as a container image. A top-level asset requires a resolver; a nested asset may omit it.                                   | See [Asset Resolvers](#23-asset-resolvers).                                                                                      |
@@ -311,15 +311,17 @@ The asset type controls how the inventory is extracted from the fetched files in
     excludePatternFile: "config/extraction/exclude-patterns.yaml"
 ```
 
-| Type      | Extraction                                                                      |
-|:----------|:--------------------------------------------------------------------------------|
-| `default` | Scans the fetched directory (`prepare_scan-directory`).                         |
-| `windows` | Extracts a Windows appliance extraction archive (`extract_windows-inventory`).  |
-| `linux`   | Extracts a Linux appliance extraction archive (`extract_linux-arch-inventory`). |
-| `cyclonedx`   | Converts a fetched CycloneDX document (JSON/XML) to an inventory (`convert_cyclonedx-to-inventory`). |
+| Type        | Extraction                                                                                           |
+|:------------|:-----------------------------------------------------------------------------------------------------|
+| `default`   | Scans the fetched directory (`prepare_scan-directory`).                                              |
+| `windows`   | Extracts a Windows appliance extraction archive (`extract_windows-inventory`).                       |
+| `linux`     | Extracts a Linux appliance extraction archive (`extract_linux-arch-inventory`).                      |
+| `cyclonedx` | Converts a fetched CycloneDX document (JSON/XML) to an inventory (`convert_cyclonedx-to-inventory`). |
+| `spdx`      | Converts a fetched SPDX 2.x document (JSON/XML/YAML) to an inventory (`convert_spdx-to-inventory`).  |
 
-`windows`, `linux` and `cyclonedx` require a `urlResolver` to be set. For `cyclonedx`, the resolved file must be the
-CycloneDX document itself (file name ending in `.json` or `.xml`), no directory scan is performed.
+`windows`, `linux`, `cyclonedx` and `spdx` require a `urlResolver` to be set. For `cyclonedx` and `spdx`, the resolved
+file must be the document itself, no directory scan is performed. A CycloneDX document ends in `.json` or `.xml`, an
+SPDX document in `.json`, `.xml`, `.yaml` or `.yml`. Tag-value and RDF SPDX documents are not supported.
 
 
 ---

@@ -1,0 +1,14 @@
+projectProperties:
+  project:
+    id: "tc-0014"
+    name: "Test Case #0014"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "sbom"
+      name: "SBOM Application"
+      version: "1.0.0"
+      type: "SPDX"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workbench.dir}/boms/sample.spdx.json"

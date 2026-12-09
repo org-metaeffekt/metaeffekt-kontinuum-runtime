@@ -10,7 +10,8 @@ public enum AssetType {
     DEFAULT("default"),
     WINDOWS("windows"),
     LINUX("linux"),
-    CYCLONEDX("cyclonedx");
+    CYCLONEDX("cyclonedx"),
+    SPDX("spdx");
 
     private final String identifier;
 
@@ -40,6 +41,6 @@ public enum AssetType {
             }
         }
         throw new IllegalArgumentException(
-                "Unknown type: '" + value + "'. Supported values are [default, windows, linux, cyclonedx].");
+                "Unknown type: '" + value + "'. Supported values are [default, windows, linux, cyclonedx, spdx].");
     }
 }

@@ -1,0 +1,73 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "acme-shop-1.0.0",
+  "documentNamespace": "https://example.com/spdx/acme-shop-1.0.0",
+  "creationInfo": {
+    "created": "2026-12-08T10:00:00Z",
+    "creators": ["Organization: Example"]
+  },
+  "documentDescribes": ["SPDXRef-acme-shop"],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-acme-shop",
+      "name": "acme-shop",
+      "versionInfo": "1.0.0",
+      "primaryPackagePurpose": "APPLICATION",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-log4j-core",
+      "name": "log4j-core",
+      "versionInfo": "2.14.1",
+      "primaryPackagePurpose": "LIBRARY",
+      "downloadLocation": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.14.1/",
+      "licenseDeclared": "Apache-2.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-jackson-databind",
+      "name": "jackson-databind",
+      "versionInfo": "2.17.2",
+      "primaryPackagePurpose": "LIBRARY",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.17.2"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-lodash",
+      "name": "lodash",
+      "versionInfo": "4.17.20",
+      "primaryPackagePurpose": "LIBRARY",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/lodash@4.17.20"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-acme-shop"},
+    {"spdxElementId": "SPDXRef-acme-shop", "relationshipType": "CONTAINS", "relatedSpdxElement": "SPDXRef-log4j-core"},
+    {"spdxElementId": "SPDXRef-acme-shop", "relationshipType": "CONTAINS", "relatedSpdxElement": "SPDXRef-jackson-databind"},
+    {"spdxElementId": "SPDXRef-acme-shop", "relationshipType": "CONTAINS", "relatedSpdxElement": "SPDXRef-lodash"}
+  ]
+}

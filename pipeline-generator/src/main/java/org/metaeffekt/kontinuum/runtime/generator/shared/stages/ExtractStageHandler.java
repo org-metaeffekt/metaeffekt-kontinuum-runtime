@@ -19,6 +19,7 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCat
 import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.CYCLONEDX_TO_INVENTORY;
 import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXECUTE_KOTLIN_SCRIPT;
 import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.SCAN_DIRECTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.SPDX_TO_INVENTORY;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
 
 /**
@@ -27,7 +28,7 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterK
  * <ul>
  *     <li>Assets with a resolver extract their inventory from the fetched files, depending on their asset type
  *     (directory scan by default, a Windows or Linux appliance extraction archive, or the conversion of a CycloneDX
- *     document). Assets whose url resolver already references an extracted inventory skip the extraction.</li>
+ *     or SPDX document). Assets whose url resolver already references an extracted inventory skip the extraction.</li>
  *     <li>Assets without a resolver use the inventory of their parent asset.</li>
  * </ul>
  * If an extraction script is configured, it is applied to the inventory afterward. Otherwise, an already extracted
@@ -98,27 +99,29 @@ public class ExtractStageHandler implements AssetStageHandler {
             case WINDOWS -> handleApplianceExtraction(context, ProcessorIds.EXTRACT_WINDOWS_INVENTORY);
             case LINUX -> handleApplianceExtraction(context, ProcessorIds.EXTRACT_LINUX_ARCH_INVENTORY);
             case DEFAULT -> handleInventoryExtraction(context);
-            case CYCLONEDX -> handleCyclonedxExtraction(context);
+            case CYCLONEDX -> handleBomConversion(context, CYCLONEDX_TO_INVENTORY);
+            case SPDX -> handleBomConversion(context, SPDX_TO_INVENTORY);
             default -> throw new IllegalStateException(
                     "Asset " + asset + " has no valid asset type set, "
-                    + "must be either WINDOWS, LINUX, CYCLONEDX or DEFAULT.");
+                    + "must be either WINDOWS, LINUX, CYCLONEDX, SPDX or DEFAULT.");
         };
         context.addProcessor(extraction);
         return extraction;
     }
 
     /**
-     * Converts the fetched CycloneDX document into an inventory.
+     * Converts the fetched CycloneDX or SPDX document into an inventory.
      *
-     * @param context The asset execution context containing pipeline and asset information.
+     * @param context     The asset execution context containing pipeline and asset information.
+     * @param processorId The conversion processor matching the document format.
      * @return The configured {@link MavenProcessor} for the conversion.
      * @see <a href="https://github.com/org-metaeffekt/metaeffekt-kontinuum/blob/main/processors/convert/convert_cyclonedx-to-inventory.md">convert_cyclonedx-to-inventory.md</a>
+     * @see <a href="https://github.com/org-metaeffekt/metaeffekt-kontinuum/blob/main/processors/convert/convert_spdx-to-inventory.md">convert_spdx-to-inventory.md</a>
      */
-    private MavenProcessor handleCyclonedxExtraction(AssetExecutionContext context) {
+    private MavenProcessor handleBomConversion(AssetExecutionContext context, ProcessorIds processorId) {
         Asset asset = context.getAsset();
 
-        MavenProcessor mavenProcessor = (MavenProcessor) context.getProcessorCatalog().getProcessorById(
-                CYCLONEDX_TO_INVENTORY);
+        MavenProcessor mavenProcessor = (MavenProcessor) context.getProcessorCatalog().getProcessorById(processorId);
         mavenProcessor.setStage(Stage.EXTRACT);
         mavenProcessor.setProcessorParameter(INPUT_BOM_FILE,
                 context.getStageDirForAsset(Stage.FETCH) + asset.getUrlResolverFileName());
