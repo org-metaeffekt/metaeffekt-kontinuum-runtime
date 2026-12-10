@@ -195,20 +195,6 @@ abstract class AbstractTestCase {
         runLocalPipeline(pipeline -> pipeline.until(stage, processorId, context));
     }
 
-    /**
-     * Fails the test if no TMD credentials are configured. The processors of license documentations, e.g.
-     * {@code apply-business-case} and {@code aggregate-licenses}, require them. The keys file must exist, so the
-     * placeholder of the {@code .local.properties.template} fails the test with this message instead of failing the
-     * pipeline.
-     */
-    protected void assertTmdConfigured() {
-        String userkeysFile = TERMS_METADATA_OPTIONS.getUserkeysFile();
-        boolean keysFileExists = userkeysFile != null && Files.isRegularFile(Path.of(userkeysFile));
-        assertTrue(TERMS_METADATA_OPTIONS.getPassword() != null && keysFileExists,
-                "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
-                + " (path of an existing keys file) in [" + LOCAL_PROPERTIES_FILE + "].");
-    }
-
     private void runLocalPipeline(Function<GeneratedPipeline, String> toScript) throws Exception {
         assertTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
                 "Kontinuum checkout not found at [" + KONTINUUM_DIR + "], set [" + KONTINUUM_DIR_PROPERTY + "].");
@@ -228,6 +214,20 @@ abstract class AbstractTestCase {
             localPipelineFailure = e;
             throw e;
         }
+    }
+
+    /**
+     * Fails the test if no TMD credentials are configured. The processors of license documentations, e.g.
+     * {@code apply-business-case} and {@code aggregate-licenses}, require them. The keys file must exist, so the
+     * placeholder of the {@code .local.properties.template} fails the test with this message instead of failing the
+     * pipeline.
+     */
+    protected void assertTmdConfigured() {
+        String userkeysFile = TERMS_METADATA_OPTIONS.getUserkeysFile();
+        boolean keysFileExists = userkeysFile != null && Files.isRegularFile(Path.of(userkeysFile));
+        assertTrue(TERMS_METADATA_OPTIONS.getPassword() != null && keysFileExists,
+                "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
+                + " (path of an existing keys file) in [" + LOCAL_PROPERTIES_FILE + "].");
     }
 
     protected Path getTestCaseWorkbenchDir() {
@@ -379,17 +379,8 @@ abstract class AbstractTestCase {
      * runtime. Falls back to a checkout next to the runtime, so setups without the property keep working.
      */
     private static Path resolveKontinuumDir() {
-        String dir = Objects.requireNonNullElse(localProperty(KONTINUUM_DIR_PROPERTY), DEFAULT_KONTINUUM_DIR);
-        return Path.of(dir).toAbsolutePath().normalize();
-    }
-
-    /**
-     * Returns a property of the {@code .local.properties}, or {@code null} if it is not set or empty.
-     */
-    private static String localProperty(String key) {
-        String value = StringUtils.trim(LOCAL_PROPERTIES.getProperty(key));
-        // values in .local.properties may be quoted
-        return StringUtils.trimToNull(StringUtils.unwrap(value, '"'));
+        String configuredDir = getLocalProperty(LOCAL_PROPERTIES, KONTINUUM_DIR_PROPERTY);
+        return Path.of(Objects.requireNonNullElse(configuredDir, DEFAULT_KONTINUUM_DIR)).toAbsolutePath().normalize();
     }
 
     /**
@@ -411,8 +402,8 @@ abstract class AbstractTestCase {
      */
     private static TermsMetadataOptions resolveTermsMetadataConfiguration() {
         TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(localProperty(TMD_PASSWORD_PROPERTY));
-        options.setUserkeysFile(localProperty(TMD_USERKEYS_FILE_PROPERTY));
+        options.setPassword(getLocalProperty(LOCAL_PROPERTIES, TMD_PASSWORD_PROPERTY));
+        options.setUserkeysFile(getLocalProperty(LOCAL_PROPERTIES, TMD_USERKEYS_FILE_PROPERTY));
         return options;
     }
 

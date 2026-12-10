@@ -89,12 +89,13 @@ final class GeneratedPipeline {
      * @return the invocation
      */
     PipelineStep mavenInvocation(String pom, String... parameters) {
+        List<String> expectedParameters = List.of(parameters);
         List<List<String>> matches = mavenInvocations().stream()
                 .filter(lines -> lines.get(0).contains(pom))
-                .filter(lines -> lines.containsAll(List.of(parameters)))
+                .filter(lines -> lines.containsAll(expectedParameters))
                 .toList();
         assertEquals(1, matches.size(), "Expected exactly one invocation of " + pom + " with "
-                                        + List.of(parameters) + ":\n" + content);
+                                        + expectedParameters + ":\n" + content);
         List<String> lines = matches.get(0);
         return new PipelineStep(lines.get(0), lines);
     }
@@ -106,7 +107,7 @@ final class GeneratedPipeline {
      *
      * @return the lines of each maven invocation
      */
-     List<List<String>> mavenInvocations() {
+    List<List<String>> mavenInvocations() {
         List<List<String>> invocations = new ArrayList<>();
         List<String> current = null;
         boolean continued = false;
