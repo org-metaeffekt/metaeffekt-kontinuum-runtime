@@ -515,31 +515,12 @@ public class PipelineConfiguration {
         private Period period;
 
         /**
-         * Short, position-derived group name ({@code group-1}, {@code group-2}, ...) resolved by
-         * {@link org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLoader} for
-         * report entries that do not declare an explicit {@link #id}. Kept out of the YAML schema.
-         */
-        @JsonIgnore
-        private String resolvedGroupId;
-
-        /**
-         * The name identifying this report entry's output folder and report files. Prefers the
-         * configured {@link #id}; otherwise the loader-assigned {@link #resolvedGroupId}. Falls back
-         * to joined asset ids only when the entry was never processed by the loader.
+         * The name identifying this report entry's output folder and report files: the {@link #id}.
          *
-         * @return the resolved group id used for the output folder and report files
+         * @return the group id used for the output folder and report files
          */
         public String getGroupId() {
-            if (StringUtils.isNotBlank(id)) {
-                return id;
-            }
-            if (StringUtils.isNotBlank(resolvedGroupId)) {
-                return resolvedGroupId;
-            }
-            if (assetIds != null && !assetIds.isEmpty()) {
-                return String.join("-", assetIds);
-            }
-            return "default";
+            return id;
         }
 
         /**

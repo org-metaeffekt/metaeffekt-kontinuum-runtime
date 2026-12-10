@@ -194,6 +194,7 @@ class PipelineConfigurationLoaderTest {
         configuration.getOptions().getEnrichment().setSecurityPolicyFile("policies/security-policy.json");
 
         Report report = new Report();
+        report.setId("report");
         report.setAssetIds(List.of(parent.getId()));
         report.setTypes(List.of(type));
         report.setLocales(List.of(SupportedLocale.EN_US));

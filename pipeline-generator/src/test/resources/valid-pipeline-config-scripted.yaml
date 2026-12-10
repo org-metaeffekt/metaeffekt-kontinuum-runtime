@@ -53,7 +53,8 @@ projectProperties:
 # Supported types: VR, VSR, CR, SDA, LD, ILD, CA
 # The compiler derives per-asset processing requirements from these types.
 reports:
-  - assetIds: [ "alacritty-0.17.0" ]
+  - id: "alacritty-report"
+    assetIds: [ "alacritty-0.17.0" ]
     types: [ "VR", "LD" ]
     organization: "metaeffekt"
     classificationRating: "DEFAULT"
@@ -62,7 +63,8 @@ reports:
     productVersion: "0.17.0"
     productWatermark: "Sample"
     locales: [ "en_US" ]
-  - assetIds: [ "spdx" ]
+  - id: "spdx-report"
+    assetIds: [ "spdx" ]
     types: [ "CR" ]
     organization: "metaeffekt"
     classificationRating: "DEFAULT"

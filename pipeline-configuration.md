@@ -407,7 +407,7 @@ reports:
 
 | Parameter              | Type    | Required | Description                                                                                           | What It Produces / Affects                                                        |
 |:-----------------------|:--------|:---------|:------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|
-| `id`                   | String  | Optional | Report group identifier. Defaults to `group-1`, `group-2`, and so on in configuration order.          | Names the output folder and the report files of the report entry.                 |
+| `id`                   | String  | **Yes**  | Report group identifier.                                                                              | Names the output folder and the report files of the report entry.                 |
 | `name`                 | String  | Optional | Title of the report. Defaults to the report group identifier. Must not contain single quotes.         | Shown on the cover and in the page headers of the documents.                      |
 | `perAsset`             | Boolean | Optional | `false` (default) merges all assets into one report, `true` generates one report per asset.           | Per asset reports are written to `08_reported/<id>/<asset-id>/`.                  |
 | `assetIds`             | List    | **Yes**  | Non-empty list of existing asset IDs.                                                                 | Influences which assets make up a given report.                                   |
@@ -665,7 +665,8 @@ reports:
     overviewAdvisors: [ "CERT_FR", "NVD" ]
 
   # Software Distribution Annex with full source aggregation
-  - assetIds: [ "backend-service" ]
+  - id: "software-distribution-annex"
+    assetIds: [ "backend-service" ]
     types: [ "SDA" ]
     locales: [ "en_US" ]
     productName: "Sample Product Suite"
