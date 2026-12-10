@@ -105,6 +105,37 @@ public class PipelineConfigurationLoader {
         if (!isValid) {
             throw new IllegalStateException("Pipeline configuration contains errors.");
         }
+
+        expandPerAssetReports();
+    }
+
+    /**
+     * Replaces every report entry with {@code perAsset} by one entry for each of its assets, so all following
+     * steps only deal with merged reports. The entries keep the title of the original entry and write into
+     * {@code <id>/<assetId>/}.
+     */
+    private void expandPerAssetReports() {
+        List<Report> reports = pipelineConfiguration.getReports();
+        if (reports == null || reports.stream().noneMatch(Report::isPerAsset)) {
+            return;
+        }
+
+        List<Report> expandedReports = new ArrayList<>();
+        for (Report report : reports) {
+            if (!report.isPerAsset()) {
+                expandedReports.add(report);
+                continue;
+            }
+            for (String assetId : report.getAssetIds().stream().distinct().toList()) {
+                expandedReports.add(report.toBuilder()
+                        .id(report.getGroupId() + "/" + assetId)
+                        .name(report.getTitle())
+                        .perAsset(false)
+                        .assetIds(List.of(assetId))
+                        .build());
+            }
+        }
+        pipelineConfiguration.setReports(expandedReports);
     }
 
     /**
@@ -349,7 +380,7 @@ public class PipelineConfigurationLoader {
 
         for (int reportIndex = 0; reportIndex < reports.size(); reportIndex++) {
             Report report = reports.get(reportIndex);
-            if (report != null && StringUtils.isBlank(report.getId())) {
+            if (report != null && StringUtils.isBlank(report.getId()) && report.getResolvedGroupId() == null) {
                 report.setResolvedGroupId("group-" + (reportIndex + 1));
             }
         }
@@ -394,6 +425,11 @@ public class PipelineConfigurationLoader {
             }
 
             validatePeriod(report);
+
+            if (StringUtils.contains(report.getName(), '\'')) {
+                log.error("A report with 'assetIds' {} must not use single quotes in 'name'.", report.getAssetIds());
+                isValid = false;
+            }
 
             if (report.getLocales() == null || report.getLocales().isEmpty()) {
                 log.error("A report with 'assetIds': {} is missing or contains an empty 'locales' list.",

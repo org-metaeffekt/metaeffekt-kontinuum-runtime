@@ -75,7 +75,8 @@ public class Workspace {
      */
     public GroupPath getReportDir(PipelineConfiguration.Report report) {
         String groupName = report != null ? report.getGroupId() : "default";
-        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + groupName + "/", groupName);
+        String filePrefix = report != null ? report.getFilePrefix() : "default";
+        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + groupName + "/", filePrefix);
     }
 
     /**

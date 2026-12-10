@@ -1,7 +1,10 @@
 package org.metaeffekt.kontinuum.runtime.models.shared;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
@@ -491,8 +494,13 @@ public class PipelineConfiguration {
      * The {@code reports} section: report entries selecting assets and report types to generate.
      */
     @Data
+    @Builder(toBuilder = true)
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class Report {
         private String id;
+        private String name;
+        private boolean perAsset;
         private List<String> assetIds;
         private List<String> types;
         private List<String> overviewAdvisors;
@@ -532,6 +540,27 @@ public class PipelineConfiguration {
                 return String.join("-", assetIds);
             }
             return "default";
+        }
+
+        /**
+         * The title shown in the report documents: the configured {@link #name}, otherwise the group id.
+         *
+         * @return the report title
+         */
+        @JsonIgnore
+        public String getTitle() {
+            return StringUtils.isNotBlank(name) ? name : getGroupId();
+        }
+
+        /**
+         * The group id as used in file and job names. The group id of a per asset report contains the folder of
+         * the asset ({@code <id>/<assetId>}), which is not allowed there.
+         *
+         * @return the group id without path separators
+         */
+        @JsonIgnore
+        public String getFilePrefix() {
+            return getGroupId().replace('/', '-');
         }
 
         /**
