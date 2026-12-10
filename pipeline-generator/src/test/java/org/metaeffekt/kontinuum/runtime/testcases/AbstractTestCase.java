@@ -379,7 +379,7 @@ abstract class AbstractTestCase {
      * runtime. Falls back to a checkout next to the runtime, so setups without the property keep working.
      */
     private static Path resolveKontinuumDir() {
-        String configuredDir = getLocalProperty(LOCAL_PROPERTIES, KONTINUUM_DIR_PROPERTY);
+        String configuredDir = getLocalProperty(KONTINUUM_DIR_PROPERTY);
         return Path.of(Objects.requireNonNullElse(configuredDir, DEFAULT_KONTINUUM_DIR)).toAbsolutePath().normalize();
     }
 
@@ -391,9 +391,8 @@ abstract class AbstractTestCase {
      * @return the workbench directory of the pipelines
      */
     protected Path getWorkbenchDir() {
-        String configuredDir = StringUtils.unwrap(
-                StringUtils.trim(readLocalProperties().getProperty(WORKBENCH_DIR_PROPERTY)), '"');
-        return StringUtils.isEmpty(configuredDir) ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
+        String configuredDir = getLocalProperty(WORKBENCH_DIR_PROPERTY);
+        return configuredDir == null ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
     }
 
     /**
@@ -402,14 +401,18 @@ abstract class AbstractTestCase {
      */
     private static TermsMetadataOptions resolveTermsMetadataConfiguration() {
         TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(getLocalProperty(LOCAL_PROPERTIES, TMD_PASSWORD_PROPERTY));
-        options.setUserkeysFile(getLocalProperty(LOCAL_PROPERTIES, TMD_USERKEYS_FILE_PROPERTY));
+        options.setPassword(getLocalProperty(TMD_PASSWORD_PROPERTY));
+        options.setUserkeysFile(getLocalProperty(TMD_USERKEYS_FILE_PROPERTY));
         return options;
     }
 
-    private static String getLocalProperty(Properties properties, String key) {
+    /**
+     * Returns a property of the {@code .local.properties} of the runtime, or {@code null} if it is not set or empty.
+     * The file is read once for all test classes.
+     */
+    private static String getLocalProperty(String key) {
         // values in .local.properties may be quoted
-        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(properties.getProperty(key)), '"'));
+        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(LOCAL_PROPERTIES.getProperty(key)), '"'));
     }
 
     private Path getMirrorDir() {
@@ -424,7 +427,7 @@ abstract class AbstractTestCase {
     private static String getSetting(String key, boolean isRequired) {
         String value = StringUtils.trimToNull(System.getProperty(key));
         if (value == null) {
-            value = getLocalProperty(readLocalProperties(), key);
+            value = getLocalProperty(key);
         }
         if (value == null && isRequired) {
             fail("Setting [" + key + "] is required, set it in [" + LOCAL_PROPERTIES_FILE + "] or with -D" + key + "=<value>.");
