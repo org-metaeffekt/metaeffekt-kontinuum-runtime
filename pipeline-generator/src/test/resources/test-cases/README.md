@@ -43,6 +43,11 @@ System tests of license documentations also require the TMD credentials `tmd.pas
 TMD artifact from the metaeffekt Maven repository. A system test may stop after a given step, e.g. before the document
 generation, which requires the report templates of a workbench.
 
+System tests of vulnerability reports (VR, VSR, CR) also require the settings of the vulnerability mirror in the
+`.local.properties` and fail without them: `vulnerability.mirror.dir` (the directory of the mirror, shared by all test
+cases) and `vulnerability.mirror.url` (the archive of the mirror index). The pipeline downloads the mirror at most once
+a day.
+
 System tests are tagged with `@Tag(SYSTEM)` (tag `system`). They are excluded by default and run with the profile
 `system-tests`, as in Jenkins, together with all other tests or on their own:
 

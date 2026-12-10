@@ -238,7 +238,7 @@ public class ReportStageHandler implements ReportGroupStageHandler {
         processor.setProcessorParameter(ENV_WORKBENCH_DIR,
                                         context.getEnvironment().getWorkbenchDirNormalized());
 
-        if (ReportType.requiresVulnerabilityMirror(reportType)) {
+        if (ReportType.documentRequiresVulnerabilityMirror(reportType)) {
             processor.setProcessorParameter(ENV_VULNERABILITY_MIRROR_DIR,
                                             context.getEnvironment().getMirrorDatabaseDirNormalized());
         }

@@ -38,6 +38,7 @@ class TestCase0016Config01Test extends AbstractTestCase {
     @Tag(SYSTEM)
     @Tag(SLOW)
     void execution_createsReports() throws Exception {
+        assertMirrorConfigured();
         runLocalPipeline();
 
         assertDocumentCreated(document("vr", "VR", "en_US"));

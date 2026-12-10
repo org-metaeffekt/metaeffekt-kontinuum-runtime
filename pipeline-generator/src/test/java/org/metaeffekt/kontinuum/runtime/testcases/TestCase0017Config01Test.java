@@ -33,6 +33,7 @@ class TestCase0017Config01Test extends AbstractTestCase {
     @Tag(SYSTEM)
     @Tag(SLOW)
     void execution_createsReportsForSeveralAssets() throws Exception {
+        assertMirrorConfigured();
         runLocalPipeline();
 
         for (String type : TYPES) {

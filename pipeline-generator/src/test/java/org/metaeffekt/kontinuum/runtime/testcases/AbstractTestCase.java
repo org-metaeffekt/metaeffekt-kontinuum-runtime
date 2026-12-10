@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * it with {@link GeneratedPipeline}. System tests (tagged {@value #SYSTEM}) also execute the local pipeline. It
  * is executed from the result directory, not from the workbench, so paths must not work by accident. Tests are
  * never skipped: they fail if a prerequisite is missing, i.e. the Kontinuum checkout, the workbench checkout (report
- * system tests), the TMD credentials (license system tests) and the settings of the vulnerability mirror, which all
- * test cases share.
+ * system tests), the TMD credentials (license system tests) and the settings of the vulnerability mirror (system tests
+ * of vulnerability reports), which all test cases share.
  * <p>
  * One instance is used for all tests of a class, so the local pipeline is executed at most once and all system
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
@@ -145,7 +145,7 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(externalWorkbenchDir.toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
+                .VULNERABILITY_MIRROR_DIR(getMirrorDir())
                 .VULNERABILITY_MIRROR_URL(getSetting(MIRROR_URL_PROPERTY, false))
                 .termsMetadataOptions(TERMS_METADATA_OPTIONS)
                 .build();
@@ -167,7 +167,7 @@ abstract class AbstractTestCase {
                 .WORKBENCH_DIR(getWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
-                .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
+                .VULNERABILITY_MIRROR_DIR(getMirrorDir())
                 .VULNERABILITY_MIRROR_URL(getSetting(MIRROR_URL_PROPERTY, false))
                 .MAVEN_CLI_OPTS("-q")
                 .build();
@@ -422,9 +422,14 @@ abstract class AbstractTestCase {
         return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(LOCAL_PROPERTIES.getProperty(key)), '"'));
     }
 
-    private Path getMirrorDir() {
+    /**
+     * Returns the absolute directory of the vulnerability mirror, or null if it is not configured. Null and not the
+     * default of the environment, so the step {@code download-index} fails instead of creating a mirror relative to
+     * the processor in the Kontinuum checkout.
+     */
+    private String getMirrorDir() {
         String mirrorDir = getSetting(MIRROR_DIR_PROPERTY, false);
-        return StringUtils.isEmpty(mirrorDir) ? null : Path.of(mirrorDir).toAbsolutePath().normalize();
+        return StringUtils.isEmpty(mirrorDir) ? null : Path.of(mirrorDir).toAbsolutePath().normalize().toString();
     }
 
     /**
@@ -447,6 +452,16 @@ abstract class AbstractTestCase {
             return new Properties();
         }
         return PropertiesUtils.loadPropertiesFile(LOCAL_PROPERTIES_FILE.toFile(), true);
+    }
+
+    /**
+     * Fails the test if the vulnerability mirror is not configured. The step {@code download-index} of pipelines with
+     * vulnerability reports requires the directory and the url of the mirror, even if the directory already contains
+     * a mirror.
+     */
+    protected void assertMirrorConfigured() {
+        getSetting(MIRROR_DIR_PROPERTY, true);
+        getSetting(MIRROR_URL_PROPERTY, true);
     }
 
     protected void assertReportTemplateAvailable() {
