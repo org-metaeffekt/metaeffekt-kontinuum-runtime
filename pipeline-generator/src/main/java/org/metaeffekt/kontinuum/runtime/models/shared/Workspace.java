@@ -75,7 +75,8 @@ public class Workspace {
      */
     public GroupPath getReportDir(PipelineConfiguration.Report report) {
         String groupName = report != null ? report.getGroupId() : "default";
-        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + groupName + "/", groupName);
+        String filePrefix = report != null ? report.getFilePrefix() : "default";
+        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + groupName + "/", filePrefix);
     }
 
     /**
@@ -209,8 +210,7 @@ public class Workspace {
 
     /**
      * Paths for group-scoped report artifacts. Unlike {@link AssetPath} these are not bound to a
-     * single asset; the report identity is the group name (the report id, or a position-derived
-     * {@code group-N} for entries without an id).
+     * single asset; the report identity is the group name, which is derived from the report id.
      */
     public record GroupPath(String dir, String groupName) {
 

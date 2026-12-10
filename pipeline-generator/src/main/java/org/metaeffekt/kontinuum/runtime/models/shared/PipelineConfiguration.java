@@ -1,7 +1,10 @@
 package org.metaeffekt.kontinuum.runtime.models.shared;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
@@ -491,8 +494,13 @@ public class PipelineConfiguration {
      * The {@code reports} section: report entries selecting assets and report types to generate.
      */
     @Data
+    @Builder(toBuilder = true)
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class Report {
         private String id;
+        private String name;
+        private boolean perAsset;
         private List<String> assetIds;
         private List<String> types;
         private List<String> overviewAdvisors;
@@ -507,31 +515,33 @@ public class PipelineConfiguration {
         private Period period;
 
         /**
-         * Short, position-derived group name ({@code group-1}, {@code group-2}, ...) resolved by
-         * {@link org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLoader} for
-         * report entries that do not declare an explicit {@link #id}. Kept out of the YAML schema.
-         */
-        @JsonIgnore
-        private String resolvedGroupId;
-
-        /**
-         * The name identifying this report entry's output folder and report files. Prefers the
-         * configured {@link #id}; otherwise the loader-assigned {@link #resolvedGroupId}. Falls back
-         * to joined asset ids only when the entry was never processed by the loader.
+         * The name identifying this report entry's output folder and report files: the {@link #id}.
          *
-         * @return the resolved group id used for the output folder and report files
+         * @return the group id used for the output folder and report files
          */
         public String getGroupId() {
-            if (StringUtils.isNotBlank(id)) {
-                return id;
-            }
-            if (StringUtils.isNotBlank(resolvedGroupId)) {
-                return resolvedGroupId;
-            }
-            if (assetIds != null && !assetIds.isEmpty()) {
-                return String.join("-", assetIds);
-            }
-            return "default";
+            return id;
+        }
+
+        /**
+         * The title shown in the report documents: the configured {@link #name}, otherwise the group id.
+         *
+         * @return the report title
+         */
+        @JsonIgnore
+        public String getName() {
+            return StringUtils.isNotBlank(name) ? name : getId();
+        }
+
+        /**
+         * The group id as used in file and job names. The group id of a per asset report contains the folder of
+         * the asset ({@code <id>/<assetId>}), which is not allowed there.
+         *
+         * @return the group id without path separators
+         */
+        @JsonIgnore
+        public String getFilePrefix() {
+            return getGroupId().replace('/', '-');
         }
 
         /**

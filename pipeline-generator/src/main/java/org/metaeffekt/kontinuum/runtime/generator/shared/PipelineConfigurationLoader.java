@@ -59,12 +59,12 @@ public class PipelineConfigurationLoader {
             JsonNode root = objectMapper.readTree(pipelineConfigFile);
 
             if (root == null || root.isNull()) {
-                validatePipelineConfigFile(null);
+                validateAndExtendPipelineConfiguration(null);
                 return pipelineConfiguration;
             }
 
             new PipelinePlaceholderResolver(placeholderValues, deferSensitivePlaceholders).resolve(root);
-            validatePipelineConfigFile(objectMapper.treeToValue(root, PipelineConfiguration.class));
+            validateAndExtendPipelineConfiguration(objectMapper.treeToValue(root, PipelineConfiguration.class));
             return pipelineConfiguration;
         } catch (IOException e) {
             throw new RuntimeException("Failed to read pipeline configuration file.", e);
@@ -77,7 +77,7 @@ public class PipelineConfigurationLoader {
      *
      * @param pipelineConfiguration the pipeline configuration to validate
      */
-    public void validatePipelineConfigFile(PipelineConfiguration pipelineConfiguration) {
+    public void validateAndExtendPipelineConfiguration(PipelineConfiguration pipelineConfiguration) {
         this.pipelineConfiguration = pipelineConfiguration;
 
         if (pipelineConfiguration == null) {
@@ -92,10 +92,17 @@ public class PipelineConfigurationLoader {
             return;
         }
 
+        // pre-validation; required in modification steps
         validateProject();
+        validateReports();
+
+        // modifications / extensions / propagations
         inheritFromParentAssets();
+        expandPerAssetReports();
+
+        // validation
+        validateProject();
         validateAssets();
-        resolveReportGroupIds();
         validateReports();
         validateDashboards();
         validateOverviews();
@@ -105,6 +112,35 @@ public class PipelineConfigurationLoader {
         if (!isValid) {
             throw new IllegalStateException("Pipeline configuration contains errors.");
         }
+    }
+
+    /**
+     * Replaces every report entry with {@code perAsset} by one entry for each of its assets, so all following
+     * steps only deal with merged reports. The entries keep the title of the original entry and write into
+     * {@code <id>/<assetId>/}.
+     */
+    private void expandPerAssetReports() {
+        List<Report> reports = pipelineConfiguration.getReports();
+        if (reports == null || reports.stream().noneMatch(Report::isPerAsset)) {
+            return;
+        }
+
+        List<Report> expandedReports = new ArrayList<>();
+        for (Report report : reports) {
+            if (!report.isPerAsset()) {
+                expandedReports.add(report);
+                continue;
+            }
+            for (String assetId : report.getAssetIds().stream().distinct().toList()) {
+                expandedReports.add(report.toBuilder()
+                        .id(report.getId() + "/" + assetId)
+                        .name(report.getName())
+                        .perAsset(false)
+                        .assetIds(List.of(assetId))
+                        .build());
+            }
+        }
+        pipelineConfiguration.setReports(expandedReports);
     }
 
     /**
@@ -335,26 +371,6 @@ public class PipelineConfigurationLoader {
         }
     }
 
-    /**
-     * Assigns a short, position-derived group name to every report entry that does not declare an
-     * explicit id. The group id is the report entry's output folder and report file prefix; joining
-     * all asset ids (the former fallback) grew unbounded for entries with many assets, so unnamed
-     * entries are numbered {@code group-1}, {@code group-2}, ... in configuration order.
-     */
-    private void resolveReportGroupIds() {
-        List<Report> reports = pipelineConfiguration.getReports();
-        if (reports == null || reports.isEmpty()) {
-            return;
-        }
-
-        for (int reportIndex = 0; reportIndex < reports.size(); reportIndex++) {
-            Report report = reports.get(reportIndex);
-            if (report != null && StringUtils.isBlank(report.getId())) {
-                report.setResolvedGroupId("group-" + (reportIndex + 1));
-            }
-        }
-    }
-
     private void validateReports() {
         List<String> assetIds = getAllAssets()
                 .stream()
@@ -368,6 +384,11 @@ public class PipelineConfigurationLoader {
         }
 
         for (PipelineConfiguration.Report report : getReports()) {
+            if (StringUtils.isBlank(report.getId())) {
+                log.error("A report with 'assetIds' {} is missing the 'id'.", report.getAssetIds());
+                isValid = false;
+            }
+
             if (report.getAssetIds().isEmpty()) {
                 log.error("A report is missing 'assetIds'.");
                 isValid = false;
@@ -394,6 +415,11 @@ public class PipelineConfigurationLoader {
             }
 
             validatePeriod(report);
+
+            if (StringUtils.contains(report.getName(), '\'')) {
+                log.error("A report with 'assetIds' {} must not use single quotes in 'name'.", report.getAssetIds());
+                isValid = false;
+            }
 
             if (report.getLocales() == null || report.getLocales().isEmpty()) {
                 log.error("A report with 'assetIds': {} is missing or contains an empty 'locales' list.",

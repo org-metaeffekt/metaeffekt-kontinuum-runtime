@@ -18,7 +18,8 @@ projectProperties:
         repoUrl: "https://repo1.maven.org/maven2"
 
 reports:
-  - assetIds: ["log4j-core"]
+  - id: "log4j-report"
+    assetIds: ["log4j-core"]
     types: ["VR"]
     organization: "metaeffekt"
     classificationRating: "DEFAULT"

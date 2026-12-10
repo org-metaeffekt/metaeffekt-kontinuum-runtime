@@ -9,6 +9,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Proce
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -129,34 +130,15 @@ public class ReportGroupingTest {
     }
 
     @Test
-    public void unnamedReportEntriesUseShortPositionalGroupIds() {
-        PipelineConfiguration.Report first = report(null, List.of("A", "B", "C"), List.of("SDA", "VR"),
-                                                    List.of(SupportedLocale.EN_US));
-        PipelineConfiguration.Report second = report(null, List.of("A", "B", "C"), List.of("VR"),
-                                                     List.of(SupportedLocale.EN_US));
+    public void reportWithoutIdIsRejected() {
+        List<PipelineConfiguration.Report> reports = List.of(
+                report(null, List.of("A"), List.of("VR"), List.of(SupportedLocale.EN_US)));
 
-        PipelineExecution execution = generate(List.of(first, second));
-
-        ReportGroupExecutionContext firstGroup = execution.getReportGroupContexts().get(0);
-        assertEquals("./workspace/project-id/08_reported/group-1/", firstGroup.getReportDir().toString());
-
-        Processor document = firstGroup.getProcessors().stream()
-                .filter(p -> "create-document".equals(p.getId()))
-                .findFirst()
-                .orElseThrow();
-        assertEquals("./workspace/project-id/08_reported/group-1/group-1-SDA-en_US.pdf",
-                     parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
-        assertEquals("group-1", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
-
-        ReportGroupExecutionContext secondGroup = execution.getReportGroupContexts().stream()
-                .filter(group -> group.getReport() == second)
-                .findFirst()
-                .orElseThrow();
-        assertEquals("./workspace/project-id/08_reported/group-2/", secondGroup.getReportDir().toString());
+        assertThrows(IllegalStateException.class, () -> generate(reports));
     }
 
     @Test
-    public void explicitReportIdOverridesPositionalGroupId() {
+    public void reportIdNamesTheOutputFolder() {
         PipelineExecution execution = generate(List.of(
                 report("release-2026", List.of("A", "B", "C"), List.of("VR"), List.of(SupportedLocale.EN_US))));
 
@@ -215,5 +197,71 @@ public class ReportGroupingTest {
         long downloadIndex = execution.getContexts().stream().mapToLong(ctx -> count(ctx, "download-index")).sum();
 
         assertEquals(1, downloadIndex);
+    }
+
+    @Test
+    public void perAssetReportsAreGeneratedForEveryAssetInItsOwnFolder() {
+        PipelineConfiguration.Report report = report("r1", List.of("A", "B"), List.of("VR"),
+                                                     List.of(SupportedLocale.EN_US));
+        report.setPerAsset(true);
+
+        PipelineExecution execution = generate(List.of(report));
+
+        assertEquals(2, execution.getReportGroupContexts().size());
+        for (String assetId : List.of("A", "B")) {
+            ReportGroupExecutionContext group = execution.getReportGroupContexts().stream()
+                    .filter(context -> context.getReport().getAssetIds().equals(List.of(assetId)))
+                    .findFirst()
+                    .orElseThrow();
+            Processor document = group.getProcessors().stream()
+                    .filter(p -> "create-document".equals(p.getId()))
+                    .findFirst()
+                    .orElseThrow();
+
+            assertEquals("./workspace/project-id/08_reported/r1/" + assetId + "/r1-" + assetId + "-VR-en_US.pdf",
+                         parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
+            assertTrue(parameter(document, ProcessorParameterKey.INPUT_INVENTORY_DIR)
+                               .contains("/07_grouped/r1/" + assetId + "/"));
+            assertEquals("r1", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
+            // only the inventory of the own asset contributes
+            assertEquals(1, group.getDependencies(document).size());
+        }
+    }
+
+    @Test
+    public void reportNameIsUsedAsTitleButNotForFiles() {
+        PipelineConfiguration.Report report = report("r1", List.of("A"), List.of("VR"),
+                                                     List.of(SupportedLocale.EN_US));
+        report.setName("My Product");
+
+        ReportGroupExecutionContext group = generate(List.of(report)).getReportGroupContexts().get(0);
+        Processor document = group.getProcessors().stream()
+                .filter(p -> "create-document".equals(p.getId()))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals("My Product", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
+        assertEquals("./workspace/project-id/08_reported/r1/r1-VR-en_US.pdf",
+                     parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
+    }
+
+    @Test
+    public void perAssetReportsSurviveRepeatedValidation() {
+        PipelineConfiguration.Report first = report("r1", List.of("A", "B"), List.of("VR"),
+                                                    List.of(SupportedLocale.EN_US));
+        first.setPerAsset(true);
+        PipelineConfiguration.Report second = report("r2", List.of("C"), List.of("VR"),
+                                                     List.of(SupportedLocale.EN_US));
+        PipelineConfiguration configuration = TestUtils.buildMinimalPipelineConfiguration();
+        configuration.getProjectProperties().setAssets(List.of(asset("A"), asset("B"), asset("C")));
+        configuration.setReports(List.of(first, second));
+        configuration.getOptions().getEnrichment().setSecurityPolicyFile("policies/security-policy.json");
+
+        // the configuration is validated when it is read and again by the pipeline
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
+
+        assertEquals(List.of("r1/A", "r1/B", "r2"),
+                     configuration.getReports().stream().map(PipelineConfiguration.Report::getGroupId).toList());
     }
 }
