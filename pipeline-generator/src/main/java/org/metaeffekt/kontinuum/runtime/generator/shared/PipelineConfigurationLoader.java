@@ -59,12 +59,12 @@ public class PipelineConfigurationLoader {
             JsonNode root = objectMapper.readTree(pipelineConfigFile);
 
             if (root == null || root.isNull()) {
-                validatePipelineConfigFile(null);
+                validateAndExtendPipelineConfiguration(null);
                 return pipelineConfiguration;
             }
 
             new PipelinePlaceholderResolver(placeholderValues, deferSensitivePlaceholders).resolve(root);
-            validatePipelineConfigFile(objectMapper.treeToValue(root, PipelineConfiguration.class));
+            validateAndExtendPipelineConfiguration(objectMapper.treeToValue(root, PipelineConfiguration.class));
             return pipelineConfiguration;
         } catch (IOException e) {
             throw new RuntimeException("Failed to read pipeline configuration file.", e);
@@ -77,7 +77,7 @@ public class PipelineConfigurationLoader {
      *
      * @param pipelineConfiguration the pipeline configuration to validate
      */
-    public void validatePipelineConfigFile(PipelineConfiguration pipelineConfiguration) {
+    public void validateAndExtendPipelineConfiguration(PipelineConfiguration pipelineConfiguration) {
         this.pipelineConfiguration = pipelineConfiguration;
 
         if (pipelineConfiguration == null) {
@@ -92,8 +92,16 @@ public class PipelineConfigurationLoader {
             return;
         }
 
+        // pre-validation; required in modification steps
         validateProject();
+        validateReports();
+
+        // modifications / extensions / propagations
         inheritFromParentAssets();
+        expandPerAssetReports();
+
+        // validation
+        validateProject();
         validateAssets();
         validateReports();
         validateDashboards();
@@ -104,8 +112,6 @@ public class PipelineConfigurationLoader {
         if (!isValid) {
             throw new IllegalStateException("Pipeline configuration contains errors.");
         }
-
-        expandPerAssetReports();
     }
 
     /**
@@ -127,8 +133,8 @@ public class PipelineConfigurationLoader {
             }
             for (String assetId : report.getAssetIds().stream().distinct().toList()) {
                 expandedReports.add(report.toBuilder()
-                        .id(report.getGroupId() + "/" + assetId)
-                        .name(report.getTitle())
+                        .id(report.getId() + "/" + assetId)
+                        .name(report.getName())
                         .perAsset(false)
                         .assetIds(List.of(assetId))
                         .build());

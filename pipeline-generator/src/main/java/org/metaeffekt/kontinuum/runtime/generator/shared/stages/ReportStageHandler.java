@@ -213,7 +213,7 @@ public class ReportStageHandler implements ReportGroupStageHandler {
         processor.setProcessorParameter(PARAM_DOCUMENT_LANGUAGE, locale.getLanguage());
 
         // the report templates only use the asset id for the title of the document
-        processor.setProcessorParameter(PARAM_ASSET_ID, report.getTitle());
+        processor.setProcessorParameter(PARAM_ASSET_ID, report.getId());
         processor.setProcessorParameter(PARAM_ASSET_NAME, report.getProductName());
         processor.setProcessorParameter(PARAM_ASSET_VERSION, report.getProductVersion());
 

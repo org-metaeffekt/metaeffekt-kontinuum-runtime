@@ -131,7 +131,7 @@ class PipelineConfigurationLoaderTest {
     }
 
     private void validate() {
-        new PipelineConfigurationLoader().validatePipelineConfigFile(configuration);
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
     }
 
     private static Asset scriptedChild(String id) {

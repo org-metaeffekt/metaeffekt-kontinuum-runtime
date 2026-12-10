@@ -258,8 +258,8 @@ public class ReportGroupingTest {
         configuration.getOptions().getEnrichment().setSecurityPolicyFile("policies/security-policy.json");
 
         // the configuration is validated when it is read and again by the pipeline
-        new PipelineConfigurationLoader().validatePipelineConfigFile(configuration);
-        new PipelineConfigurationLoader().validatePipelineConfigFile(configuration);
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
 
         assertEquals(List.of("r1/A", "r1/B", "r2"),
                      configuration.getReports().stream().map(PipelineConfiguration.Report::getGroupId).toList());

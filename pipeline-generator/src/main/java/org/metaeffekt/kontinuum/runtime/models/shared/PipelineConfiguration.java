@@ -529,8 +529,8 @@ public class PipelineConfiguration {
          * @return the report title
          */
         @JsonIgnore
-        public String getTitle() {
-            return StringUtils.isNotBlank(name) ? name : getGroupId();
+        public String getName() {
+            return StringUtils.isNotBlank(name) ? name : getId();
         }
 
         /**

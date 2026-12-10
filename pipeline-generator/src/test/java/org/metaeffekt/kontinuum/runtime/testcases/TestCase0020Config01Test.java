@@ -16,16 +16,17 @@ import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
  */
 class TestCase0020Config01Test extends AbstractTestCase {
 
-    private static final String MERGED_TITLE = "merged";
-    private static final String PER_ASSET_TITLE = "Sample Product Report";
+    private static final String MERGED_REPORT_NAME = "Sample Product";
+    private static final String PER_ASSET_REPORT_NAME = "Sample Product Report";
 
     @Test
     void localPipeline_includesMergedAndPerAssetDocuments() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        assertCreateDocumentIncludedWithTitle(pipeline, getMergedReportFile(), "VR", "en", MERGED_TITLE);
-        assertCreateDocumentIncludedWithTitle(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_TITLE);
-        assertCreateDocumentIncludedWithTitle(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_TITLE);
+        assertCreateDocumentIncludedWithName(pipeline, getMergedReportFile(), "VR", "en", MERGED_REPORT_NAME);
+
+        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_REPORT_NAME);
+        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_REPORT_NAME);
         assertCreateDocumentCount(pipeline, 3);
     }
 
@@ -33,9 +34,9 @@ class TestCase0020Config01Test extends AbstractTestCase {
     void gitlabPipeline_includesMergedAndPerAssetDocuments() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertCreateDocumentIncludedWithTitle(pipeline, getMergedReportFile(), "VR", "en", MERGED_TITLE);
-        assertCreateDocumentIncludedWithTitle(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_TITLE);
-        assertCreateDocumentIncludedWithTitle(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_TITLE);
+        assertCreateDocumentIncludedWithName(pipeline, getMergedReportFile(), "VR", "en", MERGED_REPORT_NAME);
+        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_REPORT_NAME);
+        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_REPORT_NAME);
         assertCreateDocumentCount(pipeline, 3);
     }
 

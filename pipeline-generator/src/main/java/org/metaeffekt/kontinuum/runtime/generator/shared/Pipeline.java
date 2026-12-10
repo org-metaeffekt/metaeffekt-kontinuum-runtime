@@ -42,7 +42,7 @@ public class Pipeline {
     public Pipeline(PipelineConfiguration pipelineConfiguration,
                     EnvironmentConfiguration environmentConfiguration) {
 
-        new PipelineConfigurationLoader().validatePipelineConfigFile(pipelineConfiguration);
+        new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(pipelineConfiguration);
 
         this.environmentConfiguration = environmentConfiguration;
         this.pipelineConfiguration = pipelineConfiguration;

@@ -77,14 +77,14 @@ final class ReportAssertions {
      * @param document the document the invocation writes
      * @param type     the key of the report type, e.g. {@code VR}
      * @param language the language, e.g. {@code de}
-     * @param title    the expected title of the document
+     * @param name    the expected title of the document
      */
-    static void assertCreateDocumentIncludedWithTitle(GeneratedPipeline pipeline, Path document, String type,
-                                                      String language, String title) {
+    static void assertCreateDocumentIncludedWithName(GeneratedPipeline pipeline, Path document, String type,
+                                                     String language, String name) {
         assertCreateDocumentIncluded(pipeline, document, type, language);
         List<String> lines = getDocumentInvocation(pipeline, document);
-        assertTrue(lines.contains("-Dparam.asset.id='" + title + "'"),
-                "Expected title '" + title + "' for " + document + ": " + lines);
+        assertTrue(lines.contains("-Dparam.asset.name='" + name + "'"),
+                "Expected title '" + name + "' for " + document + ": " + lines);
     }
 
     /**
