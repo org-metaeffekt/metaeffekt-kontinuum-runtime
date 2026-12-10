@@ -381,12 +381,14 @@ corresponding `needs` dependencies.
 ## 3. Reports Configuration (`reports`)
 
 Each report entry selects the assets to include, the document types to generate, and the locales to render. Each report
-entry generates a report of each type based on ALL listed assets in that report entry. For assets to be documented and
-treated separately a new report entry has to be added.
+entry generates a report of each type based on ALL listed assets in that report entry. With `perAsset: true` the entry
+instead generates a report of each type for EVERY listed asset on its own.
 
 ```yaml
 reports:
   - id: "report-group-1"
+    name: "Sample Product"           # Title shown in the report documents
+    perAsset: false                  # true: separate reports for every asset
     assetIds: [ "sample-asset" ]     # Assets included in this report
     types: [ "VR", "SDA" ]           # Report types to generate
     locales: [ "en_US", "de_DE" ]    # Locales to render
@@ -403,21 +405,23 @@ reports:
       until: "now"
 ```
 
-| Parameter              | Type   | Required | Description                                                                                           | What It Produces / Affects                                                        |
-|:-----------------------|:-------|:---------|:------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|
-| `id`                   | String | Optional | Report group identifier. Defaults to `group-1`, `group-2`, and so on in configuration order.          | Names the output folder and the report files of the report entry.                 |
-| `assetIds`             | List   | **Yes**  | Non-empty list of existing asset IDs.                                                                 | Influences which assets make up a given report.                                   |
-| `types`                | List   | **Yes**  | Non-empty list of report type keys (see [Supported Report Types](#31-supported-report-types)).        | Dictates which document generation processors and dependency chains run.          |
-| `locales`              | List   | **Yes**  | Non-empty list of supported locales: `en_US` or `de_DE` (aliases such as `en` and `de` are accepted). | Renders documents in the specified languages.                                     |
-| `productName`          | String | **Yes**  | Product name used in the generated report.                                                            | Encompassing product name listed in the report.                                   |
-| `productVersion`       | String | **Yes**  | Product version used in the generated report.                                                         | Encompassing product version listed in the report.                                |
-| `organization`         | String | Optional | Organization shown in the report.                                                                     | Rendered in document headers, footers, and title blocks.                          |
-| `classificationRating` | String | Optional | Security classification of the report (e.g. `RESTRICTED`, `DEFAULT`).                                 | Sets the security classification in the report.                                   |
-| `controlRating`        | String | Optional | Control rating of the report (e.g. `CONFIDENTIAL`, `OPEN`).                                           | Sets the control rating in the report.                                            |
-| `productWatermark`     | String | Optional | Watermark printed on report pages.                                                                    | Displays a customer specific watermark in the report.                             |
-| `overviewAdvisors`     | List   | Optional | Advisory sources enabled for vulnerability reports (e.g. `["CERT_FR", "NVD"]`).                       | Enables the set overview advisors for vulnerability centric reports.              |
-| `preReportFilterFile`  | String | Optional | Kotlin script used to filter the report input inventory.                                              | Enables customer specific filtering and adjustment of the report-input inventory. |
-| `period`               | Object | Optional | Query period for cert reports.                                                                        | See below.                                                                        |
+| Parameter              | Type    | Required | Description                                                                                           | What It Produces / Affects                                                        |
+|:-----------------------|:--------|:---------|:------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|
+| `id`                   | String  | Optional | Report group identifier. Defaults to `group-1`, `group-2`, and so on in configuration order.          | Names the output folder and the report files of the report entry.                 |
+| `name`                 | String  | Optional | Title of the report. Defaults to the report group identifier. Must not contain single quotes.         | Shown on the cover and in the page headers of the documents.                      |
+| `perAsset`             | Boolean | Optional | `false` (default) merges all assets into one report, `true` generates one report per asset.           | Per asset reports are written to `08_reported/<id>/<asset-id>/`.                  |
+| `assetIds`             | List    | **Yes**  | Non-empty list of existing asset IDs.                                                                 | Influences which assets make up a given report.                                   |
+| `types`                | List    | **Yes**  | Non-empty list of report type keys (see [Supported Report Types](#31-supported-report-types)).        | Dictates which document generation processors and dependency chains run.          |
+| `locales`              | List    | **Yes**  | Non-empty list of supported locales: `en_US` or `de_DE` (aliases such as `en` and `de` are accepted). | Renders documents in the specified languages.                                     |
+| `productName`          | String  | **Yes**  | Product name used in the generated report.                                                            | Encompassing product name listed in the report.                                   |
+| `productVersion`       | String  | **Yes**  | Product version used in the generated report.                                                         | Encompassing product version listed in the report.                                |
+| `organization`         | String  | Optional | Organization shown in the report.                                                                     | Rendered in document headers, footers, and title blocks.                          |
+| `classificationRating` | String  | Optional | Security classification of the report (e.g. `RESTRICTED`, `DEFAULT`).                                 | Sets the security classification in the report.                                   |
+| `controlRating`        | String  | Optional | Control rating of the report (e.g. `CONFIDENTIAL`, `OPEN`).                                           | Sets the control rating in the report.                                            |
+| `productWatermark`     | String  | Optional | Watermark printed on report pages.                                                                    | Displays a customer specific watermark in the report.                             |
+| `overviewAdvisors`     | List    | Optional | Advisory sources enabled for vulnerability reports (e.g. `["CERT_FR", "NVD"]`).                       | Enables the set overview advisors for vulnerability centric reports.              |
+| `preReportFilterFile`  | String  | Optional | Kotlin script used to filter the report input inventory.                                              | Enables customer specific filtering and adjustment of the report-input inventory. |
+| `period`               | Object  | Optional | Query period for cert reports.                                                                        | See below.                                                                        |
 
 If a `period` is configured, both values must be non-blank and must not contain single quotes:
 
