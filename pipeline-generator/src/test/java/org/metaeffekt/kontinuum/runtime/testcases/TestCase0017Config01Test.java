@@ -30,7 +30,8 @@ class TestCase0017Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
+    @Tag(SLOW)
     void execution_createsReportsForSeveralAssets() throws Exception {
         runLocalPipeline();
 

@@ -1,0 +1,16 @@
+projectProperties:
+  project:
+    id: "tc-0005"
+    name: "Test Case #0005"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "app"
+      name: "application"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/app-inventory.xlsx"
+
+portfolioManager:
+  project: "tc-0005-portfolio"

@@ -1,9 +1,9 @@
 package org.metaeffekt.kontinuum.runtime.testcases;
 
 import org.junit.jupiter.api.Test;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.io.IOException;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,31 +28,24 @@ class TestCase0002Config01Test extends AbstractTestCase {
     }
 
     private static void assertPeriodParameters(GeneratedPipeline pipeline) {
-        List<String> explicitPeriod = createDocumentParameters(pipeline, "cert-explicit-period");
-        assertTrue(explicitPeriod.contains("-Dparam.report.period.since='4 weeks'"), pipeline.toString());
-        assertTrue(explicitPeriod.contains("-Dparam.report.period.until='1 week'"), pipeline.toString());
+        PipelineStep explicitPeriod = createDocument(pipeline, "cert-explicit-period");
+        explicitPeriod.assertParameter("param.report.period.since", "4 weeks");
+        explicitPeriod.assertParameter("param.report.period.until", "1 week");
 
-        List<String> defaultPeriod = createDocumentParameters(pipeline, "cert-default-period");
-        assertTrue(defaultPeriod.contains("-Dparam.report.period.since='1 week'"), pipeline.toString());
-        assertTrue(defaultPeriod.contains("-Dparam.report.period.until='now'"), pipeline.toString());
+        PipelineStep defaultPeriod = createDocument(pipeline, "cert-default-period");
+        defaultPeriod.assertParameter("param.report.period.since", "1 week");
+        defaultPeriod.assertParameter("param.report.period.until", "now");
 
-        List<String> vulnerabilityReport = createDocumentParameters(pipeline, "vulnerability-report");
-        assertTrue(vulnerabilityReport.stream().noneMatch(p -> p.startsWith(PERIOD_PARAMETER_PREFIX)), pipeline.toString());
+        PipelineStep vulnerabilityReport = createDocument(pipeline, "vulnerability-report");
+        assertTrue(vulnerabilityReport.lines().stream().noneMatch(line -> line.startsWith(PERIOD_PARAMETER_PREFIX)),
+                pipeline.toString());
     }
 
     /**
-     * Returns the parameters of the single {@code create-document} invocation of a report, identified by the asset
-     * id the report processor receives.
+     * Returns the single {@code create-document} invocation of a report, identified by the asset id the report
+     * processor receives.
      */
-    private static List<String> createDocumentParameters(GeneratedPipeline pipeline, String reportId) {
-        String assetIdParameter = "-Dparam.asset.id='" + reportId + "'";
-        List<List<String>> invocations = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(CREATE_DOCUMENT_POM))
-                .filter(lines -> lines.contains(assetIdParameter))
-                .toList();
-
-        assertEquals(1, invocations.size(),
-                "Expected exactly one create-document invocation for report " + reportId + ":\n" + pipeline);
-        return invocations.get(0);
+    private static PipelineStep createDocument(GeneratedPipeline pipeline, String reportId) {
+        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "-Dparam.asset.id='" + reportId + "'");
     }
 }

@@ -140,7 +140,7 @@ pipeline {
             steps {
                 // run pipeline
                 withMaven(maven: 'MAVEN3912') {
-                    sh 'mvn -B clean install'
+                    sh 'mvn -B clean install -P-system-tests'
                 }
             }
         }

@@ -610,7 +610,6 @@ public class PipelineConfiguration {
         public static class GlobalOptions {
             private Boolean enableSpdxBom = false;
             private Boolean enableCycloneDxBom = false;
-            private String debugParam;
             private String bomOrganization;
             private String bomOrganizationUrl;
         }

@@ -27,7 +27,7 @@ class TestCase0012Config01Test extends AbstractTestCase {
     private static final String ARTIFACT_COMPONENT = "curvesapi";
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_convertsEmptyInventoryToSpdxAndCycloneDx() throws Exception {
         runLocalPipeline();
 
@@ -44,7 +44,7 @@ class TestCase0012Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_convertsInventoryWithContentToSpdx() throws Exception {
         runLocalPipeline();
 
@@ -55,7 +55,7 @@ class TestCase0012Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_convertsInventoryWithContentToCycloneDx() throws Exception {
         runLocalPipeline();
 
