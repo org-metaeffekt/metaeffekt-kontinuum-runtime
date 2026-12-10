@@ -90,4 +90,20 @@ public enum ReportType {
         }
         return false;
     }
+
+    /**
+     * Determines whether the document generation of any of the given report types reads the vulnerability mirror.
+     * Other vulnerability reports take their data from the enriched inventory.
+     *
+     * @param reportTypes the report types to inspect
+     * @return {@code true} if the vulnerability mirror is required, otherwise {@code false}
+     */
+    public static boolean requiresVulnerabilityMirror(ReportType... reportTypes) {
+        for (ReportType reportType : reportTypes) {
+            if (reportType.equals(CERT_REPORT)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

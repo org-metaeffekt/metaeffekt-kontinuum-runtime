@@ -4,6 +4,7 @@ import org.metaeffekt.kontinuum.runtime.models.gitlab.GitlabConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineExecutionContext;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.MavenProcessor;
+import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.COPY_DIRECTORY;
@@ -16,6 +17,8 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterK
 /**
  * Handler for the {@link Stage#PRE} stage.
  * Responsible for preliminary setup tasks such as updating and downloading the vulnerability index.
+ * The index is only downloaded if a processor of the pipeline requires the vulnerability mirror, so this handler
+ * must run after all other handlers.
  */
 public class PreStageHandler implements PipelineStageHandler {
 
@@ -37,7 +40,7 @@ public class PreStageHandler implements PipelineStageHandler {
             localMavenRepoCopyProcessor = context.addProcessor(handleMavenRepoCopy(context));
         }
 
-        if (context.getConfiguration().requiresVulnerabilityEnrichment()) {
+        if (context.getAllProcessors().stream().anyMatch(Processor::requiresVulnerabilityMirror)) {
             MavenProcessor vulnerabilityIndexDownloadProcessor = handleVulnerabilityIndexDownload(context);
             context.addProcessor(vulnerabilityIndexDownloadProcessor);
 

@@ -1,6 +1,9 @@
 package org.metaeffekt.kontinuum.runtime.models.shared;
 
 import lombok.Getter;
+import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
+
+import java.util.List;
 
 /**
  * Execution context for pipeline-wide, asset-independent work. Handlers bound to this context run
@@ -47,5 +50,14 @@ public class PipelineExecutionContext extends AbstractExecutionContext {
     @Override
     public String getName() {
         return "pipeline";
+    }
+
+    /**
+     * Returns the processors of all execution contexts of the pipeline, not only those of this context.
+     *
+     * @return all processors registered so far
+     */
+    public List<Processor> getAllProcessors() {
+        return getExecutionPlan().getAllProcessors();
     }
 }

@@ -2,6 +2,7 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 
 import lombok.NoArgsConstructor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class ReportAssertions {
 
     static final String CREATE_DOCUMENT_POM = "report/report_create-document.xml";
+
+    /** The parameter that passes the directory of the vulnerability mirror to a processor. */
+    static final String MIRROR_DIR_PARAMETER = "env.vulnerability.mirror.dir";
 
     /**
      * Returns the document of a report in the project workspace, e.g. {@code 08_reported/vr/vr-VR-en_US.pdf}.
@@ -52,6 +56,19 @@ final class ReportAssertions {
         List<String> lines = invocations.get(0);
         assertTrue(lines.contains("-Dparam.document.type='" + type + "'"), lines.toString());
         assertTrue(lines.contains("-Dparam.document.language='" + language + "'"), lines.toString());
+    }
+
+    /**
+     * Returns the {@code create-document} invocation writing the given document. Fails the test if there is no such
+     * invocation or more than one.
+     *
+     * @param pipeline the local or GitLab pipeline
+     * @param document the document the invocation writes
+     *
+     * @return the invocation
+     */
+    static PipelineStep createDocumentInvocation(GeneratedPipeline pipeline, Path document) {
+        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "-Doutput.document.file='" + document + "'");
     }
 
     /**

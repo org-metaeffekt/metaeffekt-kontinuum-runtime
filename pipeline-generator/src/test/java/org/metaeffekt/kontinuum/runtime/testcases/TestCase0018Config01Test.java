@@ -40,6 +40,16 @@ class TestCase0018Config01Test extends AbstractTestCase {
     }
 
     @Test
+    void localPipeline_skipsVulnerabilityMirror() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        pipeline.assertNoSteps(Stage.PRE);
+        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertNoParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertNoParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertNoParameter(MIRROR_DIR_PARAMETER);
+    }
+
+    @Test
     @Tag(SYSTEM)
     @Tag(SLOW)
     void execution_createsAnnexForEachLocale() throws Exception {

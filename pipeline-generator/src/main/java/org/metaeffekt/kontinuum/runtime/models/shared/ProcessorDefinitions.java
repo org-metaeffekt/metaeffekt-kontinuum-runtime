@@ -2,6 +2,7 @@ package org.metaeffekt.kontinuum.runtime.models.shared;
 
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +64,17 @@ public class ProcessorDefinitions {
                     processorParameter.setValue(value);
                 }
             }
+        }
+
+        /**
+         * Whether this processor reads the vulnerability mirror, i.e. its mirror directory parameter has a value.
+         *
+         * @return true if the pipeline must provide the vulnerability mirror for this processor
+         */
+        public boolean requiresVulnerabilityMirror() {
+            return parameters != null && parameters.stream()
+                    .anyMatch(p -> p.getKey() == ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR
+                                   && StringUtils.isNotBlank(p.getValue()));
         }
     }
 
