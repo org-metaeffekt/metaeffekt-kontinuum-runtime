@@ -36,7 +36,7 @@ class TestCase0004Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_producesNamedInventories() throws Exception {
         runLocalPipeline();
 

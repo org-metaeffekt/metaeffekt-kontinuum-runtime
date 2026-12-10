@@ -38,13 +38,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>
  * Before the tests of a class, the result directory is cleaned and the placeholders of the configuration template
  * are replaced with absolute paths. The tests generate the local or GitLab pipeline from this resolved copy and check
- * it with {@link GeneratedPipeline}. Roundtrip tests (tagged {@value #ROUNDTRIP}) also execute the local pipeline. It
+ * it with {@link GeneratedPipeline}. System tests (tagged {@value #SYSTEM}) also execute the local pipeline. It
  * is executed from the result directory, not from the workbench, so paths must not work by accident. Tests are
  * never skipped: they fail if a prerequisite is missing, i.e. the Kontinuum checkout, the workbench checkout (report
- * roundtrips), the TMD credentials (license roundtrips) and the settings of the vulnerability mirror, which all test
- * cases share.
+ * system tests), the TMD credentials (license system tests) and the settings of the vulnerability mirror, which all
+ * test cases share.
  * <p>
- * One instance is used for all tests of a class, so the local pipeline is executed at most once and all roundtrip
+ * One instance is used for all tests of a class, so the local pipeline is executed at most once and all system
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
  * layout and the placeholders of the templates.
  */
@@ -53,10 +53,17 @@ import static org.junit.jupiter.api.Assertions.*;
 abstract class AbstractTestCase {
 
     /**
-     * Tag of the tests that execute the local pipeline. Roundtrips take long and require a Kontinuum checkout, so they
-     * only run with the profile {@code roundtrip-tests} ({@code -Proundtrip-tests}).
+     * Tag of the tests that execute the local pipeline. System tests take long and require a Kontinuum checkout, so
+     * they only run with the profile {@code system-tests} ({@code -Psystem-tests}).
      */
-    protected static final String ROUNDTRIP = "roundtrip";
+    protected static final String SYSTEM = "system";
+
+    /**
+     * Tag of the system tests that generate report documents. They take much longer than the other system tests, so
+     * the profile {@code system-tests} excludes them and they only run with the profile {@code slow-tests}
+     * ({@code -Pslow-tests}).
+     */
+    protected static final String SLOW = "slow";
 
     private static final Pattern CLASS_NAME = Pattern.compile("TestCase(\\d{4})Config(\\d{2})Test");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^}]+)}");

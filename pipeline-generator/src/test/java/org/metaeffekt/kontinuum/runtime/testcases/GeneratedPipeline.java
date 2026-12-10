@@ -44,7 +44,7 @@ final class GeneratedPipeline {
     }
 
     /**
-     * Returns the local pipeline up to and including the given step, so a roundtrip can stop before steps it cannot
+     * Returns the local pipeline up to and including the given step, so a system test can stop before steps it cannot
      * execute. Fails the test if there is no such step or more than one.
      *
      * @param stage       the stage of the last step

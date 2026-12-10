@@ -27,7 +27,8 @@ class TestCase0015Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
+    @Tag(SLOW)
     void execution_createsVulnerabilityReport() throws Exception {
 
         assertReportTemplateAvailable();

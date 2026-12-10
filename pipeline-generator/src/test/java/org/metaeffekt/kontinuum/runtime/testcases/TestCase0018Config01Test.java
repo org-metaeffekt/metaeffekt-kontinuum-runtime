@@ -40,7 +40,8 @@ class TestCase0018Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
+    @Tag(SLOW)
     void execution_createsAnnexForEachLocale() throws Exception {
         runLocalPipeline();
 

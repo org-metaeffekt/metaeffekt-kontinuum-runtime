@@ -48,7 +48,7 @@ class TestCase0003Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_selectsSumatraPdfInventory() throws Exception {
         runLocalPipeline();
 
@@ -60,7 +60,7 @@ class TestCase0003Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_createsEmptyDriverInventory() throws Exception {
         runLocalPipeline();
         logPartInventorySizes();

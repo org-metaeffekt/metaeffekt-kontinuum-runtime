@@ -11,7 +11,7 @@ import java.nio.file.Path;
 /**
  * Test case 0006: the license documentation {@code ld} aggregates the sources of the artifacts in the merged
  * inventory of its report group. The {@code aggregate-sources} invocation is checked in the local and the GitLab
- * pipeline, and the roundtrip checks that the source archive of the single artifact {@code cyclonedx-core-java} is
+ * pipeline, and the system test checks that the source archive of the single artifact {@code cyclonedx-core-java} is
  * downloaded.
  */
 class TestCase0006Config01Test extends AbstractTestCase {
@@ -46,7 +46,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_aggregatesSources() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench

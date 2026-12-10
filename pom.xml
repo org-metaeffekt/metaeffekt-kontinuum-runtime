@@ -34,9 +34,9 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
 
-        <!-- roundtrips execute pipelines and require a Kontinuum checkout, so they only run with profile roundtrip-tests -->
+        <!-- system tests execute pipelines and require a Kontinuum checkout, so they only run with profile system-tests -->
         <includedTestGroups/>
-        <excludedTestGroups>roundtrip</excludedTestGroups>
+        <excludedTestGroups>system</excludedTestGroups>
     </properties>
 
     <dependencyManagement>
@@ -220,8 +220,15 @@
             </build>
         </profile>
         <profile>
-            <!-- runs the roundtrip tests in addition to all other tests, used in Jenkins -->
-            <id>roundtrip-tests</id>
+            <!-- runs the system tests in addition to all other tests, except the slow ones; used in Jenkins -->
+            <id>system-tests</id>
+            <properties>
+                <excludedTestGroups>slow</excludedTestGroups>
+            </properties>
+        </profile>
+        <profile>
+            <!-- runs all tests, including the slow system tests; declared after system-tests, so it wins if both are active -->
+            <id>slow-tests</id>
             <properties>
                 <excludedTestGroups/>
             </properties>

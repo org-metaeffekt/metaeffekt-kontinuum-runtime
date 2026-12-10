@@ -54,7 +54,7 @@ class TestCase0013Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_convertsCycloneDxDocumentToInventory() throws Exception {
         runLocalPipeline();
 

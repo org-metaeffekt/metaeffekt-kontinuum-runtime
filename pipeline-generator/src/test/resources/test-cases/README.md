@@ -8,7 +8,7 @@ names what it checks:
 |:------------------|:------------------------------------------------------------------------------------------------|
 | `localPipeline_`  | The local pipeline is generated, and single steps of it are checked (processor and parameters). |
 | `gitlabPipeline_` | The GitLab pipeline is generated, and the parameters of the processors are checked.             |
-| `execution_`      | Roundtrip: the local pipeline is executed, and the produced files are checked.                  |
+| `execution_`      | System test: the local pipeline is executed, and the produced files are checked.               |
 
 | Configuration | Scenario                                                                                         |
 |:--------------|:-------------------------------------------------------------------------------------------------|
@@ -32,23 +32,31 @@ names what it checks:
 | `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).              |
 | `tc-0019-01`  | VSR for a single asset.                                                                      |
 
-Roundtrip tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in
+System tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in
 the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
 
 The local and the GitLab pipeline are generated with the workbench checkout configured by `ae.workbench.dir` in the
 `.local.properties`. Without the property, the workbench of the test case is used.
 
-Roundtrip tests of license documentations also require the TMD credentials `tmd.password` and `tmd.userkeys.file`
+System tests of license documentations also require the TMD credentials `tmd.password` and `tmd.userkeys.file`
 (absolute path of the keys file) in the `.local.properties` and fail without them. The first run downloads the
-TMD artifact from the metaeffekt Maven repository. A roundtrip may stop after a given step, e.g. before the document
+TMD artifact from the metaeffekt Maven repository. A system test may stop after a given step, e.g. before the document
 generation, which requires the report templates of a workbench.
 
-Roundtrip tests are tagged with `@Tag(ROUNDTRIP)` (tag `roundtrip`). They are excluded by default and run with the
-profile `roundtrip-tests`, as in Jenkins, together with all other tests or on their own:
+System tests are tagged with `@Tag(SYSTEM)` (tag `system`). They are excluded by default and run with the profile
+`system-tests`, as in Jenkins, together with all other tests or on their own:
 
 ```
-mvn -pl pipeline-generator test -Proundtrip-tests
-mvn -pl pipeline-generator test -Proundtrip-tests -DincludedTestGroups=roundtrip
+mvn -pl pipeline-generator test -Psystem-tests
+mvn -pl pipeline-generator test -Psystem-tests -DincludedTestGroups=system
+```
+
+System tests that generate report documents are also tagged with `@Tag(SLOW)` (tag `slow`). They take much longer,
+so the profile `system-tests` excludes them. The profile `slow-tests` runs all tests including them, or only them:
+
+```
+mvn -pl pipeline-generator test -Pslow-tests
+mvn -pl pipeline-generator test -Pslow-tests -DincludedTestGroups=slow
 ```
 
 ## Naming
@@ -98,4 +106,4 @@ The result directory of a test class contains the resolved configuration, the ge
 log of the executed pipeline in `pipeline.log` and the workspace of the pipeline in `workspace/<project id>/`.
 
 The result directory is cleaned once before the tests of a class. The local pipeline is executed at most once per
-class, so all roundtrip tests of a class check the same result, and the result is kept after the run.
+class, so all system tests of a class check the same result, and the result is kept after the run.

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test case 0007: the initial license documentation {@code ild} aggregates the licenses and components of the
  * artifacts in the merged inventory of its report group. The {@code aggregate-licenses} invocation is checked in the
- * local and the GitLab pipeline, and the roundtrip checks that the license of the single artifact
+ * local and the GitLab pipeline, and the system test checks that the license of the single artifact
  * {@code cyclonedx-core-java} is aggregated.
  */
 class TestCase0007Config01Test extends AbstractTestCase {
@@ -47,7 +47,7 @@ class TestCase0007Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
     void execution_aggregatesLicenses() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
