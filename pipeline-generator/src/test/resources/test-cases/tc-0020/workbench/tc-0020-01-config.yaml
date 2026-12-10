@@ -1,0 +1,52 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# The same two assets (asset a has content, asset b has headers but no content), once in a merged report without a name
+# and once in separate reports per asset with a name. The pipeline is executed, which needs the vulnerability mirror.
+projectProperties:
+  project:
+    id: "tc-0020"
+    name: "Test Case #0020"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "a"
+      name: "Application A"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      assessmentId: "tc-0020"
+      context: "local"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx"
+    - id: "b"
+      name: "Application B"
+      version: "2.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      assessmentId: "tc-0020"
+      context: "local"
+      urlResolver:
+        url: "file:${workspace.dir}/01_extracted/b-inventory.xlsx"
+
+reports:
+  - id: "merged"
+    assetIds: [ "a", "b" ]
+    types: [ "VR" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "Sample Product"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+    overviewAdvisors: [ "CERT_FR" ]
+  - id: "split"
+    name: "Sample Product Report"
+    perAsset: true
+    assetIds: [ "a", "b" ]
+    types: [ "VR" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "Sample Product"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
+    overviewAdvisors: [ "CERT_FR" ]
+
+options:
+  enrichment:
+    securityPolicyFile: "policies/security-policy/security-policy.json"
