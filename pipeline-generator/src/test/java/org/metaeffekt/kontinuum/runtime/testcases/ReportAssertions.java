@@ -12,6 +12,7 @@ import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -70,21 +71,42 @@ final class ReportAssertions {
     }
 
     /**
-     * Like {@link #assertCreateDocumentIncluded}, and checks that the document gets the expected title. The report
-     * templates take the title from the asset id parameter.
+     * Checks the asset id of a document. The report templates show it on the cover, e.g. {@code vr VR-REPORT}.
      *
      * @param pipeline the local or GitLab pipeline
      * @param document the document the invocation writes
-     * @param type     the key of the report type, e.g. {@code VR}
-     * @param language the language, e.g. {@code de}
-     * @param name    the expected title of the document
+     * @param assetId  the expected asset id
      */
-    static void assertCreateDocumentIncludedWithName(GeneratedPipeline pipeline, Path document, String type,
-                                                     String language, String name) {
-        assertCreateDocumentIncluded(pipeline, document, type, language);
+    static void assertAssetId(GeneratedPipeline pipeline, Path document, String assetId) {
+        assertDocumentParameter(pipeline, document, PARAM_ASSET_ID.getKey(), assetId);
+    }
+
+    /**
+     * Checks the asset name of a document, which is the name of the report entry.
+     *
+     * @param pipeline  the local or GitLab pipeline
+     * @param document  the document the invocation writes
+     * @param assetName the expected asset name
+     */
+    static void assertAssetName(GeneratedPipeline pipeline, Path document, String assetName) {
+        assertDocumentParameter(pipeline, document, PARAM_ASSET_NAME.getKey(), assetName);
+    }
+
+    /**
+     * Checks the product name of a document, which the report templates show as the title on the cover.
+     *
+     * @param pipeline    the local or GitLab pipeline
+     * @param document    the document the invocation writes
+     * @param productName the expected product name
+     */
+    static void assertProductName(GeneratedPipeline pipeline, Path document, String productName) {
+        assertDocumentParameter(pipeline, document, PARAM_PRODUCT_NAME.getKey(), productName);
+    }
+
+    private static void assertDocumentParameter(GeneratedPipeline pipeline, Path document, String key, String value) {
         List<String> lines = getDocumentInvocation(pipeline, document);
-        assertTrue(lines.contains("-Dparam.asset.name='" + name + "'"),
-                "Expected title '" + name + "' for " + document + ": " + lines);
+        assertTrue(lines.contains("-D" + key + "='" + value + "'"),
+                "Expected " + key + " '" + value + "' for " + document + ": " + lines);
     }
 
     /**
@@ -113,8 +135,8 @@ final class ReportAssertions {
      * @param groupId             the report id, or {@code <reportId>/<assetId>} for a per asset report
      * @param inventoryFileNames  the expected file names in alphabetical order
      */
-    static void assertVulnerabilityReportInputs(Path projectWorkspaceDir, String groupId,
-                                                String... inventoryFileNames) throws java.io.IOException {
+    static void assertVulnerabilityReportInputInventories(Path projectWorkspaceDir, String groupId,
+                                                          String... inventoryFileNames) throws java.io.IOException {
         Path dir = projectWorkspaceDir.resolve(Stage.GROUP.getStageDirectory())
                 .resolve(groupId).resolve("vulnerability-report").resolve("en_US");
         try (Stream<Path> files = Files.list(dir)) {

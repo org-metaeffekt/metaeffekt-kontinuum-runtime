@@ -18,26 +18,80 @@ class TestCase0020Config01Test extends AbstractTestCase {
 
     private static final String MERGED_REPORT_NAME = "Sample Product";
     private static final String PER_ASSET_REPORT_NAME = "Sample Product Report";
+    private static final String PRODUCT_NAME = "Sample Product";
 
     @Test
-    void localPipeline_includesMergedAndPerAssetDocuments() throws IOException {
+    void localPipeline_createsOneMergedDocumentAndOnePerAsset() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        assertCreateDocumentIncludedWithName(pipeline, getMergedReportFile(), "VR", "en", MERGED_REPORT_NAME);
-
-        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_REPORT_NAME);
-        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_REPORT_NAME);
+        assertCreateDocumentIncluded(pipeline, getMergedReportFile(), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, getAssetReportFile("a"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, getAssetReportFile("b"), "VR", "en");
         assertCreateDocumentCount(pipeline, 3);
     }
 
     @Test
-    void gitlabPipeline_includesMergedAndPerAssetDocuments() throws IOException {
+    void localPipeline_passesReportIdAsAssetId() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        assertAssetId(pipeline, getMergedReportFile(), "merged");
+        assertAssetId(pipeline, getAssetReportFile("a"), "split-a");
+        assertAssetId(pipeline, getAssetReportFile("b"), "split-b");
+    }
+
+    @Test
+    void localPipeline_passesReportNameAsAssetName() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        assertAssetName(pipeline, getMergedReportFile(), MERGED_REPORT_NAME);
+        assertAssetName(pipeline, getAssetReportFile("a"), PER_ASSET_REPORT_NAME);
+        assertAssetName(pipeline, getAssetReportFile("b"), PER_ASSET_REPORT_NAME);
+    }
+
+    @Test
+    void localPipeline_passesProductName() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        assertProductName(pipeline, getMergedReportFile(), PRODUCT_NAME);
+        assertProductName(pipeline, getAssetReportFile("a"), PRODUCT_NAME);
+        assertProductName(pipeline, getAssetReportFile("b"), PRODUCT_NAME);
+    }
+
+    @Test
+    void gitlabPipeline_createsOneMergedDocumentAndOnePerAsset() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertCreateDocumentIncludedWithName(pipeline, getMergedReportFile(), "VR", "en", MERGED_REPORT_NAME);
-        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("a"), "VR", "en", PER_ASSET_REPORT_NAME);
-        assertCreateDocumentIncludedWithName(pipeline, getAssetReportFile("b"), "VR", "en", PER_ASSET_REPORT_NAME);
+        assertCreateDocumentIncluded(pipeline, getMergedReportFile(), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, getAssetReportFile("a"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, getAssetReportFile("b"), "VR", "en");
         assertCreateDocumentCount(pipeline, 3);
+    }
+
+    @Test
+    void gitlabPipeline_passesReportIdAsAssetId() throws IOException {
+        GeneratedPipeline pipeline = generateGitlabPipeline();
+
+        assertAssetId(pipeline, getMergedReportFile(), "merged");
+        assertAssetId(pipeline, getAssetReportFile("a"), "split-a");
+        assertAssetId(pipeline, getAssetReportFile("b"), "split-b");
+    }
+
+    @Test
+    void gitlabPipeline_passesReportNameAsAssetName() throws IOException {
+        GeneratedPipeline pipeline = generateGitlabPipeline();
+
+        assertAssetName(pipeline, getMergedReportFile(), MERGED_REPORT_NAME);
+        assertAssetName(pipeline, getAssetReportFile("a"), PER_ASSET_REPORT_NAME);
+        assertAssetName(pipeline, getAssetReportFile("b"), PER_ASSET_REPORT_NAME);
+    }
+
+    @Test
+    void gitlabPipeline_passesProductName() throws IOException {
+        GeneratedPipeline pipeline = generateGitlabPipeline();
+
+        assertProductName(pipeline, getMergedReportFile(), PRODUCT_NAME);
+        assertProductName(pipeline, getAssetReportFile("a"), PRODUCT_NAME);
+        assertProductName(pipeline, getAssetReportFile("b"), PRODUCT_NAME);
     }
 
     @Test
@@ -46,13 +100,13 @@ class TestCase0020Config01Test extends AbstractTestCase {
         runLocalPipeline();
 
         assertDocumentCreated(getMergedReportFile());
-        assertVulnerabilityReportInputs(getResultProjectWorkspaceDir(), "merged", "a-inventory.xlsx", "b-inventory.xlsx");
+        assertVulnerabilityReportInputInventories(getResultProjectWorkspaceDir(), "merged", "a-inventory.xlsx", "b-inventory.xlsx");
 
         assertDocumentCreated(getAssetReportFile("a"));
-        assertVulnerabilityReportInputs(getResultProjectWorkspaceDir(), "split/a", "a-inventory.xlsx");
+        assertVulnerabilityReportInputInventories(getResultProjectWorkspaceDir(), "split/a", "a-inventory.xlsx");
 
         assertDocumentCreated(getAssetReportFile("b"));
-        assertVulnerabilityReportInputs(getResultProjectWorkspaceDir(), "split/b", "b-inventory.xlsx");
+        assertVulnerabilityReportInputInventories(getResultProjectWorkspaceDir(), "split/b", "b-inventory.xlsx");
 
         // the per asset entry must not create a merged document as well
         assertDocumentNotCreated(getReportFile(getResultProjectWorkspaceDir(), "split", "VR", "en_US"));
