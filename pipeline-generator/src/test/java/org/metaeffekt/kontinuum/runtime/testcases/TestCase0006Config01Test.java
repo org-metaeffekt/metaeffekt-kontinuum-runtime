@@ -31,7 +31,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
      * The source archive of the artifact in the input inventory. The processor sorts the archives into the folder
      * {@code sources} or {@code retained-sources} below the target directory.
      */
-    private static final String SOURCE_ARCHIVE = "sources/cyclonedx-core-java-10.2.1-sources.jar";
+    private static final String SOURCE_ARCHIVE = "sources/apache/cyclonedx-core-java-10.2.1-sources.jar";
 
     @Test
     void localPipeline_aggregatesSources() throws IOException {
