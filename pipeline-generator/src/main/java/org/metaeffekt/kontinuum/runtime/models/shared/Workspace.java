@@ -43,7 +43,7 @@ public class Workspace {
     public AssetPath getGroupedDir(PipelineConfiguration.Report report,
                                    PipelineConfiguration.ProjectProperties.Asset asset, ReportType reportType,
                                    SupportedLocale locale) {
-        String groupName = report != null ? report.getGroupId() : (asset != null ? asset.toString() : "default");
+        String groupName = report != null ? report.getOutputDir() : (asset != null ? asset.toString() : "default");
         String localeStr = locale != null ? locale.getIdentifier() : "";
         return new AssetPath(
                 WORKSPACE_DIR + Stage.GROUP.getStageDirectory() + "/" + groupName + "/" +
@@ -61,7 +61,7 @@ public class Workspace {
      */
     public AssetPath getGroupedPreparedDir(PipelineConfiguration.Report report,
                                            PipelineConfiguration.ProjectProperties.Asset asset) {
-        String groupName = report != null ? report.getGroupId() : (asset != null ? asset.toString() : "default");
+        String groupName = report != null ? report.getOutputDir() : (asset != null ? asset.toString() : "default");
         return new AssetPath(
                 WORKSPACE_DIR + Stage.GROUP.getStageDirectory() + "/" + groupName + "/prepared/" + asset + "/", asset);
     }
@@ -74,8 +74,9 @@ public class Workspace {
      * @return the group-scoped report directory path
      */
     public GroupPath getReportDir(PipelineConfiguration.Report report) {
+        String outputDir = report != null ? report.getOutputDir() : "default";
         String groupName = report != null ? report.getGroupId() : "default";
-        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + groupName + "/", groupName);
+        return new GroupPath(WORKSPACE_DIR + Stage.REPORT.getStageDirectory() + "/" + outputDir + "/", groupName);
     }
 
     /**
@@ -209,8 +210,7 @@ public class Workspace {
 
     /**
      * Paths for group-scoped report artifacts. Unlike {@link AssetPath} these are not bound to a
-     * single asset; the report identity is the group name (the report id, or a position-derived
-     * {@code group-N} for entries without an id).
+     * single asset; the report identity is the group name, which is derived from the report id.
      */
     public record GroupPath(String dir, String groupName) {
 

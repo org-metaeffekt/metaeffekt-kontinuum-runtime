@@ -212,8 +212,8 @@ public class ReportStageHandler implements ReportGroupStageHandler {
         processor.setProcessorParameter(PARAM_DOCUMENT_TYPE, type);
         processor.setProcessorParameter(PARAM_DOCUMENT_LANGUAGE, locale.getLanguage());
 
-        processor.setProcessorParameter(PARAM_ASSET_ID, context.getGroupId());
-        processor.setProcessorParameter(PARAM_ASSET_NAME, report.getProductName());
+        processor.setProcessorParameter(PARAM_ASSET_ID, report.getId());
+        processor.setProcessorParameter(PARAM_ASSET_NAME, report.getName());
         processor.setProcessorParameter(PARAM_ASSET_VERSION, report.getProductVersion());
 
         processor.setProcessorParameter(PARAM_PRODUCT_NAME, report.getProductName());

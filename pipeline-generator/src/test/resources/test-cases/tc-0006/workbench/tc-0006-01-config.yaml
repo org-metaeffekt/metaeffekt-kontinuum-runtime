@@ -14,6 +14,7 @@ projectProperties:
 
 reports:
   - id: "ld"
+    name: "application"
     assetIds: [ "app" ]
     types: [ "LD" ]
     locales: [ "en_US" ]

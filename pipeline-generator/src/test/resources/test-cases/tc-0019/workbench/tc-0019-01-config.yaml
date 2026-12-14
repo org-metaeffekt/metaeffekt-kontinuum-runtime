@@ -19,6 +19,7 @@ projectProperties:
 
 reports:
   - id: "vsr"
+    name: "Application A"
     assetIds: [ "ii-importer" ]
     types: [ "VSR" ]
     locales: [ "en_US" ]

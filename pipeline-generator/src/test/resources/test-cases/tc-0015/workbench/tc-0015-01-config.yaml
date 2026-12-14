@@ -18,6 +18,7 @@ projectProperties:
 
 reports:
   - id: "report-a"
+    name: "Application A"
     assetIds: [ "a" ]
     types: [ "VR" ]
     locales: [ "en_US" ]
