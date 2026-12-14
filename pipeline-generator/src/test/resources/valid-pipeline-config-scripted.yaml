@@ -54,6 +54,7 @@ projectProperties:
 # The compiler derives per-asset processing requirements from these types.
 reports:
   - id: "alacritty-report"
+    name: "alacritty"
     assetIds: [ "alacritty-0.17.0" ]
     types: [ "VR", "LD" ]
     organization: "metaeffekt"
@@ -64,6 +65,7 @@ reports:
     productWatermark: "Sample"
     locales: [ "en_US" ]
   - id: "spdx-report"
+    name: "spdx"
     assetIds: [ "spdx" ]
     types: [ "CR" ]
     organization: "metaeffekt"

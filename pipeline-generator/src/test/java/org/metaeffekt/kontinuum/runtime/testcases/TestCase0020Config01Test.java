@@ -10,9 +10,9 @@ import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
 /**
  * Test case 0020 (configuration 01): merged and per asset reports for the same two assets. The report entry
- * {@code merged} creates one document for both assets, titled with its id. The report entry {@code split} sets
- * {@code perAsset} and creates one document for each asset in {@code 08_reported/split/<assetId>/}, titled with its
- * {@code name}.
+ * {@code merged} creates one document for both assets. The report entry {@code split} sets {@code perAsset} and
+ * creates one document for each asset in {@code 08_reported/split/<assetId>/}. All documents get the {@code name} of
+ * their report entry.
  */
 class TestCase0020Config01Test extends AbstractTestCase {
 

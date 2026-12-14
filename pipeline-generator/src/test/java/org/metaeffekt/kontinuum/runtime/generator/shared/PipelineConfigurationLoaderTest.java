@@ -195,6 +195,7 @@ class PipelineConfigurationLoaderTest {
 
         Report report = new Report();
         report.setId("report");
+        report.setName("report");
         report.setAssetIds(List.of(parent.getId()));
         report.setTypes(List.of(type));
         report.setLocales(List.of(SupportedLocale.EN_US));

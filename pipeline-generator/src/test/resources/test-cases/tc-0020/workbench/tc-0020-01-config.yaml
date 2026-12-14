@@ -1,6 +1,6 @@
 # Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
-# The same two assets (asset a has content, asset b has headers but no content), once in a merged report without a name
-# and once in separate reports per asset with a name. The pipeline is executed, which needs the vulnerability mirror.
+# The same two assets (asset a has content, asset b has headers but no content), once in a merged report
+# and once in separate reports per asset. The pipeline is executed, which needs the vulnerability mirror.
 projectProperties:
   project:
     id: "tc-0020"
@@ -27,6 +27,7 @@ projectProperties:
 
 reports:
   - id: "merged"
+    name: "Sample Product"
     assetIds: [ "a", "b" ]
     types: [ "VR" ]
     locales: [ "en_US" ]

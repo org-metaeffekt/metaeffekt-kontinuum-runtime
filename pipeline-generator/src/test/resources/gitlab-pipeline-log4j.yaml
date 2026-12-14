@@ -19,6 +19,7 @@ projectProperties:
 
 reports:
   - id: "log4j-report"
+    name: "log4j"
     assetIds: ["log4j-core"]
     types: ["VR"]
     organization: "metaeffekt"

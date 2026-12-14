@@ -408,7 +408,7 @@ reports:
 | Parameter              | Type    | Required | Description                                                                                           | What It Produces / Affects                                                        |
 |:-----------------------|:--------|:---------|:------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|
 | `id`                   | String  | **Yes**  | Report group identifier.                                                                              | Names the output folder and the report files of the report entry.                 |
-| `name`                 | String  | Optional | Title of the report. Defaults to the report group identifier. Must not contain single quotes.         | Shown on the cover and in the page headers of the documents.                      |
+| `name`                 | String  | **Yes**  | Title of the report.                                                  | Passed as the asset name to the documents, e.g. shown in chapter headings.                      |
 | `perAsset`             | Boolean | Optional | `false` (default) merges all assets into one report, `true` generates one report per asset.           | Per asset reports are written to `08_reported/<id>/<asset-id>/`.                  |
 | `assetIds`             | List    | **Yes**  | Non-empty list of existing asset IDs.                                                                 | Influences which assets make up a given report.                                   |
 | `types`                | List    | **Yes**  | Non-empty list of report type keys (see [Supported Report Types](#31-supported-report-types)).        | Dictates which document generation processors and dependency chains run.          |
@@ -653,6 +653,7 @@ projectProperties:
 reports:
   # Multi-asset Vulnerability Report
   - id: "full-vulnerability-report"
+    name: "Sample Product Suite"
     assetIds: [ "backend-service", "common-utils", "gateway-proxy" ]
     types: [ "VR", "VSR" ]
     locales: [ "en_US", "de_DE" ]
@@ -666,6 +667,7 @@ reports:
 
   # Software Distribution Annex with full source aggregation
   - id: "software-distribution-annex"
+    name: "Sample Product Suite"
     assetIds: [ "backend-service" ]
     types: [ "SDA" ]
     locales: [ "en_US" ]

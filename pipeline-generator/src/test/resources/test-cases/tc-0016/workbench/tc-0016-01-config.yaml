@@ -18,6 +18,7 @@ projectProperties:
 
 reports:
   - id: "vr"
+    name: "Application A"
     assetIds: [ "a" ]
     types: [ "VR" ]
     locales: [ "en_US", "de_DE" ]
@@ -29,6 +30,7 @@ reports:
     productWatermark: "Test"
     overviewAdvisors: [ "CERT_FR" ]
   - id: "cr"
+    name: "Application A"
     assetIds: [ "a" ]
     types: [ "CR" ]
     locales: [ "en_US" ]

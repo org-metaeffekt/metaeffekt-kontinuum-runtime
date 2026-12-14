@@ -82,7 +82,7 @@ public class ReportGroupExecutionContext extends AbstractExecutionContext {
 
     @Override
     public String getName() {
-        return report.getFilePrefix() + "-" + reportType.getKey();
+        return report.getId() + "-" + reportType.getKey();
     }
 
     public String getGroupId() {

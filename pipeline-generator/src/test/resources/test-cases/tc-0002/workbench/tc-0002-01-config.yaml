@@ -19,6 +19,7 @@ projectProperties:
 reports:
   # cert report with an explicit period
   - id: "cert-explicit-period"
+    name: "application"
     assetIds: [ "app" ]
     types: [ "CR" ]
     locales: [ "en_US" ]
@@ -32,6 +33,7 @@ reports:
 
   # cert report without a period: the defaults are used
   - id: "cert-default-period"
+    name: "application"
     assetIds: [ "app" ]
     types: [ "CR" ]
     locales: [ "en_US" ]
@@ -42,6 +44,7 @@ reports:
 
   # vulnerability report: no period parameters
   - id: "vulnerability-report"
+    name: "application"
     assetIds: [ "app" ]
     types: [ "VR" ]
     locales: [ "en_US" ]

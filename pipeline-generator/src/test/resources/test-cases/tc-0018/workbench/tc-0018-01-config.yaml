@@ -24,6 +24,7 @@ projectProperties:
 
 reports:
   - id: "sda-a"
+    name: "Application A"
     assetIds: [ "a" ]
     types: [ "SDA" ]
     locales: [ "en_US", "de_DE" ]
@@ -32,6 +33,7 @@ reports:
     productVersion: "1.0.0"
     productWatermark: "Test"
   - id: "sda-ab"
+    name: "Applications A and B"
     assetIds: [ "a", "b" ]
     types: [ "SDA" ]
     locales: [ "en_US" ]

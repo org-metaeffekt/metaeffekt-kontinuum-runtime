@@ -515,6 +515,12 @@ public class PipelineConfiguration {
         private Period period;
 
         /**
+         * Set for per asset reports, whose folder differs from their id. Kept out of the YAML schema.
+         */
+        @JsonIgnore
+        private String outputDir;
+
+        /**
          * The name identifying this report entry's output folder and report files: the {@link #id}.
          *
          * @return the group id used for the output folder and report files
@@ -524,24 +530,14 @@ public class PipelineConfiguration {
         }
 
         /**
-         * The title shown in the report documents: the configured {@link #name}, otherwise the group id.
+         * The folder of this report below the stage directories: the {@link #id}, or {@code <id>/<assetId>} for a
+         * per asset report.
          *
-         * @return the report title
+         * @return the output folder
          */
         @JsonIgnore
-        public String getName() {
-            return StringUtils.isNotBlank(name) ? name : getId();
-        }
-
-        /**
-         * The group id as used in file and job names. The group id of a per asset report contains the folder of
-         * the asset ({@code <id>/<assetId>}), which is not allowed there.
-         *
-         * @return the group id without path separators
-         */
-        @JsonIgnore
-        public String getFilePrefix() {
-            return getGroupId().replace('/', '-');
+        public String getOutputDir() {
+            return outputDir != null ? outputDir : id;
         }
 
         /**

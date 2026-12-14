@@ -116,8 +116,8 @@ public class PipelineConfigurationLoader {
 
     /**
      * Replaces every report entry with {@code perAsset} by one entry for each of its assets, so all following
-     * steps only deal with merged reports. The entries keep the title of the original entry and write into
-     * {@code <id>/<assetId>/}.
+     * steps only deal with merged reports. The entries keep the name of the original entry, get the id
+     * {@code <id>-<assetId>} and write into {@code <id>/<assetId>/}.
      */
     private void expandPerAssetReports() {
         List<Report> reports = pipelineConfiguration.getReports();
@@ -133,8 +133,8 @@ public class PipelineConfigurationLoader {
             }
             for (String assetId : report.getAssetIds().stream().distinct().toList()) {
                 expandedReports.add(report.toBuilder()
-                        .id(report.getId() + "/" + assetId)
-                        .name(report.getName())
+                        .id(report.getId() + "-" + assetId)
+                        .outputDir(report.getId() + "/" + assetId)
                         .perAsset(false)
                         .assetIds(List.of(assetId))
                         .build());
@@ -386,6 +386,11 @@ public class PipelineConfigurationLoader {
         for (PipelineConfiguration.Report report : getReports()) {
             if (StringUtils.isBlank(report.getId())) {
                 log.error("A report with 'assetIds' {} is missing the 'id'.", report.getAssetIds());
+                isValid = false;
+            }
+
+            if (StringUtils.isBlank(report.getName())) {
+                log.error("A report with 'assetIds' {} is missing the 'name'.", report.getAssetIds());
                 isValid = false;
             }
 

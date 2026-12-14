@@ -34,6 +34,7 @@ public class ReportGroupingTest {
                                                        List<SupportedLocale> locales) {
         PipelineConfiguration.Report report = new PipelineConfiguration.Report();
         report.setId(id);
+        report.setName("report name");
         report.setAssetIds(assetIds);
         report.setTypes(types);
         report.setLocales(locales);
@@ -125,7 +126,7 @@ public class ReportGroupingTest {
         assertEquals("./workspace/project-id/08_reported/r1/r1-VR-en_US.pdf",
                      parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
         assertEquals("r1", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
-        assertEquals("product", parameter(document, ProcessorParameterKey.PARAM_ASSET_NAME));
+        assertEquals("report name", parameter(document, ProcessorParameterKey.PARAM_ASSET_NAME));
         assertEquals("1.0.0", parameter(document, ProcessorParameterKey.PARAM_ASSET_VERSION));
     }
 
@@ -135,6 +136,15 @@ public class ReportGroupingTest {
                 report(null, List.of("A"), List.of("VR"), List.of(SupportedLocale.EN_US)));
 
         assertThrows(IllegalStateException.class, () -> generate(reports));
+    }
+
+    @Test
+    public void reportWithoutNameIsRejected() {
+        PipelineConfiguration.Report report = report("r1", List.of("A"), List.of("VR"),
+                                                     List.of(SupportedLocale.EN_US));
+        report.setName(null);
+
+        assertThrows(IllegalStateException.class, () -> generate(List.of(report)));
     }
 
     @Test
@@ -222,14 +232,15 @@ public class ReportGroupingTest {
                          parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
             assertTrue(parameter(document, ProcessorParameterKey.INPUT_INVENTORY_DIR)
                                .contains("/07_grouped/r1/" + assetId + "/"));
-            assertEquals("r1", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
+            assertEquals("r1-" + assetId, parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
+            assertEquals("report name", parameter(document, ProcessorParameterKey.PARAM_ASSET_NAME));
             // only the inventory of the own asset contributes
             assertEquals(1, group.getDependencies(document).size());
         }
     }
 
     @Test
-    public void reportNameIsUsedAsTitleButNotForFiles() {
+    public void reportNameIsPassedAsAssetNameButNotUsedForFiles() {
         PipelineConfiguration.Report report = report("r1", List.of("A"), List.of("VR"),
                                                      List.of(SupportedLocale.EN_US));
         report.setName("My Product");
@@ -240,7 +251,7 @@ public class ReportGroupingTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertEquals("My Product", parameter(document, ProcessorParameterKey.PARAM_ASSET_ID));
+        assertEquals("My Product", parameter(document, ProcessorParameterKey.PARAM_ASSET_NAME));
         assertEquals("./workspace/project-id/08_reported/r1/r1-VR-en_US.pdf",
                      parameter(document, ProcessorParameterKey.OUTPUT_DOCUMENT_FILE));
     }
@@ -261,7 +272,7 @@ public class ReportGroupingTest {
         new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
         new PipelineConfigurationLoader().validateAndExtendPipelineConfiguration(configuration);
 
-        assertEquals(List.of("r1/A", "r1/B", "r2"),
+        assertEquals(List.of("r1-A", "r1-B", "r2"),
                      configuration.getReports().stream().map(PipelineConfiguration.Report::getGroupId).toList());
     }
 }
