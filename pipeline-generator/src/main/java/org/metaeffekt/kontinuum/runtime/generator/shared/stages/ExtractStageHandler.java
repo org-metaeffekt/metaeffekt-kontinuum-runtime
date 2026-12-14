@@ -7,12 +7,16 @@ import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.Pr
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.ProjectProperties.Asset;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.MavenProcessor;
+import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.ProcessorParameter;
+import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.StandaloneProcessor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.models.shared.Workspace;
 import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
 
 import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.COPY_INVENTORY;
@@ -44,6 +48,9 @@ public class ExtractStageHandler implements AssetStageHandler {
     private final Map<Asset, ExtractionResult> extractionResults = new IdentityHashMap<>();
 
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
+
+    private static final String PARAM_PREFIX = "param.";
+    private static final String ENABLED_SUFFIX = ".enabled";
 
     private record ExtractionResult(String inventoryFile, String inventoryDir, Processor producer) {
     }
@@ -103,8 +110,64 @@ public class ExtractStageHandler implements AssetStageHandler {
                     "Asset " + asset + " has no valid asset type set, "
                     + "must be either WINDOWS, LINUX, CYCLONEDX or DEFAULT.");
         };
+        applyExtractorParams(asset, extraction);
         context.addProcessor(extraction);
         return extraction;
+    }
+
+    /**
+     * Passes the {@code params} of the asset to its extraction processor, e.g.
+     * {@code cycloneDx_includeLicensesEnabled: true} sets {@code param.include.licenses.enabled} to {@code true}.
+     *
+     * @param asset      the asset declaring the parameters
+     * @param extraction the extraction processor of the asset
+     */
+    private void applyExtractorParams(Asset asset, MavenProcessor extraction) {
+        if (asset.getParams() == null) {
+            return;
+        }
+
+        List<ProcessorParameterKey> optionalKeys = findUnsetOptionalKeys(extraction);
+        asset.getParams().forEach((name, value) -> {
+            ProcessorParameterKey key = findMatchingKey(optionalKeys, name, asset);
+            extraction.setProcessorParameter(key, validateSwitchValue(key, value, asset));
+        });
+    }
+
+    // the optional "param." keys of the processor which the generator has not set
+    private static List<ProcessorParameterKey> findUnsetOptionalKeys(MavenProcessor extraction) {
+        return extraction.getParameters().stream()
+                .filter(parameter -> !parameter.getRequired())
+                .filter(parameter -> parameter.getValue() == null)
+                .map(ProcessorParameter::getKey)
+                .filter(key -> key.getKey().startsWith(PARAM_PREFIX))
+                .toList();
+    }
+
+    private static ProcessorParameterKey findMatchingKey(List<ProcessorParameterKey> optionalKeys, String name, Asset asset) {
+        String property = toPropertyName(name);
+        return optionalKeys.stream()
+                .filter(key -> key.getKey().equals(property) || key.getKey().equals(property + ENABLED_SUFFIX))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(String.format(
+                        "Asset %s defines the unknown parameter '%s'. Supported properties: %s.",
+                        asset, name, optionalKeys.stream().map(ProcessorParameterKey::getKey).toList())));
+    }
+
+    // e.g. cycloneDx_includeLicensesEnabled -> param.include.licenses.enabled
+    private static String toPropertyName(String name) {
+        String parameterName = name.substring(name.indexOf('_') + 1);
+        return PARAM_PREFIX + parameterName.replaceAll("([A-Z])", ".$1").toLowerCase(Locale.ROOT);
+    }
+
+    // Maven reads any other text than "true" as false, so a typo in a switch must fail here
+    private static String validateSwitchValue(ProcessorParameterKey key, String value, Asset asset) {
+        boolean isSwitch = key.getKey().endsWith(ENABLED_SUFFIX);
+        if (isSwitch && !value.equals("true") && !value.equals("false")) {
+            throw new IllegalStateException(String.format(
+                    "Asset %s: %s must be true or false, but is '%s'.", asset, key.getKey(), value));
+        }
+        return value;
     }
 
     /**

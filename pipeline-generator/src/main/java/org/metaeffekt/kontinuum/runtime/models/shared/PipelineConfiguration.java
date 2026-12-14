@@ -225,6 +225,12 @@ public class PipelineConfiguration {
             private String inventory;
 
             /**
+             * Additional parameters of the extractor of the asset, named {@code <type>_<parameterName>}, e.g.
+             * {@code cycloneDx_includeLicensesEnabled}.
+             */
+            private Map<String, String> params;
+
+            /**
              * Resolver configuration for fetching an asset from a URL, including optional
              * credentials and a custom header.
              */

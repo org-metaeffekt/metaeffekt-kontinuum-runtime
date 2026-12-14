@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.metaeffekt.kontinuum.runtime.models.shared.AssetType;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Dashboard;
@@ -237,6 +238,31 @@ public class PipelineConfigurationLoader {
         }
 
         validateExtractionScript(asset);
+        validateExtractorParams(asset);
+    }
+
+    private void validateExtractorParams(Asset asset) {
+        if (asset.getParams() == null || asset.getParams().isEmpty()) {
+            return;
+        }
+
+        if (!asset.hasResolver() || asset.isPreExtractedInventory()) {
+            log.error("Asset {} defines 'params', but no extractor runs for it.", asset);
+            isValid = false;
+            return;
+        }
+
+        String prefix = asset.getType().getIdentifier() + "_";
+        asset.getParams().forEach((name, value) -> {
+            if (!Strings.CI.startsWith(name, prefix)) {
+                log.error("Asset {}: parameter '{}' must start with '{}' (case is ignored).", asset, name, prefix);
+                isValid = false;
+            }
+            if (StringUtils.isBlank(value)) {
+                log.error("Asset {}: parameter '{}' has no value.", asset, name);
+                isValid = false;
+            }
+        });
     }
 
     private void validateExtractionScript(Asset asset) {
