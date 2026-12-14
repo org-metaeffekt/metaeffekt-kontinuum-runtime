@@ -31,6 +31,7 @@ names what it checks:
 | `tc-0017-01`  | VR and CR for two assets in one report entry, and a second entry for one asset.              |
 | `tc-0018-01`  | SDA for a single asset (two languages) and two assets (execution needs Kosmos).              |
 | `tc-0019-01`  | VSR for a single asset.                                                                      |
+| `tc-0020-01`  | Merged and per asset (`perAsset`) VRs for two assets, checked in both pipelines and executed.|
 
 System tests require a Kontinuum checkout and fail otherwise. The checkout is configured by `ae.kontinuum.dir` in
 the `.local.properties` of the runtime root. Generation tests do not require Kontinuum.
