@@ -11,9 +11,9 @@ import org.metaeffekt.kontinuum.runtime.generator.local.LocalPipeline;
 import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLoader;
 import org.metaeffekt.kontinuum.runtime.models.gitlab.GitlabConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
-import org.metaeffekt.kontinuum.runtime.models.shared.TermsMetadataOptions;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.models.shared.TermsMetadataOptions;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,8 +22,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,12 +38,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>
  * Before the tests of a class, the result directory is cleaned and the placeholders of the configuration template
  * are replaced with absolute paths. The tests generate the local or GitLab pipeline from this resolved copy and check
- * it with {@link GeneratedPipeline}. Roundtrip tests (tagged {@value #ROUNDTRIP}) also execute the local pipeline. It
+ * it with {@link GeneratedPipeline}. System tests (tagged {@value #SYSTEM}) also execute the local pipeline. It
  * is executed from the result directory, not from the workbench, so paths must not work by accident. Tests are
  * never skipped: they fail if a prerequisite is missing, i.e. the Kontinuum checkout, the workbench checkout (report
- * roundtrips) and the settings of the vulnerability mirror, which all test cases share.
+ * system tests), the TMD credentials (license system tests) and the settings of the vulnerability mirror, which all
+ * test cases share.
  * <p>
- * One instance is used for all tests of a class, so the local pipeline is executed at most once and all roundtrip
+ * One instance is used for all tests of a class, so the local pipeline is executed at most once and all system
  * tests of a class check the same result, which is kept after the run. See {@code test-cases/README.md} for the
  * layout and the placeholders of the templates.
  */
@@ -50,10 +53,17 @@ import static org.junit.jupiter.api.Assertions.*;
 abstract class AbstractTestCase {
 
     /**
-     * Tag of the tests that execute the local pipeline. Roundtrips take long and require a Kontinuum checkout, so they
-     * can be excluded ({@code -DexcludedGroups=roundtrip}) or run on their own ({@code -Dgroups=roundtrip}).
+     * Tag of the tests that execute the local pipeline. System tests take long and require a Kontinuum checkout, so
+     * they only run with the profile {@code system-tests} ({@code -Psystem-tests}).
      */
-    protected static final String ROUNDTRIP = "roundtrip";
+    protected static final String SYSTEM = "system";
+
+    /**
+     * Tag of the system tests that generate report documents. They take much longer than the other system tests, so
+     * the profile {@code system-tests} excludes them and they only run with the profile {@code slow-tests}
+     * ({@code -Pslow-tests}).
+     */
+    protected static final String SLOW = "slow";
 
     private static final Pattern CLASS_NAME = Pattern.compile("TestCase(\\d{4})Config(\\d{2})Test");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^}]+)}");
@@ -63,17 +73,21 @@ abstract class AbstractTestCase {
     private static final Path SHARED_WORKBENCH_DIR = TEST_CASES_BASE_DIR.resolve("shared").resolve("workbench");
 
     private static final Path LOCAL_PROPERTIES_FILE = Path.of("../.local.properties").toAbsolutePath().normalize();
+    private static final Properties LOCAL_PROPERTIES = readLocalProperties();
+
     private static final String KONTINUUM_DIR_PROPERTY = "ae.kontinuum.dir";
     private static final String DEFAULT_KONTINUUM_DIR = "../../metaeffekt-kontinuum";
     private static final Path KONTINUUM_DIR = resolveKontinuumDir();
+
+    private static final String TMD_PASSWORD_PROPERTY = "tmd.password";
+    private static final String TMD_USERKEYS_FILE_PROPERTY = "tmd.userkeys.file";
+
+    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataConfiguration();
 
     private static final String WORKBENCH_DIR_PROPERTY = "ae.workbench.dir";
 
     private static final String MIRROR_DIR_PROPERTY = "vulnerability.mirror.dir";
     private static final String MIRROR_URL_PROPERTY = "vulnerability.mirror.url";
-
-    // access to the license database, which license reports like the SDA need
-    private static final TermsMetadataOptions TERMS_METADATA_OPTIONS = resolveTermsMetadataConfiguration();
 
     private static final String LOCAL_PIPELINE_FILE = "pipeline.sh";
     private static final String GITLAB_PIPELINE_FILE = "gitlab-ci.yml";
@@ -116,7 +130,8 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Generates the local pipeline script of the configuration and writes it to the result directory.
+     * Generates the local pipeline script of the configuration and writes it to the result directory. The TMD
+     * credentials of the {@code .local.properties} are passed, so the script contains them if they are configured.
      *
      * @return the generated script
      *
@@ -124,7 +139,7 @@ abstract class AbstractTestCase {
      */
     protected GeneratedPipeline generateLocalPipeline() throws IOException {
 
-        Path externalWorkbenchDir = resolveWorkbenchDir();
+        Path externalWorkbenchDir = getWorkbenchDir();
 
         LocalConfiguration localConfiguration = LocalConfiguration.builder()
                 .WORKBENCH_DIR(externalWorkbenchDir.toString())
@@ -140,7 +155,8 @@ abstract class AbstractTestCase {
     }
 
     /**
-     * Generates the GitLab pipeline of the configuration and writes it to the result directory.
+     * Generates the GitLab pipeline of the configuration and writes it to the result directory. It uses the same
+     * workbench as the local pipeline, so both pipelines pass the same workbench paths.
      *
      * @return the generated pipeline
      *
@@ -148,7 +164,7 @@ abstract class AbstractTestCase {
      */
     protected GeneratedPipeline generateGitlabPipeline() throws IOException {
         GitlabConfiguration gitlabConfiguration = GitlabConfiguration.builder()
-                .WORKBENCH_DIR(getTestCaseWorkbenchDir().toString())
+                .WORKBENCH_DIR(getWorkbenchDir().toString())
                 .WORKSPACE_DIR(getResultWorkspaceDir().toString())
                 .KONTINUUM_DIR(KONTINUUM_DIR.toString())
                 .VULNERABILITY_MIRROR_DIR(String.valueOf(getMirrorDir()))
@@ -168,6 +184,25 @@ abstract class AbstractTestCase {
      * @throws Exception if the pipeline cannot be generated or executed
      */
     protected void runLocalPipeline() throws Exception {
+        runLocalPipeline(GeneratedPipeline::toString);
+    }
+
+    /**
+     * Like {@link #runLocalPipeline()}, but executes the local pipeline only up to and including the given step. Used
+     * when later steps require resources the test case does not provide, e.g. the report templates required by the
+     * document generation.
+     *
+     * @param stage       the stage of the last executed step
+     * @param processorId the id of the processor of the last executed step
+     * @param context     the asset id, the report group or {@code pipeline}
+     *
+     * @throws Exception if the pipeline cannot be generated or executed
+     */
+    protected void runLocalPipelineUntil(Stage stage, String processorId, String context) throws Exception {
+        runLocalPipeline(pipeline -> pipeline.until(stage, processorId, context));
+    }
+
+    private void runLocalPipeline(Function<GeneratedPipeline, String> toScript) throws Exception {
         assertTrue(Files.isDirectory(KONTINUUM_DIR.resolve("processors")),
                 "Kontinuum checkout not found at [" + KONTINUUM_DIR + "], set [" + KONTINUUM_DIR_PROPERTY + "].");
         if (localPipelineExecuted) {
@@ -179,12 +214,27 @@ abstract class AbstractTestCase {
 
         localPipelineExecuted = true;
         try {
-            generateLocalPipeline();
-            runScript(getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE));
+            Path scriptFile = getResultWorkingDir().resolve(LOCAL_PIPELINE_FILE);
+            write(scriptFile, toScript.apply(generateLocalPipeline()));
+            runScript(scriptFile);
         } catch (Exception | AssertionError e) {
             localPipelineFailure = e;
             throw e;
         }
+    }
+
+    /**
+     * Fails the test if no TMD credentials are configured. The processors of license documentations, e.g.
+     * {@code apply-business-case} and {@code aggregate-licenses}, require them. The keys file must exist, so the
+     * placeholder of the {@code .local.properties.template} fails the test with this message instead of failing the
+     * pipeline.
+     */
+    protected void assertTmdConfigured() {
+        String userkeysFile = TERMS_METADATA_OPTIONS.getUserkeysFile();
+        boolean keysFileExists = userkeysFile != null && Files.isRegularFile(Path.of(userkeysFile));
+        assertTrue(TERMS_METADATA_OPTIONS.getPassword() != null && keysFileExists,
+                "TMD credentials not configured, set " + TMD_PASSWORD_PROPERTY + " and " + TMD_USERKEYS_FILE_PROPERTY
+                + " (path of an existing keys file) in [" + LOCAL_PROPERTIES_FILE + "].");
     }
 
     protected Path getTestCaseWorkbenchDir() {
@@ -336,22 +386,20 @@ abstract class AbstractTestCase {
      * runtime. Falls back to a checkout next to the runtime, so setups without the property keep working.
      */
     private static Path resolveKontinuumDir() {
-        // values in .local.properties may be quoted
-        String configuredDir = StringUtils.unwrap(StringUtils.trim(readLocalProperties().getProperty(KONTINUUM_DIR_PROPERTY)), '"');
-        if (StringUtils.isEmpty(configuredDir)) {
-            return Path.of(DEFAULT_KONTINUUM_DIR).toAbsolutePath().normalize();
-        }
-        return Path.of(configuredDir).toAbsolutePath().normalize();
+        String configuredDir = getLocalProperty(KONTINUUM_DIR_PROPERTY);
+        return Path.of(Objects.requireNonNullElse(configuredDir, DEFAULT_KONTINUUM_DIR)).toAbsolutePath().normalize();
     }
 
     /**
-     * Returns the workbench checkout configured by {@code ae.workbench.dir} in the {@code .local.properties} of the
-     * runtime, or the test-case workbench dir if there is none.
+     * Returns the workbench the local and the GitLab pipeline are generated with: the workbench checkout configured by
+     * {@code ae.workbench.dir} in the {@code .local.properties} of the runtime, or the test-case workbench dir if there
+     * is none.
+     *
+     * @return the workbench directory of the pipelines
      */
-    private Path resolveWorkbenchDir() {
-        String configuredDir = StringUtils.unwrap(
-                StringUtils.trim(readLocalProperties().getProperty(WORKBENCH_DIR_PROPERTY)), '"');
-        return StringUtils.isEmpty(configuredDir) ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
+    protected Path getWorkbenchDir() {
+        String configuredDir = getLocalProperty(WORKBENCH_DIR_PROPERTY);
+        return configuredDir == null ? getTestCaseWorkbenchDir() : Path.of(configuredDir).toAbsolutePath().normalize();
     }
 
     /**
@@ -359,16 +407,19 @@ abstract class AbstractTestCase {
      * {@code .local.properties} of the runtime. The source keeps its default ({@code ae-kosmos}).
      */
     private static TermsMetadataOptions resolveTermsMetadataConfiguration() {
-        Properties properties = readLocalProperties();
         TermsMetadataOptions options = new TermsMetadataOptions();
-        options.setPassword(getLocalProperty(properties, "tmd.password"));
-        options.setUserkeysFile(getLocalProperty(properties, "tmd.userkeys.file"));
+        options.setPassword(getLocalProperty(TMD_PASSWORD_PROPERTY));
+        options.setUserkeysFile(getLocalProperty(TMD_USERKEYS_FILE_PROPERTY));
         return options;
     }
 
-    private static String getLocalProperty(Properties properties, String key) {
+    /**
+     * Returns a property of the {@code .local.properties} of the runtime, or {@code null} if it is not set or empty.
+     * The file is read once for all test classes.
+     */
+    private static String getLocalProperty(String key) {
         // values in .local.properties may be quoted
-        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(properties.getProperty(key)), '"'));
+        return StringUtils.trimToNull(StringUtils.unwrap(StringUtils.trim(LOCAL_PROPERTIES.getProperty(key)), '"'));
     }
 
     private Path getMirrorDir() {
@@ -383,7 +434,7 @@ abstract class AbstractTestCase {
     private static String getSetting(String key, boolean isRequired) {
         String value = StringUtils.trimToNull(System.getProperty(key));
         if (value == null) {
-            value = getLocalProperty(readLocalProperties(), key);
+            value = getLocalProperty(key);
         }
         if (value == null && isRequired) {
             fail("Setting [" + key + "] is required, set it in [" + LOCAL_PROPERTIES_FILE + "] or with -D" + key + "=<value>.");
@@ -399,7 +450,7 @@ abstract class AbstractTestCase {
     }
 
     protected void assertReportTemplateAvailable() {
-        assertTrue(Files.isRegularFile(resolveWorkbenchDir().resolve("templates/report-template/pom.xml")),
+        assertTrue(Files.isRegularFile(getWorkbenchDir().resolve("templates/report-template/pom.xml")),
                 "No report templates found, set [" + WORKBENCH_DIR_PROPERTY + "] to a workbench checkout.");
     }
 

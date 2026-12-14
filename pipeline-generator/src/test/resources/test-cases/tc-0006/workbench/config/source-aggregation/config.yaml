@@ -1,0 +1,5 @@
+# Without a matching rule, artifacts are excluded by default. The rule includes the single artifact of the input
+# inventory by its group id.
+include:
+  patterns:
+    - "org.cyclonedx"

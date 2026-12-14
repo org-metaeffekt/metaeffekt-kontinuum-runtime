@@ -24,7 +24,8 @@ class TestCase0019Config01Test extends AbstractTestCase {
     }
 
     @Test
-    @Tag(ROUNDTRIP)
+    @Tag(SYSTEM)
+    @Tag(SLOW)
     void execution_createsVulnerabilitySummaryReport() throws Exception {
         runLocalPipeline();
 

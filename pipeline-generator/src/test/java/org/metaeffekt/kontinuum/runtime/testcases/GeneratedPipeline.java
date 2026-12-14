@@ -44,6 +44,27 @@ final class GeneratedPipeline {
     }
 
     /**
+     * Returns the local pipeline up to and including the given step, so a system test can stop before steps it cannot
+     * execute. Fails the test if there is no such step or more than one.
+     *
+     * @param stage       the stage of the last step
+     * @param processorId the id of the processor of the last step
+     * @param context     the asset id, the report group or {@code pipeline}
+     *
+     * @return the script up to the header of the following step
+     */
+    String until(Stage stage, String processorId, String context) {
+        PipelineStep last = step(stage, processorId, context);
+        int next = steps.indexOf(last) + 1;
+        if (next == steps.size()) {
+            return content;
+        }
+        int lastHeaderEnd = content.indexOf(last.header()) + last.header().length();
+        int nextHeaderStart = content.indexOf(steps.get(next).header(), lastHeaderEnd);
+        return content.substring(0, nextHeaderStart);
+    }
+
+    /**
      * Fails the test if the local pipeline contains a step of the given stage.
      *
      * @param stage the stage that must not have steps
@@ -54,6 +75,29 @@ final class GeneratedPipeline {
         List<String> headers = steps.stream().map(PipelineStep::header)
                 .filter(header -> header.startsWith(stagePrefix)).toList();
         assertTrue(headers.isEmpty(), "Expected no steps of stage " + stage + ", but found: " + headers);
+    }
+
+    /**
+     * Returns the single maven invocation of the given processor pom that passes all given parameters. Works for
+     * local and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the
+     * invocation, including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more
+     * than one.
+     *
+     * @param pom        the processor pom, e.g. {@code report/report_create-document.xml}
+     * @param parameters parameters the invocation must pass, e.g. {@code -Dparam.asset.id='a'}
+     *
+     * @return the invocation
+     */
+    PipelineStep mavenInvocation(String pom, String... parameters) {
+        List<String> expectedParameters = List.of(parameters);
+        List<List<String>> matches = mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(pom))
+                .filter(lines -> lines.containsAll(expectedParameters))
+                .toList();
+        assertEquals(1, matches.size(), "Expected exactly one invocation of " + pom + " with "
+                                        + expectedParameters + ":\n" + content);
+        List<String> lines = matches.get(0);
+        return new PipelineStep(lines.get(0), lines);
     }
 
     /**
@@ -70,7 +114,7 @@ final class GeneratedPipeline {
 
         for (String line : content.lines().toList()) {
             String trimmed = line.trim();
-            if (continued && current != null) {
+            if (continued) {
                 current.add(stripContinuation(trimmed));
             } else if (trimmed.startsWith("mvn ")) {
                 current = new ArrayList<>();
@@ -95,7 +139,7 @@ final class GeneratedPipeline {
      */
     private void assertHasSteps() {
         assertFalse(steps.isEmpty(), "The pipeline has no step headers. Only local pipelines are split into steps, "
-                                     + "use mavenInvocations() for GitLab pipelines.");
+                                     + "use mavenInvocation(...) for GitLab pipelines.");
     }
 
     /**
@@ -121,7 +165,8 @@ final class GeneratedPipeline {
     }
 
     /**
-     * A step of a local pipeline: the header line and the lines of the processor invocation.
+     * A step of a local pipeline or a maven invocation of a local or GitLab pipeline: the header line and the lines of
+     * the processor invocation.
      */
     record PipelineStep(String header, List<String> lines) {
 

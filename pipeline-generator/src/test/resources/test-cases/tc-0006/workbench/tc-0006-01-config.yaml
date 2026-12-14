@@ -1,0 +1,23 @@
+projectProperties:
+  project:
+    id: "tc-0006"
+    name: "Test Case #0006"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "app"
+      name: "application"
+      version: "1.0.0"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workspace.dir}/02_prepared/app/app-inventory.xlsx"
+
+reports:
+  - id: "ld"
+    assetIds: [ "app" ]
+    types: [ "LD" ]
+    locales: [ "en_US" ]
+    organization: "metaeffekt"
+    productName: "application"
+    productVersion: "1.0.0"
+    productWatermark: "Test"
