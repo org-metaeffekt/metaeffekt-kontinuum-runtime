@@ -32,6 +32,7 @@ class TestCase0015Config01Test extends AbstractTestCase {
     void execution_createsVulnerabilityReport() throws Exception {
 
         assertReportTemplateAvailable();
+        assertMirrorConfigured();
 
         runLocalPipeline();
 

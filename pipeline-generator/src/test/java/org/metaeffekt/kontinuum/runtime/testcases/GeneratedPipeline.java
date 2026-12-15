@@ -178,6 +178,13 @@ final class GeneratedPipeline {
         }
 
         /**
+         * Fails the test if the step does not pass the parameter {@code -D<key>=}, whatever its value.
+         */
+        void assertHasParameter(String key) {
+            assertContains("-D" + key + "=");
+        }
+
+        /**
          * Fails the test if no line of the step contains the expected text.
          */
         void assertContains(String expected) {
