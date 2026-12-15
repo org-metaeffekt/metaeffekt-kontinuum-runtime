@@ -22,16 +22,16 @@ class TestCase0016Config01Test extends AbstractTestCase {
     }
 
     @Test
-    void localPipeline_passesMirrorOnlyToCertReport() throws IOException {
+    void localPipeline_passesMirrorToEachDocument() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
         pipeline.step(Stage.PRE, "download-index", "pipeline");
-        assertMirrorOnlyForCertReport(pipeline);
+        assertMirrorForEachDocument(pipeline);
     }
 
     @Test
-    void gitlabPipeline_passesMirrorOnlyToCertReport() throws IOException {
-        assertMirrorOnlyForCertReport(generateGitlabPipeline());
+    void gitlabPipeline_passesMirrorToEachDocument() throws IOException {
+        assertMirrorForEachDocument(generateGitlabPipeline());
     }
 
     @Test
@@ -53,11 +53,10 @@ class TestCase0016Config01Test extends AbstractTestCase {
         assertCreateDocumentCount(pipeline, 3);
     }
 
-    private void assertMirrorOnlyForCertReport(GeneratedPipeline pipeline) {
-        createDocumentInvocation(pipeline, document("cr", "CR", "en_US"))
-                .assertContains("-D" + MIRROR_DIR_PARAMETER + "=");
-        createDocumentInvocation(pipeline, document("vr", "VR", "en_US")).assertNoParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("vr", "VR", "de_DE")).assertNoParameter(MIRROR_DIR_PARAMETER);
+    private void assertMirrorForEachDocument(GeneratedPipeline pipeline) {
+        createDocumentInvocation(pipeline, document("cr", "CR", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("vr", "VR", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("vr", "VR", "de_DE")).assertHasParameter(MIRROR_DIR_PARAMETER);
     }
 
     private Path document(String reportId, String type, String locale) {

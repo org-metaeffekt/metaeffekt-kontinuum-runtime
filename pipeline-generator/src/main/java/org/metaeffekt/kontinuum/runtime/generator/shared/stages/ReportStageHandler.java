@@ -238,10 +238,11 @@ public class ReportStageHandler implements ReportGroupStageHandler {
         processor.setProcessorParameter(ENV_WORKBENCH_DIR,
                                         context.getEnvironment().getWorkbenchDirNormalized());
 
-        if (ReportType.documentRequiresVulnerabilityMirror(reportType)) {
-            processor.setProcessorParameter(ENV_VULNERABILITY_MIRROR_DIR,
-                                            context.getEnvironment().getMirrorDatabaseDirNormalized());
-        }
+        // Every document needs the property: create-document forwards it to the template under the same name, and
+        // without a value Maven fails on the self-reference. The templates of CR, VR and VSR read the mirror; the
+        // vulnerability enrichment of these reports already makes the pipeline download it.
+        processor.setProcessorParameter(ENV_VULNERABILITY_MIRROR_DIR,
+                                        context.getEnvironment().getMirrorDatabaseDirNormalized());
 
         return processor;
     }

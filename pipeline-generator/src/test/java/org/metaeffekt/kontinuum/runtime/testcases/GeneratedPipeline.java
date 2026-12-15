@@ -178,12 +178,10 @@ final class GeneratedPipeline {
         }
 
         /**
-         * Fails the test if the step passes the parameter {@code -D<key>=}, whatever its value.
+         * Fails the test if the step does not pass the parameter {@code -D<key>=}, whatever its value.
          */
-        void assertNoParameter(String key) {
-            String parameter = "-D" + key + "=";
-            assertTrue(lines.stream().noneMatch(line -> line.contains(parameter)),
-                    "Step [" + header + "] expected not to pass [" + key + "]:\n" + String.join("\n", lines));
+        void assertHasParameter(String key) {
+            assertContains("-D" + key + "=");
         }
 
         /**

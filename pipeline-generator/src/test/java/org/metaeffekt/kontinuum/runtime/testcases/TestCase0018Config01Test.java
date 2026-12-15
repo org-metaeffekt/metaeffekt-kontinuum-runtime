@@ -44,9 +44,9 @@ class TestCase0018Config01Test extends AbstractTestCase {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
         pipeline.assertNoSteps(Stage.PRE);
-        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertNoParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertNoParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertNoParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
     }
 
     @Test
