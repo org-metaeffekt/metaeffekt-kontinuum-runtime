@@ -49,13 +49,9 @@ final class ReportAssertions {
      * @param language the language, e.g. {@code de}
      */
     static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
-        List<List<String>> invocations = extractDocumentInvocations(pipeline).stream()
-                .filter(lines -> lines.contains("-Doutput.document.file='" + document + "'")).toList();
-        assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document
-                                            + ":\n" + pipeline);
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dparam.document.type='" + type + "'"), lines.toString());
-        assertTrue(lines.contains("-Dparam.document.language='" + language + "'"), lines.toString());
+        PipelineStep invocation = createDocumentInvocation(pipeline, document);
+        invocation.assertParameter("param.document.type", type);
+        invocation.assertParameter("param.document.language", language);
     }
 
     /**
