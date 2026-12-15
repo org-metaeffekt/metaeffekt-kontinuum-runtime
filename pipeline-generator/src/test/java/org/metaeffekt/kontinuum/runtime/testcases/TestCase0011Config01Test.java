@@ -10,6 +10,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.INVENTORY_TO_CYCLONEDX;
 
 /**
  * Test case 0011 (configuration 01): CycloneDX generation is enabled for two assets. Asset a uses the default inventory
@@ -18,9 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and in the GitLab pipeline. Nothing is executed.
  */
 class TestCase0011Config01Test extends AbstractTestCase {
-
-    private static final String CYCLONEDX_PROCESSOR = "inventory-to-cyclonedx";
-    private static final String CYCLONEDX_POM = "convert/convert_inventory-to-cyclonedx.xml";
 
     private static final String ORGANIZATION = "Test Organization";
     private static final String ORGANIZATION_URL = "https://example.com";
@@ -47,8 +46,8 @@ class TestCase0011Config01Test extends AbstractTestCase {
 
         // step() fails unless there is exactly one step per stage and asset
         for (String assetId : List.of("a", "b")) {
-            pipeline.step(Stage.PREPARE, CYCLONEDX_PROCESSOR, assetId);
-            pipeline.step(Stage.SUMMARIZE, CYCLONEDX_PROCESSOR, assetId);
+            pipeline.step(Stage.PREPARE, INVENTORY_TO_CYCLONEDX, assetId);
+            pipeline.step(Stage.SUMMARIZE, INVENTORY_TO_CYCLONEDX, assetId);
         }
         assertEquals(4, cycloneDxInvocations(pipeline).size(), pipeline.toString());
     }
@@ -59,8 +58,10 @@ class TestCase0011Config01Test extends AbstractTestCase {
         String script = pipeline.toString();
 
         for (String assetId : List.of("a", "b")) {
-            int enrichment = script.indexOf("# --- PREPARE: enrich-with-reference (" + assetId + ") ----");
-            int conversion = script.indexOf("# --- PREPARE: " + CYCLONEDX_PROCESSOR + " (" + assetId + ") ----");
+            int enrichment = script.indexOf(
+                    "# --- PREPARE: " + ENRICH_WITH_REFERENCE.getId() + " (" + assetId + ") ----");
+            int conversion = script.indexOf(
+                    "# --- PREPARE: " + INVENTORY_TO_CYCLONEDX.getId() + " (" + assetId + ") ----");
             assertTrue(enrichment >= 0, script);
             assertTrue(conversion > enrichment, "CycloneDX conversion of " + assetId + " must follow the enrichment:\n" + script);
         }
@@ -99,22 +100,23 @@ class TestCase0011Config01Test extends AbstractTestCase {
     private void assertPrepareConversion(GeneratedPipeline pipeline, String assetId, String assetName, String inventoryName) {
         Path preparedInventory = stageFile(Stage.PREPARE, assetId, inventoryName);
 
-        PipelineStep step = pipeline.step(Stage.PREPARE, CYCLONEDX_PROCESSOR, assetId);
+        PipelineStep step = pipeline.step(Stage.PREPARE, INVENTORY_TO_CYCLONEDX, assetId);
         assertConversion(step, assetName, preparedInventory, stageFile(Stage.PREPARE, assetId, assetId + "-cyclonedx.json"));
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", assetId).assertParameter("output.inventory.file", preparedInventory);
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, assetId)
+                .assertParameter("output.inventory.file", preparedInventory);
     }
 
     /**
      * Without scan and advise steps the summarize stage still sees the prepared inventory.
      */
     private void assertSummarizeConversion(GeneratedPipeline pipeline, String assetId, String assetName, String inventoryName) {
-        PipelineStep step = pipeline.step(Stage.SUMMARIZE, CYCLONEDX_PROCESSOR, assetId);
+        PipelineStep step = pipeline.step(Stage.SUMMARIZE, INVENTORY_TO_CYCLONEDX, assetId);
         assertConversion(step, assetName, stageFile(Stage.PREPARE, assetId, inventoryName),
                 stageFile(Stage.SUMMARIZE, assetId, assetId + "-cyclonedx.json"));
     }
 
     private static void assertConversion(PipelineStep step, String assetName, Path inputInventory, Path outputBom) {
-        step.assertContains(CYCLONEDX_POM);
+        step.assertContains(INVENTORY_TO_CYCLONEDX.getPath());
         step.assertParameter("input.inventory.file", inputInventory);
         step.assertParameter("output.bom.file", outputBom);
         step.assertParameter("param.document.name", assetName);
@@ -129,6 +131,7 @@ class TestCase0011Config01Test extends AbstractTestCase {
     }
 
     private static List<List<String>> cycloneDxInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CYCLONEDX_POM)).toList();
+        return pipeline.mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(INVENTORY_TO_CYCLONEDX.getPath())).toList();
     }
 }

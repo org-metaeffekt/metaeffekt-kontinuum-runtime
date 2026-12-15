@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_LICENSES;
 
 /**
  * Test case 0007: the initial license documentation {@code ild} aggregates the licenses and components of the
@@ -18,9 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code cyclonedx-core-java} is aggregated.
  */
 class TestCase0007Config01Test extends AbstractTestCase {
-
-    private static final String PROCESSOR = "aggregate-licenses";
-    private static final String POM = "util/util_aggregate-licenses.xml";
 
     private static final String REPORT_ID = "ild";
     private static final String REPORT_GROUP = REPORT_ID + "-ILD";
@@ -36,14 +34,14 @@ class TestCase0007Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_aggregatesLicenses() throws IOException {
-        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, PROCESSOR, REPORT_GROUP);
-        aggregation.assertContains(POM);
+        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, AGGREGATE_LICENSES, REPORT_GROUP);
+        aggregation.assertContains(AGGREGATE_LICENSES.getPath());
         assertLicenseAggregation(aggregation);
     }
 
     @Test
     void gitlabPipeline_aggregatesLicenses() throws IOException {
-        assertLicenseAggregation(generateGitlabPipeline().mavenInvocation(POM));
+        assertLicenseAggregation(generateGitlabPipeline().mavenInvocation(AGGREGATE_LICENSES));
     }
 
     @Test
@@ -51,7 +49,7 @@ class TestCase0007Config01Test extends AbstractTestCase {
     void execution_aggregatesLicenses() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
-        runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        runLocalPipelineUntil(Stage.REPORT, AGGREGATE_LICENSES, REPORT_GROUP);
 
         Path licenseFolder = reportFile(LICENSES_DIR).resolve(LICENSE_FOLDER);
         assertTrue(Files.isDirectory(licenseFolder), "License was not aggregated: " + licenseFolder);

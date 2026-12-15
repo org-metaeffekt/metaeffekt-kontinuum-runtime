@@ -11,8 +11,8 @@ import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
 
 import java.util.List;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.*;
 
 /**
  * Handler for the {@link Stage#REPORT} stage.

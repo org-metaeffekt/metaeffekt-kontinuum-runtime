@@ -9,6 +9,11 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 import java.io.IOException;
 import java.nio.file.Path;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ATTACH_METADATA;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.COPY_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXECUTE_KOTLIN_SCRIPT;
+
 /**
  * Test case 0004: four assets fetch the same already extracted inventory. Assets a and b configure an inventory name
  * on asset level, c and d use the default name. Assets b and d apply an extraction script, a and c only copy the
@@ -17,7 +22,6 @@ import java.nio.file.Path;
 @Slf4j
 class TestCase0004Config01Test extends AbstractTestCase {
 
-    private static final String COPY_INVENTORY_SCRIPT = "util/util_copy-inventory.sh";
     private static final String INPUT_INVENTORY = "input-inventory.xlsx";
 
     @Test
@@ -53,13 +57,13 @@ class TestCase0004Config01Test extends AbstractTestCase {
     }
 
     private void assertCopiedInventory(GeneratedPipeline pipeline, String assetId, String fileName) {
-        pipeline.step(Stage.EXTRACT, "copy-inventory", assetId).assertContains(COPY_INVENTORY_SCRIPT
+        pipeline.step(Stage.EXTRACT, COPY_INVENTORY, assetId).assertContains(COPY_INVENTORY.getPath()
                 + " " + stageFile(Stage.FETCH, assetId, INPUT_INVENTORY)
                 + " " + stageFile(Stage.EXTRACT, assetId, fileName));
     }
 
     private void assertScriptedInventory(GeneratedPipeline pipeline, String assetId, String fileName) {
-        PipelineStep scriptStep = pipeline.step(Stage.EXTRACT, "execute-kotlin-script", assetId);
+        PipelineStep scriptStep = pipeline.step(Stage.EXTRACT, EXECUTE_KOTLIN_SCRIPT, assetId);
         scriptStep.assertParameter("input.kotlin.script.file", getTestCaseWorkbenchDir().resolve("scripts/dummy-script.kts"));
         scriptStep.assertParameter("output.inventory.file", stageFile(Stage.EXTRACT, assetId, fileName));
     }
@@ -69,7 +73,9 @@ class TestCase0004Config01Test extends AbstractTestCase {
      */
     private void assertPreparedInventory(GeneratedPipeline pipeline, String assetId, String fileName) {
         Path preparedInventory = stageFile(Stage.PREPARE, assetId, fileName);
-        pipeline.step(Stage.PREPARE, "attach-metadata", assetId).assertParameter("output.inventory.file", preparedInventory);
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", assetId).assertParameter("output.inventory.file", preparedInventory);
+        pipeline.step(Stage.PREPARE, ATTACH_METADATA, assetId)
+                .assertParameter("output.inventory.file", preparedInventory);
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, assetId)
+                .assertParameter("output.inventory.file", preparedInventory);
     }
 }

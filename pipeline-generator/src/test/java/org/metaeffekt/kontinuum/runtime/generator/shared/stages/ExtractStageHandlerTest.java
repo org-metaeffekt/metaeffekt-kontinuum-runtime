@@ -20,6 +20,12 @@ import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.COPY_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CYCLONEDX_TO_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXECUTE_KOTLIN_SCRIPT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXTRACT_LINUX_ARCH_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXTRACT_WINDOWS_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.SCAN_DIRECTORY;
 
 class ExtractStageHandlerTest {
 
@@ -43,7 +49,7 @@ class ExtractStageHandlerTest {
     void defaultAssetTypeUsesScanDirectory() {
         handler.process(context);
 
-        assertEquals("scan-directory", extraction().getId());
+        assertEquals(SCAN_DIRECTORY.getId(), extraction().getId());
     }
 
     @Test
@@ -52,7 +58,7 @@ class ExtractStageHandlerTest {
 
         handler.process(context);
 
-        assertEquals("extract-windows-inventory", extraction().getId());
+        assertEquals(EXTRACT_WINDOWS_INVENTORY.getId(), extraction().getId());
         assertEquals("extract/extract_windows-inventory.xml", extraction().getPomLocation());
     }
 
@@ -62,7 +68,7 @@ class ExtractStageHandlerTest {
 
         handler.process(context);
 
-        assertEquals("extract-linux-arch-inventory", extraction().getId());
+        assertEquals(EXTRACT_LINUX_ARCH_INVENTORY.getId(), extraction().getId());
         assertEquals("extract/extract_linux-arch-inventory.xml", extraction().getPomLocation());
     }
 
@@ -72,7 +78,7 @@ class ExtractStageHandlerTest {
 
         handler.process(context);
 
-        assertEquals("cyclonedx-to-inventory", extraction().getId());
+        assertEquals(CYCLONEDX_TO_INVENTORY.getId(), extraction().getId());
         assertEquals("convert/convert_cyclonedx-to-inventory.xml", extraction().getPomLocation());
     }
 
@@ -120,7 +126,7 @@ class ExtractStageHandlerTest {
 
         assertEquals(1, context.getProcessors().size());
         Processor copy = context.getProcessors().get(0);
-        assertEquals("copy-inventory", copy.getId());
+        assertEquals(COPY_INVENTORY.getId(), copy.getId());
         assertTrue(param(copy, OUTPUT_INVENTORY_FILE).endsWith("/" + asset.getId() + "/" + asset.getId() + "-inventory.xlsx"));
         assertEquals(param(copy, OUTPUT_INVENTORY_FILE), context.getCurrentInventoryFile());
     }
@@ -145,7 +151,7 @@ class ExtractStageHandlerTest {
         Processor extraction = context.getProcessors().get(0);
         Processor script = context.getProcessors().get(1);
 
-        assertEquals("execute-kotlin-script", script.getId());
+        assertEquals(EXECUTE_KOTLIN_SCRIPT.getId(), script.getId());
         assertEquals("workbench/scripts/transform.kts", param(script, INPUT_KOTLIN_SCRIPT_FILE));
         assertEquals(param(extraction, OUTPUT_INVENTORY_FILE), param(script, INPUT_INVENTORY_FILE));
         assertTrue(context.getDependencies(script).contains(extraction));

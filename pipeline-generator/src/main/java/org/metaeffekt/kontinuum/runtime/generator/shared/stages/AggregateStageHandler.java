@@ -6,9 +6,9 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.util.Objects;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.ENRICH_WITH_REFERENCE;
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXECUTE_KOTLIN_SCRIPT;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXECUTE_KOTLIN_SCRIPT;
 
 /**
  * Handler for the {@link Stage#AGGREGATE} stage.

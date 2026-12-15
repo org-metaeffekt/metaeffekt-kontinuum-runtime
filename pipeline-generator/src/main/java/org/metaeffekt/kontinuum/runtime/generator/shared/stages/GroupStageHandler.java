@@ -10,8 +10,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Stand
 import java.util.List;
 import java.util.Map;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.*;
 
 /**
  * Handler for the {@link Stage#GROUP} stage.

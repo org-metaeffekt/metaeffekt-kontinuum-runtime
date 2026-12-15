@@ -7,12 +7,12 @@ import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Maven
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.COPY_DIRECTORY;
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.DOWNLOAD_INDEX;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_MIRROR_ARCHIVE_URL;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.COPY_DIRECTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_INDEX;
 
 /**
  * Handler for the {@link Stage#PRE} stage.

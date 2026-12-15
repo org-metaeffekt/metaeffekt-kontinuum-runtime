@@ -7,6 +7,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_INDEX;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
 class TestCase0016Config01Test extends AbstractTestCase {
@@ -25,7 +26,7 @@ class TestCase0016Config01Test extends AbstractTestCase {
     void localPipeline_passesMirrorToEachDocument() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.PRE, "download-index", "pipeline");
+        pipeline.step(Stage.PRE, DOWNLOAD_INDEX, "pipeline");
         assertMirrorForEachDocument(pipeline);
     }
 

@@ -12,6 +12,7 @@ import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineConfigurationLo
 import org.metaeffekt.kontinuum.runtime.models.gitlab.GitlabConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
+import org.metaeffekt.kontinuum.runtime.models.shared.Processors;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.models.shared.TermsMetadataOptions;
 
@@ -192,14 +193,14 @@ abstract class AbstractTestCase {
      * when later steps require resources the test case does not provide, e.g. the report templates required by the
      * document generation.
      *
-     * @param stage       the stage of the last executed step
-     * @param processorId the id of the processor of the last executed step
-     * @param context     the asset id, the report group or {@code pipeline}
+     * @param stage     the stage of the last executed step
+     * @param processor the processor of the last executed step
+     * @param context   the asset id, the report group or {@code pipeline}
      *
      * @throws Exception if the pipeline cannot be generated or executed
      */
-    protected void runLocalPipelineUntil(Stage stage, String processorId, String context) throws Exception {
-        runLocalPipeline(pipeline -> pipeline.until(stage, processorId, context));
+    protected void runLocalPipelineUntil(Stage stage, Processors processor, String context) throws Exception {
+        runLocalPipeline(pipeline -> pipeline.until(stage, processor, context));
     }
 
     private void runLocalPipeline(Function<GeneratedPipeline, String> toScript) throws Exception {

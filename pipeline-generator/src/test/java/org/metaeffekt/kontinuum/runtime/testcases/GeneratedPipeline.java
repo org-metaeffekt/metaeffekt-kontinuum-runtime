@@ -1,5 +1,6 @@
 package org.metaeffekt.kontinuum.runtime.testcases;
 
+import org.metaeffekt.kontinuum.runtime.models.shared.Processors;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.util.ArrayList;
@@ -28,15 +29,15 @@ final class GeneratedPipeline {
      * Returns the single step of a local pipeline that runs the given processor for the given context. Fails the test
      * if there is no such step or more than one.
      *
-     * @param stage       the stage of the step
-     * @param processorId the id of the processor, e.g. {@code copy-inventory}
-     * @param context     the asset id, the report group or {@code pipeline}
+     * @param stage     the stage of the step
+     * @param processor the processor, e.g. {@link Processors#COPY_INVENTORY}
+     * @param context   the asset id, the report group or {@code pipeline}
      *
      * @return the step
      */
-    PipelineStep step(Stage stage, String processorId, String context) {
+    PipelineStep step(Stage stage, Processors processor, String context) {
         assertHasSteps();
-        String header = STEP_HEADER_PREFIX + stage.name() + ": " + processorId + " (" + context + ") ----";
+        String header = STEP_HEADER_PREFIX + stage.name() + ": " + processor.getId() + " (" + context + ") ----";
         List<PipelineStep> matches = steps.stream().filter(step -> step.header().equals(header)).toList();
         assertEquals(1, matches.size(), "Expected exactly one step [" + header + "], steps of the pipeline:\n"
                                         + String.join("\n", steps.stream().map(PipelineStep::header).toList()));
@@ -47,14 +48,14 @@ final class GeneratedPipeline {
      * Returns the local pipeline up to and including the given step, so a system test can stop before steps it cannot
      * execute. Fails the test if there is no such step or more than one.
      *
-     * @param stage       the stage of the last step
-     * @param processorId the id of the processor of the last step
-     * @param context     the asset id, the report group or {@code pipeline}
+     * @param stage     the stage of the last step
+     * @param processor the processor of the last step
+     * @param context   the asset id, the report group or {@code pipeline}
      *
      * @return the script up to the header of the following step
      */
-    String until(Stage stage, String processorId, String context) {
-        PipelineStep last = step(stage, processorId, context);
+    String until(Stage stage, Processors processor, String context) {
+        PipelineStep last = step(stage, processor, context);
         int next = steps.indexOf(last) + 1;
         if (next == steps.size()) {
             return content;
@@ -78,23 +79,22 @@ final class GeneratedPipeline {
     }
 
     /**
-     * Returns the single maven invocation of the given processor pom that passes all given parameters. Works for
-     * local and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the
-     * invocation, including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more
-     * than one.
+     * Returns the single maven invocation of the given processor that passes all given parameters. Works for local
+     * and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the invocation,
+     * including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more than one.
      *
-     * @param pom        the processor pom, e.g. {@code report/report_create-document.xml}
+     * @param processor  the processor, e.g. {@link Processors#CREATE_DOCUMENT}
      * @param parameters parameters the invocation must pass, e.g. {@code -Dparam.asset.id='a'}
      *
      * @return the invocation
      */
-    PipelineStep mavenInvocation(String pom, String... parameters) {
+    PipelineStep mavenInvocation(Processors processor, String... parameters) {
         List<String> expectedParameters = List.of(parameters);
         List<List<String>> matches = mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(pom))
+                .filter(lines -> lines.get(0).contains(processor.getPath()))
                 .filter(lines -> lines.containsAll(expectedParameters))
                 .toList();
-        assertEquals(1, matches.size(), "Expected exactly one invocation of " + pom + " with "
+        assertEquals(1, matches.size(), "Expected exactly one invocation of " + processor.getPath() + " with "
                                         + expectedParameters + ":\n" + content);
         List<String> lines = matches.get(0);
         return new PipelineStep(lines.get(0), lines);

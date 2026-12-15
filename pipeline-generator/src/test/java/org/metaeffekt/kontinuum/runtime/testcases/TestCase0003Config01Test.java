@@ -13,6 +13,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_ASSET;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXECUTE_KOTLIN_SCRIPT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXTRACT_WINDOWS_INVENTORY;
 
 /**
  * Test case 0003: a Windows appliance extraction archive is extracted, and the prepared inventory of the SumatraPDF
@@ -31,14 +34,14 @@ class TestCase0003Config01Test extends AbstractTestCase {
     void localPipeline_extractsWindowsArchive() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.FETCH, "download-asset", "windows-appliance")
+        pipeline.step(Stage.FETCH, DOWNLOAD_ASSET, "windows-appliance")
                 .assertParameter("param.asset.url", "file:" + getTestCaseWorkbenchDir().resolve("extractions/windows-extract.tar"));
 
-        PipelineStep extraction = pipeline.step(Stage.EXTRACT, "extract-windows-inventory", "windows-appliance");
-        extraction.assertContains("extract/extract_windows-inventory.xml");
+        PipelineStep extraction = pipeline.step(Stage.EXTRACT, EXTRACT_WINDOWS_INVENTORY, "windows-appliance");
+        extraction.assertContains(EXTRACT_WINDOWS_INVENTORY.getPath());
         extraction.assertParameter("param.exclude.pattern.file", getTestCaseWorkbenchDir().resolve("configs/exclude-patterns.yaml"));
 
-        PipelineStep selection = pipeline.step(Stage.EXTRACT, "execute-kotlin-script", "sumatrapdf");
+        PipelineStep selection = pipeline.step(Stage.EXTRACT, EXECUTE_KOTLIN_SCRIPT, "sumatrapdf");
         selection.assertParameter("input.kotlin.script.file", getTestCaseWorkbenchDir().resolve("scripts/select-inventory.kts"));
         selection.assertContains("\"artifactIdPattern\":\"SumatraPDF-.*\"");
         selection.assertContains("\"inventoriesDir\":\"" + getTestCaseWorkbenchDir() + "/inventories\"");

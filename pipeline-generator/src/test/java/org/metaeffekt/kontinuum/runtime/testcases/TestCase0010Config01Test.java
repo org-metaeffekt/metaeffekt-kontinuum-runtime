@@ -10,6 +10,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.INVENTORY_TO_SPDX;
 
 /**
  * Test case 0010 (configuration 01): SPDX generation is enabled for two assets. Asset a uses the default inventory
@@ -18,9 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and in the GitLab pipeline. Nothing is executed.
  */
 class TestCase0010Config01Test extends AbstractTestCase {
-
-    private static final String SPDX_PROCESSOR = "inventory-to-spdx";
-    private static final String SPDX_POM = "convert/convert_inventory-to-spdx.xml";
 
     private static final String ORGANIZATION = "Test Organization";
     private static final String ORGANIZATION_URL = "https://example.com";
@@ -48,8 +47,8 @@ class TestCase0010Config01Test extends AbstractTestCase {
 
         // step() fails unless there is exactly one step per stage and asset
         for (String assetId : List.of("a", "b")) {
-            pipeline.step(Stage.PREPARE, SPDX_PROCESSOR, assetId);
-            pipeline.step(Stage.SUMMARIZE, SPDX_PROCESSOR, assetId);
+            pipeline.step(Stage.PREPARE, INVENTORY_TO_SPDX, assetId);
+            pipeline.step(Stage.SUMMARIZE, INVENTORY_TO_SPDX, assetId);
         }
         assertEquals(4, spdxInvocations(pipeline).size(), pipeline.toString());
     }
@@ -60,8 +59,9 @@ class TestCase0010Config01Test extends AbstractTestCase {
         String script = pipeline.toString();
 
         for (String assetId : List.of("a", "b")) {
-            int enrichment = script.indexOf("# --- PREPARE: enrich-with-reference (" + assetId + ") ----");
-            int conversion = script.indexOf("# --- PREPARE: " + SPDX_PROCESSOR + " (" + assetId + ") ----");
+            int enrichment = script.indexOf(
+                    "# --- PREPARE: " + ENRICH_WITH_REFERENCE.getId() + " (" + assetId + ") ----");
+            int conversion = script.indexOf("# --- PREPARE: " + INVENTORY_TO_SPDX.getId() + " (" + assetId + ") ----");
             assertTrue(enrichment >= 0, script);
             assertTrue(conversion > enrichment, "SPDX conversion of " + assetId + " must follow the enrichment:\n" + script);
         }
@@ -100,22 +100,23 @@ class TestCase0010Config01Test extends AbstractTestCase {
     private void assertPrepareConversion(GeneratedPipeline pipeline, String assetId, String assetName, String inventoryName) {
         Path preparedInventory = stageFile(Stage.PREPARE, assetId, inventoryName);
 
-        PipelineStep step = pipeline.step(Stage.PREPARE, SPDX_PROCESSOR, assetId);
+        PipelineStep step = pipeline.step(Stage.PREPARE, INVENTORY_TO_SPDX, assetId);
         assertConversion(step, assetName, preparedInventory, stageFile(Stage.PREPARE, assetId, assetId + "-spdx.json"));
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", assetId).assertParameter("output.inventory.file", preparedInventory);
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, assetId)
+                .assertParameter("output.inventory.file", preparedInventory);
     }
 
     /**
      * Without scan and advise steps the summarize stage still sees the prepared inventory.
      */
     private void assertSummarizeConversion(GeneratedPipeline pipeline, String assetId, String assetName, String inventoryName) {
-        PipelineStep step = pipeline.step(Stage.SUMMARIZE, SPDX_PROCESSOR, assetId);
+        PipelineStep step = pipeline.step(Stage.SUMMARIZE, INVENTORY_TO_SPDX, assetId);
         assertConversion(step, assetName, stageFile(Stage.PREPARE, assetId, inventoryName),
                 stageFile(Stage.SUMMARIZE, assetId, assetId + "-spdx.json"));
     }
 
     private static void assertConversion(PipelineStep step, String assetName, Path inputInventory, Path outputBom) {
-        step.assertContains(SPDX_POM);
+        step.assertContains(INVENTORY_TO_SPDX.getPath());
         step.assertParameter("input.inventory.file", inputInventory);
         step.assertParameter("output.bom.file", outputBom);
         step.assertParameter("param.document.name", assetName);
@@ -130,6 +131,7 @@ class TestCase0010Config01Test extends AbstractTestCase {
     }
 
     private static List<List<String>> spdxInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(SPDX_POM)).toList();
+        return pipeline.mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(INVENTORY_TO_SPDX.getPath())).toList();
     }
 }

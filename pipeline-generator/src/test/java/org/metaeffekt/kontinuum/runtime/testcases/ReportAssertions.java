@@ -11,6 +11,7 @@ import java.util.List;
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -18,8 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @NoArgsConstructor
 final class ReportAssertions {
-
-    static final String CREATE_DOCUMENT_POM = "report/report_create-document.xml";
 
     /** The parameter that passes the directory of the vulnerability mirror to a processor. */
     static final String MIRROR_DIR_PARAMETER = "env.vulnerability.mirror.dir";
@@ -64,7 +63,7 @@ final class ReportAssertions {
      * @return the invocation
      */
     static PipelineStep createDocumentInvocation(GeneratedPipeline pipeline, Path document) {
-        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "-Doutput.document.file='" + document + "'");
+        return pipeline.mavenInvocation(CREATE_DOCUMENT, "-Doutput.document.file='" + document + "'");
     }
 
     /**
@@ -82,6 +81,7 @@ final class ReportAssertions {
     }
 
     private static List<List<String>> extractDocumentInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CREATE_DOCUMENT_POM)).toList();
+        return pipeline.mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(CREATE_DOCUMENT.getPath())).toList();
     }
 }

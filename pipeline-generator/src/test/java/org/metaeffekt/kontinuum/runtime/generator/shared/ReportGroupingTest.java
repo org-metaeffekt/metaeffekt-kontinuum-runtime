@@ -11,6 +11,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.COPY_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_INDEX;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.TRANSFORM_INVENTORIES;
 
 public class ReportGroupingTest {
 
@@ -72,8 +76,8 @@ public class ReportGroupingTest {
                 .orElse(null);
     }
 
-    private static long count(ExecutionContext context, String processorId) {
-        return context.getProcessors().stream().filter(p -> processorId.equals(p.getId())).count();
+    private static long count(ExecutionContext context, Processors processor) {
+        return context.getProcessors().stream().filter(p -> processor.getId().equals(p.getId())).count();
     }
 
     @Test
@@ -82,7 +86,7 @@ public class ReportGroupingTest {
                 report("r1", List.of("A", "B", "C"), List.of("SDA", "CR", "VR"),
                        List.of(SupportedLocale.EN_US, SupportedLocale.DE_DE))));
 
-        long documents = execution.getContexts().stream().mapToLong(ctx -> count(ctx, "create-document")).sum();
+        long documents = execution.getContexts().stream().mapToLong(ctx -> count(ctx, CREATE_DOCUMENT)).sum();
 
         // 3 types x 2 locales = 6, independent of the 3 assets.
         assertEquals(6, documents);
@@ -98,7 +102,7 @@ public class ReportGroupingTest {
         for (AssetExecutionContext context : execution.getAssetContexts().values()) {
             String assetId = context.getAsset().getId();
             for (Processor processor : context.getProcessors()) {
-                if (!"copy-inventory".equals(processor.getId())) {
+                if (!COPY_INVENTORY.getId().equals(processor.getId())) {
                     continue;
                 }
                 String target = parameter(processor, ProcessorParameterKey.OUTPUT_INVENTORY_FILE);
@@ -118,7 +122,7 @@ public class ReportGroupingTest {
         assertEquals("./workspace/project-id/08_reported/r1/", group.getReportDir().toString());
 
         Processor document = group.getProcessors().stream()
-                .filter(p -> "create-document".equals(p.getId()))
+                .filter(p -> CREATE_DOCUMENT.getId().equals(p.getId()))
                 .findFirst()
                 .orElseThrow();
         assertEquals("./workspace/project-id/08_reported/r1/r1-VR-en_US.pdf",
@@ -141,7 +145,7 @@ public class ReportGroupingTest {
         assertEquals("./workspace/project-id/08_reported/group-1/", firstGroup.getReportDir().toString());
 
         Processor document = firstGroup.getProcessors().stream()
-                .filter(p -> "create-document".equals(p.getId()))
+                .filter(p -> CREATE_DOCUMENT.getId().equals(p.getId()))
                 .findFirst()
                 .orElseThrow();
         assertEquals("./workspace/project-id/08_reported/group-1/group-1-SDA-en_US.pdf",
@@ -171,7 +175,7 @@ public class ReportGroupingTest {
 
         ReportGroupExecutionContext group = execution.getReportGroupContexts().get(0);
         Processor document = group.getProcessors().stream()
-                .filter(p -> "create-document".equals(p.getId()))
+                .filter(p -> CREATE_DOCUMENT.getId().equals(p.getId()))
                 .findFirst()
                 .orElseThrow();
 
@@ -189,7 +193,7 @@ public class ReportGroupingTest {
 
         // One filter run per member asset (A and B), not for unrelated asset C.
         long filters = execution.getAssetContexts().values().stream()
-                .mapToLong(context -> count(context, "transform-inventories"))
+                .mapToLong(context -> count(context, TRANSFORM_INVENTORIES))
                 .sum();
         assertEquals(2, filters);
 
@@ -199,7 +203,7 @@ public class ReportGroupingTest {
                 continue;
             }
             Processor copy = context.getProcessors().stream()
-                    .filter(p -> "copy-inventory".equals(p.getId()))
+                    .filter(p -> COPY_INVENTORY.getId().equals(p.getId()))
                     .findFirst()
                     .orElseThrow();
             assertTrue(parameter(copy, ProcessorParameterKey.INPUT_INVENTORY_FILE).contains("/prepared/"),
@@ -212,7 +216,7 @@ public class ReportGroupingTest {
         PipelineExecution execution = generate(List.of(
                 report("r1", List.of("A", "B", "C"), List.of("VR"), List.of(SupportedLocale.EN_US))));
 
-        long downloadIndex = execution.getContexts().stream().mapToLong(ctx -> count(ctx, "download-index")).sum();
+        long downloadIndex = execution.getContexts().stream().mapToLong(ctx -> count(ctx, DOWNLOAD_INDEX)).sum();
 
         assertEquals(1, downloadIndex);
     }

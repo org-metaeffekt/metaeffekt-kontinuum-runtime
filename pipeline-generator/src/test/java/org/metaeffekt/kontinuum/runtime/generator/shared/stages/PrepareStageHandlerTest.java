@@ -6,10 +6,10 @@ import org.metaeffekt.kontinuum.runtime.TestUtils;
 import org.metaeffekt.kontinuum.runtime.generator.shared.Pipeline;
 import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineExecution;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
-import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog;
 import org.metaeffekt.kontinuum.runtime.models.shared.OverwriteOptions;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PortfolioManagerOptions;
+import org.metaeffekt.kontinuum.runtime.models.shared.Processors;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,12 +52,12 @@ class PrepareStageHandlerTest {
 
         boolean containsPortfolioUploadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_UPLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_UPLOAD.getId()));
         assertFalse(containsPortfolioUploadProcessor);
 
         boolean containsPortfolioDownloadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_DOWNLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_DOWNLOAD.getId()));
         assertFalse(containsPortfolioDownloadProcessor);
 
     }
@@ -69,12 +69,12 @@ class PrepareStageHandlerTest {
 
         boolean containsPortfolioUploadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_UPLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_UPLOAD.getId()));
         assertTrue(containsPortfolioUploadProcessor);
 
         boolean containsPortfolioDownloadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_DOWNLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_DOWNLOAD.getId()));
         assertTrue(containsPortfolioDownloadProcessor);
     }
 
@@ -85,12 +85,12 @@ class PrepareStageHandlerTest {
 
         boolean containsPortfolioUploadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_UPLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_UPLOAD.getId()));
         assertFalse(containsPortfolioUploadProcessor);
 
         boolean containsPortfolioDownloadProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_DOWNLOAD.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.PORTFOLIO_DOWNLOAD.getId()));
         assertFalse(containsPortfolioDownloadProcessor);
     }
 }
