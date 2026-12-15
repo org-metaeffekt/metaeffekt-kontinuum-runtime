@@ -225,8 +225,8 @@ public class PipelineConfiguration {
             private String inventory;
 
             /**
-             * Additional parameters of the extractor of the asset, named {@code <type>_<parameterName>}, e.g.
-             * {@code cycloneDx_includeLicensesEnabled}.
+             * Additional parameters for the processors of the asset, named {@code <namespace>_<parameterName>}, e.g.
+             * {@code cyclonedxToInventory_includeLicensesEnabled}.
              */
             private Map<String, String> params;
 

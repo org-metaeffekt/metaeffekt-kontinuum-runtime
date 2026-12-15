@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Strings;
 import org.metaeffekt.kontinuum.runtime.models.shared.AssetType;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Dashboard;
@@ -238,24 +237,18 @@ public class PipelineConfigurationLoader {
         }
 
         validateExtractionScript(asset);
-        validateExtractorParams(asset);
+        validateAssetParams(asset);
     }
 
-    private void validateExtractorParams(Asset asset) {
-        if (asset.getParams() == null || asset.getParams().isEmpty()) {
+    private void validateAssetParams(Asset asset) {
+        if (asset.getParams() == null) {
             return;
         }
 
-        if (!asset.hasResolver() || asset.isPreExtractedInventory()) {
-            log.error("Asset {} defines 'params', but no extractor runs for it.", asset);
-            isValid = false;
-            return;
-        }
-
-        String prefix = asset.getType().getIdentifier() + "_";
         asset.getParams().forEach((name, value) -> {
-            if (!Strings.CI.startsWith(name, prefix)) {
-                log.error("Asset {}: parameter '{}' must start with '{}' (case is ignored).", asset, name, prefix);
+            int separator = name.lastIndexOf('_');
+            if (separator <= 0 || separator == name.length() - 1) {
+                log.error("Asset {}: parameter '{}' must be named '<namespace>_<parameterName>'.", asset, name);
                 isValid = false;
             }
             if (StringUtils.isBlank(value)) {
