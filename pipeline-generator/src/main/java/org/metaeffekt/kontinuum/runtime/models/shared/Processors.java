@@ -75,6 +75,8 @@ public enum Processors {
     }
 
     /**
+     * Creates a processor constant from its group, file name, display name and kind.
+     *
      * @param group    the group of the processor
      * @param fileName the name of the processor file without the group prefix and the extension, e.g.
      *                 {@code aggregate-sources}
