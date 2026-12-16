@@ -17,7 +17,7 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterK
 
 /**
  * Test case 0013 (configuration 03): the {@code params} of an asset of type {@code cyclonedx} are passed to the
- * converter, which applies them to the inventory. One name is written with and one without the suffix {@code Enabled}.
+ * converter, which applies them to the inventory.
  */
 class TestCase0013Config03Test extends AbstractTestCase {
 
@@ -53,7 +53,7 @@ class TestCase0013Config03Test extends AbstractTestCase {
         Inventory inventory = new InventoryReader()
                 .readInventory(stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx").toFile());
 
-        // includeMetadataComponent=false: the component described by the document is not taken over
+        // includeMetadataComponentEnabled=false: the component described by the document is not taken over
         assertTrue(inventory.getAssetMetaData().isEmpty(), inventory.getAssetMetaData().toString());
 
         // includeLicensesEnabled=true: the licenses of the components are taken over

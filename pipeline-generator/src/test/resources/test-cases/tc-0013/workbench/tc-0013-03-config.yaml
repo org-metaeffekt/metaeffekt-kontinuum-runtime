@@ -15,6 +15,6 @@ projectProperties:
       urlResolver:
         url: "file:${workbench.dir}/boms/complex-sample-bom.cdx.json"
       params:
-        cyclonedxToInventory_includeMetadataComponent: false
+        cyclonedxToInventory_includeMetadataComponentEnabled: false
         cyclonedxToInventory_includeLicensesEnabled: true
         downloadAsset_headerValue: false

@@ -21,7 +21,6 @@ import java.util.Set;
 public class AssetExecutionContext extends AbstractExecutionContext {
 
     private static final String PARAM_PREFIX = "param.";
-    private static final String ENABLED_SUFFIX = ".enabled";
 
     private final Asset asset;
     private final PipelineConfiguration configuration;
@@ -174,7 +173,7 @@ public class AssetExecutionContext extends AbstractExecutionContext {
                 return;
             }
             findUnsetOptionalKey(processor, toPropertyName(name)).ifPresent(key -> {
-                processor.setProcessorParameter(key, validateSwitchValue(key, value, name));
+                processor.setProcessorParameter(key, value);
                 appliedParams.add(name);
             });
         });
@@ -220,25 +219,15 @@ public class AssetExecutionContext extends AbstractExecutionContext {
                 .filter(parameter -> Boolean.FALSE.equals(parameter.getRequired()))
                 .filter(parameter -> parameter.getValue() == null)
                 .map(ProcessorParameter::getKey)
+                // only the parameters a user may set: (not keys such as env.*, input.* and output.*)
                 .filter(key -> key.getKey().startsWith(PARAM_PREFIX))
                 .toList();
     }
 
-    // the suffix "Enabled" of a switch may be omitted: includeLicenses finds param.include.licenses.enabled
     private static Optional<ProcessorParameterKey> findUnsetOptionalKey(Processor processor, String property) {
         return findUnsetOptionalKeys(processor).stream()
-                .filter(key -> key.getKey().equals(property) || key.getKey().equals(property + ENABLED_SUFFIX))
+                .filter(key -> key.getKey().equals(property))
                 .findFirst();
-    }
-
-    // Maven reads any other text than "true" as false, so a typo in a switch must fail here
-    private static String validateSwitchValue(ProcessorParameterKey key, String value, String name) {
-        boolean isSwitch = key.getKey().endsWith(ENABLED_SUFFIX);
-        if (isSwitch && !value.equals("true") && !value.equals("false")) {
-            throw new IllegalStateException(String.format(
-                    "Parameter '%s' must be true or false, but is '%s'.", name, value));
-        }
-        return value;
     }
 
     // namespaces and parameter names are camelCase and have no underscore, so the first one separates them
