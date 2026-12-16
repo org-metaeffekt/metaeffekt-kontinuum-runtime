@@ -6,9 +6,9 @@ import org.metaeffekt.kontinuum.runtime.TestUtils;
 import org.metaeffekt.kontinuum.runtime.generator.shared.Pipeline;
 import org.metaeffekt.kontinuum.runtime.generator.shared.PipelineExecution;
 import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
-import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog;
 import org.metaeffekt.kontinuum.runtime.models.shared.OverwriteOptions;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
+import org.metaeffekt.kontinuum.runtime.models.shared.Processors;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,7 +35,7 @@ class ResolveStageHandlerTest {
         PipelineExecution pipelineExecution = pipeline.generatePipeline();
         boolean containsResolveProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.RESOLVE_INVENTORY.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.RESOLVE_INVENTORY.getId()));
         assertTrue(containsResolveProcessor);
     }
 
@@ -45,7 +45,7 @@ class ResolveStageHandlerTest {
         PipelineExecution pipelineExecution = pipeline.generatePipeline();
         boolean containsResolveProcessor = pipelineExecution.getAllProcessors()
                 .stream()
-                .anyMatch(p -> p.getId().equals(DefaultProcessorCatalog.ProcessorIds.RESOLVE_INVENTORY.getValue()));
+                .anyMatch(p -> p.getId().equals(Processors.RESOLVE_INVENTORY.getId()));
         assertFalse(containsResolveProcessor);
     }
 }

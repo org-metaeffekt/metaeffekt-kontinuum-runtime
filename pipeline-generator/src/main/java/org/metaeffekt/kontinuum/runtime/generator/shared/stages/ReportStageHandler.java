@@ -11,8 +11,8 @@ import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
 
 import java.util.List;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.*;
 
 /**
  * Handler for the {@link Stage#REPORT} stage.
@@ -238,7 +238,9 @@ public class ReportStageHandler implements ReportGroupStageHandler {
         processor.setProcessorParameter(ENV_WORKBENCH_DIR,
                                         context.getEnvironment().getWorkbenchDirNormalized());
 
-        // FIXME: vulnerability mirror is optional here; wire only for CR
+        // Every document needs the property: create-document forwards it to the template under the same name, and
+        // without a value Maven fails on the self-reference. The templates of CR, VR and VSR read the mirror; the
+        // vulnerability enrichment of these reports already makes the pipeline download it.
         processor.setProcessorParameter(ENV_VULNERABILITY_MIRROR_DIR,
                                         context.getEnvironment().getMirrorDatabaseDirNormalized());
 

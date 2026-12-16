@@ -76,10 +76,6 @@ public class Pipeline {
         );
         List<ReportGroupStageHandler> reportGroupStageHandlers = List.of(new ReportStageHandler());
 
-        for (PipelineStageHandler handler : pipelineStageHandlers) {
-            handler.process(pipelineContext);
-        }
-
         Map<Asset, AssetExecutionContext> assetExecutionContextMap = new LinkedHashMap<>();
         for (Asset asset : pipelineConfiguration.getProjectProperties().getAllAssets()) {
             AssetExecutionContext context = new AssetExecutionContext(
@@ -103,6 +99,10 @@ public class Pipeline {
             for (ReportGroupStageHandler handler : reportGroupStageHandlers) {
                 handler.process(groupContext);
             }
+        }
+
+        for (PipelineStageHandler handler : pipelineStageHandlers) {
+            handler.process(pipelineContext);
         }
 
         execution.setExecutionContexts(pipelineContext, assetExecutionContextMap, groupContexts);

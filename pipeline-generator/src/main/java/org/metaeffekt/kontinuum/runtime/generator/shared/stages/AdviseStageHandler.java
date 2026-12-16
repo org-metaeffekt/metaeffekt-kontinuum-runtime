@@ -8,8 +8,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Proj
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.MavenProcessor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.ENRICH_INVENTORY;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_INVENTORY;
 
 /**
  * Handler for the {@link Stage#ADVISE} stage.

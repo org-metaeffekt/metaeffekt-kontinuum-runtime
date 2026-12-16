@@ -8,6 +8,8 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 import java.io.IOException;
 import java.nio.file.Path;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
+
 /**
  * Test case 0006: the license documentation {@code ld} aggregates the sources of the artifacts in the merged
  * inventory of its report group. The {@code aggregate-sources} invocation is checked in the local and the GitLab
@@ -15,9 +17,6 @@ import java.nio.file.Path;
  * downloaded.
  */
 class TestCase0006Config01Test extends AbstractTestCase {
-
-    private static final String PROCESSOR = "aggregate-sources";
-    private static final String POM = "util/util_aggregate-sources.xml";
 
     private static final String REPORT_ID = "ld";
     private static final String REPORT_GROUP = REPORT_ID + "-LD";
@@ -35,14 +34,14 @@ class TestCase0006Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_aggregatesSources() throws IOException {
-        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, PROCESSOR, REPORT_GROUP);
-        aggregation.assertContains(POM);
+        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, AGGREGATE_SOURCES, REPORT_GROUP);
+        aggregation.assertContains(AGGREGATE_SOURCES.getPath());
         assertSourceAggregation(aggregation);
     }
 
     @Test
     void gitlabPipeline_aggregatesSources() throws IOException {
-        assertSourceAggregation(generateGitlabPipeline().mavenInvocation(POM));
+        assertSourceAggregation(generateGitlabPipeline().mavenInvocation(AGGREGATE_SOURCES));
     }
 
     @Test
@@ -50,7 +49,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
     void execution_aggregatesSources() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
-        runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        runLocalPipelineUntil(Stage.REPORT, AGGREGATE_SOURCES, REPORT_GROUP);
 
         assertFileExists(reportFile(SOURCES_DIR).resolve(SOURCE_ARCHIVE));
         assertFileExists(reportFile(PROTOCOL_FILE));

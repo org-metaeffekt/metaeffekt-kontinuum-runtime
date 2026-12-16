@@ -3,11 +3,11 @@ package org.metaeffekt.kontinuum.runtime.generator.shared.stages;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.metaeffekt.kontinuum.runtime.models.shared.AssetExecutionContext;
-import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.ProjectProperties.Asset;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.Processor;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.MavenProcessor;
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.StandaloneProcessor;
+import org.metaeffekt.kontinuum.runtime.models.shared.Processors;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.models.shared.Workspace;
 import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
@@ -15,11 +15,11 @@ import org.metaeffekt.kontinuum.runtime.util.KontinuumUtils;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.COPY_INVENTORY;
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.CYCLONEDX_TO_INVENTORY;
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXECUTE_KOTLIN_SCRIPT;
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.SCAN_DIRECTORY;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.COPY_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CYCLONEDX_TO_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.EXECUTE_KOTLIN_SCRIPT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.SCAN_DIRECTORY;
 
 /**
  * Handler for the {@link Stage#EXTRACT} stage.
@@ -95,8 +95,8 @@ public class ExtractStageHandler implements AssetStageHandler {
         }
 
         MavenProcessor extraction = switch (asset.getType()) {
-            case WINDOWS -> handleApplianceExtraction(context, ProcessorIds.EXTRACT_WINDOWS_INVENTORY);
-            case LINUX -> handleApplianceExtraction(context, ProcessorIds.EXTRACT_LINUX_ARCH_INVENTORY);
+            case WINDOWS -> handleApplianceExtraction(context, Processors.EXTRACT_WINDOWS_INVENTORY);
+            case LINUX -> handleApplianceExtraction(context, Processors.EXTRACT_LINUX_ARCH_INVENTORY);
             case DEFAULT -> handleInventoryExtraction(context);
             case CYCLONEDX -> handleCyclonedxExtraction(context);
             default -> throw new IllegalStateException(
@@ -252,17 +252,17 @@ public class ExtractStageHandler implements AssetStageHandler {
      * Extracts an inventory from a Windows or Linux appliance extraction archive.
      *
      * @param context     The asset execution context containing pipeline and asset information.
-     * @param processorId The extraction processor to use (windows or linux).
+     * @param processor   The extraction processor to use (windows or linux).
      * @return The configured {@link MavenProcessor} for the appliance extraction.
      * @see <a href="https://github.com/org-metaeffekt/metaeffekt-kontinuum/blob/main/processors/extract/extract_windows-inventory.md">extract_windows-inventory.md</a>
      * @see <a href="https://github.com/org-metaeffekt/metaeffekt-kontinuum/blob/main/processors/extract/extract_linux-arch-inventory.md">extract_linux-arch-inventory.md</a>
      */
-    private MavenProcessor handleApplianceExtraction(AssetExecutionContext context, ProcessorIds processorId) {
+    private MavenProcessor handleApplianceExtraction(AssetExecutionContext context, Processors processor) {
         Asset asset = context.getAsset();
         String workbenchDir = context.getEnvironment().getWorkbenchDirNormalized();
         String extractDir = context.getStageDirForAsset(Stage.EXTRACT).toString();
 
-        MavenProcessor mavenProcessor = (MavenProcessor) context.getProcessorCatalog().getProcessorById(processorId);
+        MavenProcessor mavenProcessor = (MavenProcessor) context.getProcessorCatalog().getProcessorById(processor);
         mavenProcessor.setStage(Stage.EXTRACT);
         mavenProcessor.setProcessorParameter(INPUT_ARCHIVE_FILE,
                 context.getStageDirForAsset(Stage.FETCH) + asset.getUrlResolverFileName());

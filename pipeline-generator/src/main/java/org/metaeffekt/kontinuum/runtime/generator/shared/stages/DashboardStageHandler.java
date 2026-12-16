@@ -9,8 +9,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.util.List;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.CREATE_DASHBOARD;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DASHBOARD;
 
 /**
  * Handler for the {@link Stage#REPORT} stage.

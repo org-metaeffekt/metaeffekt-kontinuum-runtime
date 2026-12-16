@@ -23,11 +23,11 @@ public interface ProcessorCatalog {
     ProcessorDefinitions.Processor getProcessorById(String processorId);
 
     /**
-     * Returns the processor matching the given processor id constant.
+     * Returns the processor matching the given processor constant.
      *
-     * @param processorId the processor id constant
+     * @param processor the processor constant
      * @return the matching processor, or null if none
      */
-    ProcessorDefinitions.Processor getProcessorById(DefaultProcessorCatalog.ProcessorIds processorId);
+    ProcessorDefinitions.Processor getProcessorById(Processors processor);
 
 }

@@ -6,6 +6,7 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
 
 /**
  * Test case 0002: the period of cert reports is passed to the report processor. The {@code create-document}
@@ -14,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TestCase0002Config01Test extends AbstractTestCase {
 
-    private static final String CREATE_DOCUMENT_POM = "report/report_create-document.xml";
     private static final String PERIOD_PARAMETER_PREFIX = "-Dparam.report.period.";
 
     @Test
@@ -46,6 +46,6 @@ class TestCase0002Config01Test extends AbstractTestCase {
      * processor receives.
      */
     private static PipelineStep createDocument(GeneratedPipeline pipeline, String reportId) {
-        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "-Dparam.asset.id='" + reportId + "'");
+        return pipeline.mavenInvocation(CREATE_DOCUMENT,"-Dparam.asset.id='" + reportId + "'");
     }
 }

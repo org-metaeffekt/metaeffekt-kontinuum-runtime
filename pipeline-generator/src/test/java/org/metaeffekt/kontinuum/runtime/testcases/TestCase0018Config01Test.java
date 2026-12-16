@@ -10,6 +10,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_LICENSES;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_ANNEX_ARCHIVE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.MERGE_INVENTORIES;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
 /**
@@ -24,12 +29,12 @@ class TestCase0018Config01Test extends AbstractTestCase {
     void localPipeline_createsAnnexForEachLocale() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.REPORT, "merge-inventories", "sda-a-SDA");
-        pipeline.step(Stage.REPORT, "aggregate-sources", "sda-a-SDA");
-        pipeline.step(Stage.REPORT, "aggregate-licenses", "sda-a-SDA");
-        pipeline.step(Stage.REPORT, "merge-inventories", "sda-ab-SDA");
-        pipeline.step(Stage.REPORT, "aggregate-sources", "sda-ab-SDA");
-        pipeline.step(Stage.REPORT, "aggregate-licenses", "sda-ab-SDA");
+        pipeline.step(Stage.REPORT, MERGE_INVENTORIES, "sda-a-SDA");
+        pipeline.step(Stage.REPORT, AGGREGATE_SOURCES, "sda-a-SDA");
+        pipeline.step(Stage.REPORT, AGGREGATE_LICENSES, "sda-a-SDA");
+        pipeline.step(Stage.REPORT, MERGE_INVENTORIES, "sda-ab-SDA");
+        pipeline.step(Stage.REPORT, AGGREGATE_SOURCES, "sda-ab-SDA");
+        pipeline.step(Stage.REPORT, AGGREGATE_LICENSES, "sda-ab-SDA");
 
         assertAnnex(pipeline);
     }
@@ -37,6 +42,17 @@ class TestCase0018Config01Test extends AbstractTestCase {
     @Test
     void gitlabPipeline_createsAnnexForEachLocale() throws IOException {
         assertAnnex(generateGitlabPipeline());
+    }
+
+    @Test
+    void localPipeline_skipsVulnerabilityMirror() throws IOException {
+        GeneratedPipeline pipeline = generateLocalPipeline();
+
+        pipeline.assertNoSteps(Stage.PRE);
+        String mirrorDir = ENV_VULNERABILITY_MIRROR_DIR.getKey();
+        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertHasParameter(mirrorDir);
     }
 
     @Test
@@ -60,7 +76,7 @@ class TestCase0018Config01Test extends AbstractTestCase {
         assertCreateDocumentCount(pipeline, 3);
 
         List<List<String>> archives = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains("report/report_create-annex-archive.xml")).toList();
+                .filter(lines -> lines.get(0).contains(CREATE_ANNEX_ARCHIVE.getPath())).toList();
         assertEquals(3, archives.size(), pipeline.toString());
         assertTrue(archives.stream().anyMatch(lines -> lines.contains(
                 "-Doutput.annex.archive.file='" + annexArchive("sda-a", "de_DE") + "'")), archives.toString());

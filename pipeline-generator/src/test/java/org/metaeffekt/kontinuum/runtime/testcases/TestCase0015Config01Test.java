@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_INVENTORY;
 
 /**
  * Test case 0015 (configuration 01): a vulnerability report (VR) in English for a single asset.
@@ -22,7 +23,7 @@ class TestCase0015Config01Test extends AbstractTestCase {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
         // an unset value must not be passed as the text "null", it would override the default of the processor
-        PipelineStep enrichment = pipeline.step(Stage.ADVISE, "enrich-inventory", "a");
+        PipelineStep enrichment = pipeline.step(Stage.ADVISE, ENRICH_INVENTORY, "a");
         assertFalse(enrichment.toString().contains("param.activate.osv.providers"), enrichment.toString());
     }
 
@@ -32,6 +33,7 @@ class TestCase0015Config01Test extends AbstractTestCase {
     void execution_createsVulnerabilityReport() throws Exception {
 
         assertReportTemplateAvailable();
+        assertMirrorConfigured();
 
         runLocalPipeline();
 

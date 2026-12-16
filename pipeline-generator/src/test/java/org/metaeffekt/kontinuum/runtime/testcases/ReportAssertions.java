@@ -2,6 +2,7 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 
 import lombok.NoArgsConstructor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +11,7 @@ import java.util.List;
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -17,8 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @NoArgsConstructor
 final class ReportAssertions {
-
-    static final String CREATE_DOCUMENT_POM = "report/report_create-document.xml";
 
     /**
      * Returns the document of a report in the project workspace, e.g. {@code 08_reported/vr/vr-VR-en_US.pdf}.
@@ -45,13 +45,22 @@ final class ReportAssertions {
      * @param language the language, e.g. {@code de}
      */
     static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
-        List<List<String>> invocations = extractDocumentInvocations(pipeline).stream()
-                .filter(lines -> lines.contains("-Doutput.document.file='" + document + "'")).toList();
-        assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document
-                                            + ":\n" + pipeline);
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dparam.document.type='" + type + "'"), lines.toString());
-        assertTrue(lines.contains("-Dparam.document.language='" + language + "'"), lines.toString());
+        PipelineStep invocation = createDocumentInvocation(pipeline, document);
+        invocation.assertParameter("param.document.type", type);
+        invocation.assertParameter("param.document.language", language);
+    }
+
+    /**
+     * Returns the {@code create-document} invocation writing the given document. Fails the test if there is no such
+     * invocation or more than one.
+     *
+     * @param pipeline the local or GitLab pipeline
+     * @param document the document the invocation writes
+     *
+     * @return the invocation
+     */
+    static PipelineStep createDocumentInvocation(GeneratedPipeline pipeline, Path document) {
+        return pipeline.mavenInvocation(CREATE_DOCUMENT, "-Doutput.document.file='" + document + "'");
     }
 
     /**
@@ -69,6 +78,7 @@ final class ReportAssertions {
     }
 
     private static List<List<String>> extractDocumentInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CREATE_DOCUMENT_POM)).toList();
+        return pipeline.mavenInvocations().stream()
+                .filter(lines -> lines.get(0).contains(CREATE_DOCUMENT.getPath())).toList();
     }
 }

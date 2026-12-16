@@ -6,8 +6,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration.Proj
 import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorDefinitions.MavenProcessor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.*;
 
 /**
  * Handler for the {@link Stage#FETCH} stage.

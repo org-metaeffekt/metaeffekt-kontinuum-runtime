@@ -27,6 +27,7 @@ class TestCase0019Config01Test extends AbstractTestCase {
     @Tag(SYSTEM)
     @Tag(SLOW)
     void execution_createsVulnerabilitySummaryReport() throws Exception {
+        assertMirrorConfigured();
         runLocalPipeline();
 
         assertDocumentCreated(document());

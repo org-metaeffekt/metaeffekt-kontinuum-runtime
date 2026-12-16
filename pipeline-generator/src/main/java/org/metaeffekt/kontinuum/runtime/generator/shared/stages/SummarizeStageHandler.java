@@ -8,8 +8,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.util.List;
 
-import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.*;
 
 /**
  * Handler for the {@link Stage#SUMMARIZE} stage.
