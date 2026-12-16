@@ -96,6 +96,12 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
 
         public String getNamespace() { return namespace; }
 
+        /**
+         * Returns the namespace which is used as the prefix of a parameter, for the processor with the given id.
+         *
+         * @param processorId the id of the processor, e.g. {@code cyclonedx-to-inventory}
+         * @return the namespace, e.g. {@code cyclonedxToInventory}, or empty for an unknown processor
+         */
         public static Optional<String> findNamespace(String processorId) {
             return Arrays.stream(values())
                     .filter(id -> id.value.equals(processorId))
