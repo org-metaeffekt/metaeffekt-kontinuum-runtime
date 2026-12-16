@@ -1,0 +1,20 @@
+# Template: the placeholders are replaced with absolute paths by the test (see test-cases/README.md).
+# Like tc-0013-01, with additional parameters for the converter of the CycloneDX document.
+projectProperties:
+  project:
+    id: "tc-0013"
+    name: "Test Case #0013"
+    version: "1.0.0"
+    tenant: "ae"
+  assets:
+    - id: "sbom"
+      name: "SBOM Application"
+      version: "1.0.0"
+      type: "CYCLONEDX"
+      reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
+      urlResolver:
+        url: "file:${workbench.dir}/boms/complex-sample-bom.cdx.json"
+      params:
+        cyclonedxToInventory_includeMetadataComponent: false
+        cyclonedxToInventory_includeLicensesEnabled: true
+        downloadAsset_headerValue: false
