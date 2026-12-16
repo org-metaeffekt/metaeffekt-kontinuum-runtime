@@ -95,6 +95,7 @@ public class Pipeline {
                 handler.process(context);
             }
 
+            context.validateAssetParamsApplied();
             assetExecutionContextMap.put(asset, context);
         }
 

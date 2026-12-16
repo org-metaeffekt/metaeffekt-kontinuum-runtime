@@ -237,6 +237,25 @@ public class PipelineConfigurationLoader {
         }
 
         validateExtractionScript(asset);
+        validateAssetParams(asset);
+    }
+
+    private void validateAssetParams(Asset asset) {
+        if (asset.getParams() == null) {
+            return;
+        }
+
+        asset.getParams().forEach((name, value) -> {
+            int separator = name.lastIndexOf('_');
+            if (separator <= 0 || separator == name.length() - 1) {
+                log.error("Asset {}: parameter '{}' must be named '<namespace>_<parameterName>'.", asset, name);
+                isValid = false;
+            }
+            if (StringUtils.isBlank(value)) {
+                log.error("Asset {}: parameter '{}' has no value.", asset, name);
+                isValid = false;
+            }
+        });
     }
 
     private void validateExtractionScript(Asset asset) {

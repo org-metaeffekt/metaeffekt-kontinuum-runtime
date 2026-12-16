@@ -36,60 +36,79 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
      * Identifiers of the built-in Kontinuum processors.
      */
     public enum ProcessorIds {
-        AGGREGATE_LICENSES("aggregate-licenses"),
-        AGGREGATE_REFERENCE_LICENSES("aggregate-reference-licenses"),
-        AGGREGATE_SOURCES("aggregate-sources"),
-        APPLY_BUSINESS_CASE("apply-business-case"),
-        ATTACH_METADATA("attach-metadata"),
-        CONVERT_ASSESSMENTS("convert-assessments"),
-        COPY_INVENTORIES("copy-inventories"),
-        COPY_INVENTORY("copy-inventory"),
-        COPY_POM_DEPENDENCIES("copy-pom-dependencies"),
-        COPY_RESOURCES("copy-resources"),
-        COPY_DIRECTORY("copy-directory"),
-        CREATE_ANNEX_ARCHIVE("create-annex-archive"),
-        CREATE_DASHBOARD("create-dashboard"),
-        CREATE_DIFF("create-diff"),
-        CREATE_DOCUMENT("create-document"),
-        CREATE_OVERVIEW("create-overview"),
-        CYCLONEDX_TO_INVENTORY("cyclonedx-to-inventory"),
-        DOWNLOAD_ASSET("download-asset"),
-        DOWNLOAD_DATA_SOURCES("download-data-sources"),
-        DOWNLOAD_INDEX("download-index"),
-        DOWNLOAD_MAVEN_ARTIFACT("download-maven-artifact"),
-        ENRICH_ADVISORS("enrich-advisors"),
-        ENRICH_INVENTORY("enrich-inventory"),
-        ENRICH_WITH_REFERENCE("enrich-with-reference"),
-        ENRICH_INVENTORY_WITH_REFERENCE("enrich-inventory-with-reference"),
-        EXECUTE_KOTLIN_SCRIPT("execute-kotlin-script"),
-        EXTRACT_LINUX_ARCH_INVENTORY("extract-linux-arch-inventory"),
-        EXTRACT_WINDOWS_INVENTORY("extract-windows-inventory"),
-        GENERATE_REPORT_SVG("generate-report-svg"),
-        INVENTORY_TO_CYCLONEDX("inventory-to-cyclonedx"),
-        INVENTORY_TO_SPDX("inventory-to-spdx"),
-        MERGE_ADVISORS("merge-advisors"),
-        MERGE_ASSESSMENTS("merge-assessments"),
-        MERGE_INVENTORIES("merge-inventories"),
-        PORTFOLIO_DOWNLOAD("portfolio-download"),
-        PORTFOLIO_DOWNLOAD_JARS("portfolio-download-jars"),
-        PORTFOLIO_UPLOAD("portfolio-upload"),
-        RESOLVE_INVENTORY("resolve-inventory"),
-        SAVE_INSPECT_IMAGE("save-inspect-image"),
-        SCAN_DIRECTORY("scan-directory"),
-        SCAN_INVENTORY("scan-inventory"),
-        TRANSFORM_INVENTORIES("transform-inventories"),
-        UPDATE_INDEX("update-index"),
-        UPDATE_INDEX_EXTERNAL("update-index_external"),
-        VALIDATE_REFERENCE_INVENTORY("validate-reference-inventory");
+        AGGREGATE_LICENSES("aggregate-licenses", "aggregateLicenses"),
+        AGGREGATE_REFERENCE_LICENSES("aggregate-reference-licenses", "aggregateReferenceLicenses"),
+        AGGREGATE_SOURCES("aggregate-sources", "aggregateSources"),
+        APPLY_BUSINESS_CASE("apply-business-case", "applyBusinessCase"),
+        ATTACH_METADATA("attach-metadata", "attachMetadata"),
+        CONVERT_ASSESSMENTS("convert-assessments", "convertAssessments"),
+        COPY_INVENTORIES("copy-inventories", "copyInventories"),
+        COPY_INVENTORY("copy-inventory", "copyInventory"),
+        COPY_POM_DEPENDENCIES("copy-pom-dependencies", "copyPomDependencies"),
+        COPY_RESOURCES("copy-resources", "copyResources"),
+        COPY_DIRECTORY("copy-directory", "copyDirectory"),
+        CREATE_ANNEX_ARCHIVE("create-annex-archive", "createAnnexArchive"),
+        CREATE_DASHBOARD("create-dashboard", "createDashboard"),
+        CREATE_DIFF("create-diff", "createDiff"),
+        CREATE_DOCUMENT("create-document", "createDocument"),
+        CREATE_OVERVIEW("create-overview", "createOverview"),
+        CYCLONEDX_TO_INVENTORY("cyclonedx-to-inventory", "cyclonedxToInventory"),
+        DOWNLOAD_ASSET("download-asset", "downloadAsset"),
+        DOWNLOAD_DATA_SOURCES("download-data-sources", "downloadDataSources"),
+        DOWNLOAD_INDEX("download-index", "downloadIndex"),
+        DOWNLOAD_MAVEN_ARTIFACT("download-maven-artifact", "downloadMavenArtifact"),
+        ENRICH_ADVISORS("enrich-advisors", "enrichAdvisors"),
+        ENRICH_INVENTORY("enrich-inventory", "enrichInventory"),
+        ENRICH_WITH_REFERENCE("enrich-with-reference", "enrichWithReference"),
+        ENRICH_INVENTORY_WITH_REFERENCE("enrich-inventory-with-reference", "enrichInventoryWithReference"),
+        EXECUTE_KOTLIN_SCRIPT("execute-kotlin-script", "executeKotlinScript"),
+        EXTRACT_LINUX_ARCH_INVENTORY("extract-linux-arch-inventory", "extractLinuxArchInventory"),
+        EXTRACT_WINDOWS_INVENTORY("extract-windows-inventory", "extractWindowsInventory"),
+        GENERATE_REPORT_SVG("generate-report-svg", "generateReportSvg"),
+        INVENTORY_TO_CYCLONEDX("inventory-to-cyclonedx", "inventoryToCyclonedx"),
+        INVENTORY_TO_SPDX("inventory-to-spdx", "inventoryToSpdx"),
+        MERGE_ADVISORS("merge-advisors", "mergeAdvisors"),
+        MERGE_ASSESSMENTS("merge-assessments", "mergeAssessments"),
+        MERGE_INVENTORIES("merge-inventories", "mergeInventories"),
+        PORTFOLIO_DOWNLOAD("portfolio-download", "portfolioDownload"),
+        PORTFOLIO_DOWNLOAD_JARS("portfolio-download-jars", "portfolioDownloadJars"),
+        PORTFOLIO_UPLOAD("portfolio-upload", "portfolioUpload"),
+        RESOLVE_INVENTORY("resolve-inventory", "resolveInventory"),
+        SAVE_INSPECT_IMAGE("save-inspect-image", "saveInspectImage"),
+        SCAN_DIRECTORY("scan-directory", "scanDirectory"),
+        SCAN_INVENTORY("scan-inventory", "scanInventory"),
+        TRANSFORM_INVENTORIES("transform-inventories", "transformInventories"),
+        UPDATE_INDEX("update-index", "updateIndex"),
+        UPDATE_INDEX_EXTERNAL("update-index_external", "updateIndexExternal"),
+        VALIDATE_REFERENCE_INVENTORY("validate-reference-inventory", "validateReferenceInventory");
 
         final String value;
+        final String namespace;
 
-        ProcessorIds(String value) {
+        ProcessorIds(String value, String namespace) {
             this.value = value;
+            this.namespace = namespace;
         }
 
         public String getValue() {
             return value;
+        }
+
+        public String getNamespace() {
+            return namespace;
+        }
+
+        /**
+         * Returns the namespace which is used as the prefix of a parameter, for the processor with the given id.
+         *
+         * @param processorId the id of the processor, e.g. {@code cyclonedx-to-inventory}
+         * @return the namespace, e.g. {@code cyclonedxToInventory}, or empty for an unknown processor
+         */
+        public static Optional<String> findNamespace(String processorId) {
+            return Arrays.stream(values())
+                    .filter(id -> id.value.equals(processorId))
+                    .map(id -> id.namespace)
+                    .findFirst();
         }
 
         @Override
