@@ -7,6 +7,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_INDEX;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
@@ -55,9 +56,10 @@ class TestCase0016Config01Test extends AbstractTestCase {
     }
 
     private void assertMirrorForEachDocument(GeneratedPipeline pipeline) {
-        createDocumentInvocation(pipeline, document("cr", "CR", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("vr", "VR", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("vr", "VR", "de_DE")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        String mirrorDir = ENV_VULNERABILITY_MIRROR_DIR.getKey();
+        createDocumentInvocation(pipeline, document("cr", "CR", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("vr", "VR", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("vr", "VR", "de_DE")).assertHasParameter(mirrorDir);
     }
 
     private Path document(String reportId, String type, String locale) {

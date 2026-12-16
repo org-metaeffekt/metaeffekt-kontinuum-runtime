@@ -20,9 +20,6 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_D
 @NoArgsConstructor
 final class ReportAssertions {
 
-    /** The parameter that passes the directory of the vulnerability mirror to a processor. */
-    static final String MIRROR_DIR_PARAMETER = "env.vulnerability.mirror.dir";
-
     /**
      * Returns the document of a report in the project workspace, e.g. {@code 08_reported/vr/vr-VR-en_US.pdf}.
      *

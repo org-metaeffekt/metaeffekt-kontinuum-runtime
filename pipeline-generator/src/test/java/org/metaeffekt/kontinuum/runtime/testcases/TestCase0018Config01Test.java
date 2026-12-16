@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_LICENSES;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_ANNEX_ARCHIVE;
@@ -48,9 +49,10 @@ class TestCase0018Config01Test extends AbstractTestCase {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
         pipeline.assertNoSteps(Stage.PRE);
-        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertHasParameter(MIRROR_DIR_PARAMETER);
-        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertHasParameter(MIRROR_DIR_PARAMETER);
+        String mirrorDir = ENV_VULNERABILITY_MIRROR_DIR.getKey();
+        createDocumentInvocation(pipeline, document("sda-a", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("sda-a", "de_DE")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, document("sda-ab", "en_US")).assertHasParameter(mirrorDir);
     }
 
     @Test
