@@ -94,7 +94,9 @@ public class DefaultProcessorCatalog implements ProcessorCatalog {
             return value;
         }
 
-        public String getNamespace() { return namespace; }
+        public String getNamespace() {
+            return namespace;
+        }
 
         /**
          * Returns the namespace which is used as the prefix of a parameter, for the processor with the given id.

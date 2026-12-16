@@ -190,7 +190,8 @@ public class AssetExecutionContext extends AbstractExecutionContext {
             return;
         }
 
-        List<String> namespaces = getProcessors().stream().map(AssetExecutionContext::getNamespaceOf).distinct().toList();
+        List<String> namespaces = getProcessors()
+                .stream().map(AssetExecutionContext::getNamespaceOf).distinct().toList();
         asset.getParams().keySet().stream()
                 .filter(name -> !appliedParams.contains(name))
                 .forEach(name -> {
