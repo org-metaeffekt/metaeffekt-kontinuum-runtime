@@ -51,23 +51,19 @@ class TestCase0007Config01Test extends AbstractTestCase {
         // the document generation after the aggregation requires the report templates of a workbench
         runLocalPipelineUntil(Stage.REPORT, AGGREGATE_LICENSES, REPORT_GROUP);
 
-        Path licenseFolder = reportFile(LICENSES_DIR).resolve(LICENSE_FOLDER);
+        Path licenseFolder = reportFile(REPORT_ID, LICENSES_DIR).resolve(LICENSE_FOLDER);
         assertTrue(Files.isDirectory(licenseFolder), "License was not aggregated: " + licenseFolder);
     }
 
     private void assertLicenseAggregation(PipelineStep aggregation) {
-        aggregation.assertParameter("input.inventory.file", reportFile(MERGED_INVENTORY));
+        aggregation.assertParameter("input.inventory.file", reportFile(REPORT_ID, MERGED_INVENTORY));
         aggregation.assertParameter("param.reference.licenses.dir", workbenchDir(LICENSES_DIR));
         aggregation.assertParameter("param.reference.components.dir", workbenchDir(COMPONENTS_DIR));
         aggregation.assertParameter("param.reference.inventory.dir",
                 getSharedWorkbenchDir().resolve(REFERENCE_INVENTORY_DIR) + "/");
-        aggregation.assertParameter("param.target.licenses.dir", reportFile(LICENSES_DIR) + "/");
-        aggregation.assertParameter("param.target.components.dir", reportFile(COMPONENTS_DIR) + "/");
+        aggregation.assertParameter("param.target.licenses.dir", reportFile(REPORT_ID, LICENSES_DIR) + "/");
+        aggregation.assertParameter("param.target.components.dir", reportFile(REPORT_ID, COMPONENTS_DIR) + "/");
         aggregation.assertParameter("env.tmd.source", TMD_SOURCE);
-    }
-
-    private Path reportFile(String fileName) {
-        return stageFile(Stage.REPORT, REPORT_ID, fileName);
     }
 
     private String workbenchDir(String dirName) {

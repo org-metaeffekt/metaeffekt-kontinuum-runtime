@@ -3,8 +3,6 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.metaeffekt.core.inventory.processor.model.Inventory;
-import org.metaeffekt.core.inventory.processor.reader.InventoryReader;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
@@ -69,16 +67,13 @@ class TestCase0003Config01Test extends AbstractTestCase {
         logPartInventorySizes();
 
         Path driverInventory = partInventory(PART_DRIVER);
-        assertFileExists(driverInventory);
-
-        Inventory inventory = new InventoryReader().readInventory(driverInventory.toFile());
-        assertTrue(inventory.getArtifacts().isEmpty(), "Inventory expected to be empty: " + driverInventory);
+        assertTrue(readArtifacts(driverInventory).isEmpty(), "Inventory expected to be empty: " + driverInventory);
     }
 
     private void logPartInventorySizes() throws IOException {
         for (String part : PARTS) {
             Path inventoryFile = partInventory(part);
-            int size = new InventoryReader().readInventory(inventoryFile.toFile()).getArtifacts().size();
+            int size = readArtifacts(inventoryFile).size();
             log.info("Part inventory [{}] contains [{}] artifacts.", inventoryFile, size);
         }
     }

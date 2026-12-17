@@ -6,22 +6,21 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_LICENSES;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_ANNEX_ARCHIVE;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.MERGE_INVENTORIES;
+import static org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.parameter;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
 /**
  * Test case 0018 (configuration 01): software distribution annex (SDA) for a single asset in English and German, and
  * for two assets in English. The execution needs the license database (Kosmos or Universe), accessed with
- * {@code tmd.password} and {@code tmd.userkeys.file} of the {@code .local.properties}. Each report entry creates the merge, the source and the license aggregation once, one document per locale
- * and an annex archive per locale.
+ * {@code tmd.password} and {@code tmd.userkeys.file} of the {@code .local.properties}. Each report entry creates the
+ * merge, the source and the license aggregation once, one document per locale and an annex archive per locale.
  */
 class TestCase0018Config01Test extends AbstractTestCase {
 
@@ -75,19 +74,16 @@ class TestCase0018Config01Test extends AbstractTestCase {
         assertCreateDocumentIncluded(pipeline, document("sda-ab", "en_US"), "SDA", "en");
         assertCreateDocumentCount(pipeline, 3);
 
-        List<List<String>> archives = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(CREATE_ANNEX_ARCHIVE.getPath())).toList();
-        assertEquals(3, archives.size(), pipeline.toString());
-        assertTrue(archives.stream().anyMatch(lines -> lines.contains(
-                "-Doutput.annex.archive.file='" + annexArchive("sda-a", "de_DE") + "'")), archives.toString());
+        assertEquals(3, pipeline.mavenInvocations(CREATE_ANNEX_ARCHIVE).size(), pipeline.toString());
+        pipeline.mavenInvocation(CREATE_ANNEX_ARCHIVE,
+                parameter("output.annex.archive.file", annexArchive("sda-a", "de_DE")));
     }
 
     private Path document(String reportId, String locale) {
-        return getReportFile(getResultProjectWorkspaceDir(), reportId, "SDA", locale);
+        return reportDocument(reportId, "SDA", locale);
     }
 
     private Path annexArchive(String reportId, String locale) {
-        return getResultProjectWorkspaceDir().resolve(Stage.REPORT.getStageDirectory()).resolve(reportId)
-                .resolve(reportId + "-" + locale + "-annex-archive.zip");
+        return reportFile(reportId, reportId + "-" + locale + "-annex-archive.zip");
     }
 }

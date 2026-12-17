@@ -34,10 +34,9 @@ class TestCase0011Config02Test extends AbstractTestCase {
     void gitlabPipeline_hasNoBomConversion() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertTrue(pipeline.mavenInvocations().stream()
-                           .noneMatch(lines -> lines.get(0).contains(INVENTORY_TO_CYCLONEDX.getPath())
-                                            || lines.get(0).contains(INVENTORY_TO_SPDX.getPath())),
-                pipeline.toString());
-        assertFalse(pipeline.mavenInvocations().isEmpty(), pipeline.toString());
+        assertTrue(pipeline.mavenInvocations(INVENTORY_TO_CYCLONEDX).isEmpty(), pipeline.toString());
+        assertTrue(pipeline.mavenInvocations(INVENTORY_TO_SPDX).isEmpty(), pipeline.toString());
+
+        assertFalse(pipeline.mavenInvocations(ENRICH_WITH_REFERENCE).isEmpty(), pipeline.toString());
     }
 }

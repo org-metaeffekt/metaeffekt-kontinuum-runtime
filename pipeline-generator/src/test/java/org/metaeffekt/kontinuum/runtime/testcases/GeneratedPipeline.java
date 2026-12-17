@@ -37,7 +37,7 @@ final class GeneratedPipeline {
      */
     PipelineStep step(Stage stage, Processors processor, String context) {
         assertHasSteps();
-        String header = STEP_HEADER_PREFIX + stage.name() + ": " + processor.getId() + " (" + context + ") ----";
+        String header = stepHeader(stage, processor, context);
         List<PipelineStep> matches = steps.stream().filter(step -> step.header().equals(header)).toList();
         assertEquals(1, matches.size(), "Expected exactly one step [" + header + "], steps of the pipeline:\n"
                                         + String.join("\n", steps.stream().map(PipelineStep::header).toList()));
@@ -79,36 +79,76 @@ final class GeneratedPipeline {
     }
 
     /**
+     * Fails the test if the local pipeline contains a step that runs the given processor for the given context.
+     *
+     * @param stage     the stage of the step
+     * @param processor the processor, e.g. {@link Processors#SCAN_DIRECTORY}
+     * @param context   the asset id, the report group or {@code pipeline}
+     */
+    void assertNoStep(Stage stage, Processors processor, String context) {
+        assertHasSteps();
+        String header = stepHeader(stage, processor, context);
+        assertTrue(steps.stream().noneMatch(step -> step.header().equals(header)),
+                "Expected no step [" + header + "]:\n" + content);
+    }
+
+    /**
      * Returns the single maven invocation of the given processor that passes all given parameters. Works for local
-     * and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the invocation,
-     * including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more than one.
+     * and GitLab pipelines. Fails the test if there is no such invocation or more than one.
      *
      * @param processor  the processor, e.g. {@link Processors#CREATE_DOCUMENT}
-     * @param parameters parameters the invocation must pass, e.g. {@code -Dparam.asset.id='a'}
+     * @param parameters parameters the invocation must pass, e.g. {@code parameter("param.asset.id", "a")}
      *
      * @return the invocation
      */
     PipelineStep mavenInvocation(Processors processor, String... parameters) {
         List<String> expectedParameters = List.of(parameters);
-        List<List<String>> matches = mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(processor.getPath()))
-                .filter(lines -> lines.containsAll(expectedParameters))
+        List<PipelineStep> matches = mavenInvocations(processor).stream()
+                .filter(invocation -> invocation.lines().containsAll(expectedParameters))
                 .toList();
         assertEquals(1, matches.size(), "Expected exactly one invocation of " + processor.getPath() + " with "
                                         + expectedParameters + ":\n" + content);
-        List<String> lines = matches.get(0);
-        return new PipelineStep(lines.get(0), lines);
+        return matches.get(0);
+    }
+
+    /**
+     * Returns all maven invocations of the given processor. Works for local and GitLab pipelines. Each invocation
+     * has the {@code mvn} line as header and all lines of the invocation, including the {@code mvn} line, as lines.
+     *
+     * @param processor the processor, e.g. {@link Processors#INVENTORY_TO_SPDX}
+     *
+     * @return the invocations, empty if the pipeline does not invoke the processor
+     */
+    List<PipelineStep> mavenInvocations(Processors processor) {
+        return mavenInvocations().stream()
+                .filter(invocation -> invocation.header().contains(processor.getPath()))
+                .toList();
+    }
+
+    /**
+     * Returns a parameter as the pipelines pass it to a processor, e.g. {@code -Dparam.asset.id='a'}.
+     *
+     * @param key   the key of the parameter
+     * @param value the value of the parameter
+     *
+     * @return the parameter
+     */
+    static String parameter(String key, Object value) {
+        return "-D" + key + "='" + value + "'";
+    }
+
+    @Override
+    public String toString() {
+        return content;
     }
 
     /**
      * Splits the pipeline into its maven invocations. Each invocation starts with a line beginning with {@code mvn}
      * and continues as long as the previous line ends with a line continuation. The lines are trimmed and stripped of
      * the line continuation, so local and GitLab pipelines yield the same parameter lines.
-     *
-     * @return the lines of each maven invocation
      */
-    List<List<String>> mavenInvocations() {
-        List<List<String>> invocations = new ArrayList<>();
+    private List<PipelineStep> mavenInvocations() {
+        List<PipelineStep> invocations = new ArrayList<>();
         List<String> current = null;
         boolean continued = false;
 
@@ -117,20 +157,16 @@ final class GeneratedPipeline {
             if (continued) {
                 current.add(stripContinuation(trimmed));
             } else if (trimmed.startsWith("mvn ")) {
+                String mavenLine = stripContinuation(trimmed);
                 current = new ArrayList<>();
-                current.add(stripContinuation(trimmed));
-                invocations.add(current);
+                current.add(mavenLine);
+                invocations.add(new PipelineStep(mavenLine, current));
             } else {
                 current = null;
             }
             continued = current != null && trimmed.endsWith("\\");
         }
         return invocations;
-    }
-
-    @Override
-    public String toString() {
-        return content;
     }
 
     /**
@@ -160,6 +196,10 @@ final class GeneratedPipeline {
         return steps;
     }
 
+    private static String stepHeader(Stage stage, Processors processor, String context) {
+        return STEP_HEADER_PREFIX + stage.name() + ": " + processor.getId() + " (" + context + ") ----";
+    }
+
     private static String stripContinuation(String line) {
         return line.endsWith("\\") ? line.substring(0, line.length() - 1).trim() : line;
     }
@@ -174,7 +214,7 @@ final class GeneratedPipeline {
          * Fails the test if the step does not pass the parameter {@code -D<key>='<value>'}.
          */
         void assertParameter(String key, Object value) {
-            assertContains("-D" + key + "='" + value + "'");
+            assertContains(parameter(key, value));
         }
 
         /**
@@ -182,6 +222,16 @@ final class GeneratedPipeline {
          */
         void assertHasParameter(String key) {
             assertContains("-D" + key + "=");
+        }
+
+        /**
+         * Fails the test if the step passes a parameter whose key starts with the given text, e.g.
+         * {@code param.report.period.} for all parameters of the report period.
+         */
+        void assertNoParameter(String keyPrefix) {
+            String unexpected = "-D" + keyPrefix;
+            assertTrue(lines.stream().noneMatch(line -> line.contains(unexpected)),
+                    "Step [" + header + "] expected not to contain [" + unexpected + "]:\n" + String.join("\n", lines));
         }
 
         /**

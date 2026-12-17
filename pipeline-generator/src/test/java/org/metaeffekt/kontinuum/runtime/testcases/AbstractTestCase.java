@@ -4,6 +4,8 @@ import org.apache.commons.lang3.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
+import org.metaeffekt.core.inventory.processor.model.Artifact;
+import org.metaeffekt.core.inventory.processor.reader.InventoryReader;
 import org.metaeffekt.core.util.FileUtils;
 import org.metaeffekt.core.util.PropertiesUtils;
 import org.metaeffekt.kontinuum.runtime.generator.gitlab.GitlabPipeline;
@@ -275,6 +277,45 @@ abstract class AbstractTestCase {
      */
     protected Path stageFile(Stage stage, String assetId, String fileName) {
         return getResultProjectWorkspaceDir().resolve(stage.getStageDirectory()).resolve(assetId).resolve(fileName);
+    }
+
+    /**
+     * Returns a file of a report entry in the project workspace, e.g. {@code 08_reported/ld/sources}.
+     *
+     * @param reportId the id of the report entry, which names the report directory
+     * @param fileName the name of the file
+     *
+     * @return the file in the result directory
+     */
+    protected Path reportFile(String reportId, String fileName) {
+        return stageFile(Stage.REPORT, reportId, fileName);
+    }
+
+    /**
+     * Returns the document of a report entry in the project workspace, e.g. {@code 08_reported/vr/vr-VR-en_US.pdf}.
+     *
+     * @param reportId the id of the report entry, which names the report directory and the document
+     * @param type     the key of the report type, e.g. {@code VR}
+     * @param locale   the identifier of the locale, e.g. {@code en_US}
+     *
+     * @return the document in the result directory
+     */
+    protected Path reportDocument(String reportId, String type, String locale) {
+        return reportFile(reportId, reportId + "-" + type + "-" + locale + ".pdf");
+    }
+
+    /**
+     * Returns the artifacts of an inventory. Fails the test if the inventory does not exist.
+     *
+     * @param inventoryFile the inventory
+     *
+     * @return the artifacts of the inventory
+     *
+     * @throws IOException if the inventory cannot be read
+     */
+    protected static List<Artifact> readArtifacts(Path inventoryFile) throws IOException {
+        assertFileExists(inventoryFile);
+        return new InventoryReader().readInventory(inventoryFile.toFile()).getArtifacts();
     }
 
     protected static void assertFileExists(Path file) {

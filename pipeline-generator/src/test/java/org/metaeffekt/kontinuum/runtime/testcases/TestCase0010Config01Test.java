@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ENRICH_WITH_REFERENCE;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.INVENTORY_TO_SPDX;
+import static org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.parameter;
 
 /**
  * Test case 0010 (configuration 01): SPDX generation is enabled for two assets. Asset a uses the default inventory
@@ -50,7 +51,7 @@ class TestCase0010Config01Test extends AbstractTestCase {
             pipeline.step(Stage.PREPARE, INVENTORY_TO_SPDX, assetId);
             pipeline.step(Stage.SUMMARIZE, INVENTORY_TO_SPDX, assetId);
         }
-        assertEquals(4, spdxInvocations(pipeline).size(), pipeline.toString());
+        assertEquals(4, pipeline.mavenInvocations(INVENTORY_TO_SPDX).size(), pipeline.toString());
     }
 
     @Test
@@ -71,26 +72,11 @@ class TestCase0010Config01Test extends AbstractTestCase {
     void gitlabPipeline_passesSpdxParameters() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        List<List<String>> invocations = spdxInvocations(pipeline);
-        assertEquals(4, invocations.size(), pipeline.toString());
-
-        for (String assetName : List.of("Application A", "Application B")) {
-            List<List<String>> ofAsset = invocations.stream()
-                    .filter(lines -> lines.contains("-Dparam.document.name='" + assetName + "'"))
-                    .toList();
-            assertEquals(2, ofAsset.size(), "Expected a conversion in prepare and summarize for " + assetName);
-
-            for (List<String> lines : ofAsset) {
-                assertTrue(lines.contains("-Dparam.document.organization='" + ORGANIZATION + "'"), lines.toString());
-                assertTrue(lines.contains("-Dparam.document.organization.url='" + ORGANIZATION_URL + "'"), lines.toString());
-                assertTrue(lines.contains("-Dparam.document.output.format='JSON'"), lines.toString());
-            }
+        assertEquals(4, pipeline.mavenInvocations(INVENTORY_TO_SPDX).size(), pipeline.toString());
+        for (Stage stage : List.of(Stage.PREPARE, Stage.SUMMARIZE)) {
+            assertGitlabConversion(pipeline, stage, "a", "Application A", "a-inventory.xlsx");
+            assertGitlabConversion(pipeline, stage, "b", "Application B", "my-b-inventory.xlsx");
         }
-
-        assertGitlabOutput(invocations, stageFile(Stage.PREPARE, "a", "a-spdx.json"));
-        assertGitlabOutput(invocations, stageFile(Stage.PREPARE, "b", "b-spdx.json"));
-        assertGitlabOutput(invocations, stageFile(Stage.SUMMARIZE, "a", "a-spdx.json"));
-        assertGitlabOutput(invocations, stageFile(Stage.SUMMARIZE, "b", "b-spdx.json"));
     }
 
     /**
@@ -125,13 +111,14 @@ class TestCase0010Config01Test extends AbstractTestCase {
         step.assertParameter("param.document.output.format", "JSON");
     }
 
-    private static void assertGitlabOutput(List<List<String>> invocations, Path outputBom) {
-        assertTrue(invocations.stream().anyMatch(lines -> lines.contains("-Doutput.bom.file='" + outputBom + "'")),
-                "No SPDX conversion writes " + outputBom + ":\n" + invocations);
-    }
-
-    private static List<List<String>> spdxInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(INVENTORY_TO_SPDX.getPath())).toList();
+    /**
+     * GitLab jobs have no step headers, so the conversion is found by the document it writes. Both stages convert the
+     * prepared inventory, as in the local pipeline.
+     */
+    private void assertGitlabConversion(GeneratedPipeline pipeline, Stage stage, String assetId, String assetName,
+                                        String inventoryName) {
+        Path outputBom = stageFile(stage, assetId, assetId + "-spdx.json");
+        PipelineStep conversion = pipeline.mavenInvocation(INVENTORY_TO_SPDX, parameter("output.bom.file", outputBom));
+        assertConversion(conversion, assetName, stageFile(Stage.PREPARE, assetId, inventoryName), outputBom);
     }
 }

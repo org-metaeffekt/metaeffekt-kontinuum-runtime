@@ -6,7 +6,6 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
 
@@ -51,19 +50,15 @@ class TestCase0006Config01Test extends AbstractTestCase {
         // the document generation after the aggregation requires the report templates of a workbench
         runLocalPipelineUntil(Stage.REPORT, AGGREGATE_SOURCES, REPORT_GROUP);
 
-        assertFileExists(reportFile(SOURCES_DIR).resolve(SOURCE_ARCHIVE));
-        assertFileExists(reportFile(PROTOCOL_FILE));
+        assertFileExists(reportFile(REPORT_ID, SOURCES_DIR).resolve(SOURCE_ARCHIVE));
+        assertFileExists(reportFile(REPORT_ID, PROTOCOL_FILE));
     }
 
     private void assertSourceAggregation(PipelineStep aggregation) {
-        aggregation.assertParameter("input.inventory.file", reportFile(MERGED_INVENTORY));
-        aggregation.assertParameter("output.target.dir", reportFile(SOURCES_DIR) + "/");
+        aggregation.assertParameter("input.inventory.file", reportFile(REPORT_ID, MERGED_INVENTORY));
+        aggregation.assertParameter("output.target.dir", reportFile(REPORT_ID, SOURCES_DIR) + "/");
         aggregation.assertParameter("param.config.file", getWorkbenchDir().resolve(CONFIG_FILE));
-        aggregation.assertParameter("param.protocol.file", reportFile(PROTOCOL_FILE));
+        aggregation.assertParameter("param.protocol.file", reportFile(REPORT_ID, PROTOCOL_FILE));
         aggregation.assertParameter("param.fail.on.missing.sources", false);
-    }
-
-    private Path reportFile(String fileName) {
-        return stageFile(Stage.REPORT, REPORT_ID, fileName);
     }
 }

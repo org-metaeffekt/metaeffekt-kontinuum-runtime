@@ -1,17 +1,16 @@
 package org.metaeffekt.kontinuum.runtime.testcases;
 
 import lombok.NoArgsConstructor;
-import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
+import static org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.parameter;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -19,21 +18,6 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_D
  */
 @NoArgsConstructor
 final class ReportAssertions {
-
-    /**
-     * Returns the document of a report in the project workspace, e.g. {@code 08_reported/vr/vr-VR-en_US.pdf}.
-     *
-     * @param projectWorkspaceDir the workspace directory of the project
-     * @param reportId            the id of the report entry, which names the report directory and the file
-     * @param type                the key of the report type, e.g. {@code VR}
-     * @param locale              the identifier of the locale, e.g. {@code en_US}
-     *
-     * @return the report document
-     */
-    static Path getReportFile(Path projectWorkspaceDir, String reportId, String type, String locale) {
-        return projectWorkspaceDir.resolve(Stage.REPORT.getStageDirectory()).resolve(reportId)
-                .resolve(reportId + "-" + type + "-" + locale + ".pdf");
-    }
 
     /**
      * Checks that the pipeline has exactly one {@code create-document} invocation writing the document, and that the
@@ -60,7 +44,7 @@ final class ReportAssertions {
      * @return the invocation
      */
     static PipelineStep createDocumentInvocation(GeneratedPipeline pipeline, Path document) {
-        return pipeline.mavenInvocation(CREATE_DOCUMENT, "-Doutput.document.file='" + document + "'");
+        return pipeline.mavenInvocation(CREATE_DOCUMENT, parameter("output.document.file", document));
     }
 
     /**
@@ -68,17 +52,12 @@ final class ReportAssertions {
      * expected.
      */
     static void assertCreateDocumentCount(GeneratedPipeline pipeline, int expected) {
-        assertEquals(expected, extractDocumentInvocations(pipeline).size(), pipeline.toString());
+        assertEquals(expected, pipeline.mavenInvocations(CREATE_DOCUMENT).size(), pipeline.toString());
     }
 
     static void assertDocumentCreated(Path document) throws java.io.IOException {
         assertTrue(Files.isRegularFile(document), "File was not created: " + document);
         assertTrue(size(document) > 0, "Document expected to be not empty: " + document);
 
-    }
-
-    private static List<List<String>> extractDocumentInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(CREATE_DOCUMENT.getPath())).toList();
     }
 }

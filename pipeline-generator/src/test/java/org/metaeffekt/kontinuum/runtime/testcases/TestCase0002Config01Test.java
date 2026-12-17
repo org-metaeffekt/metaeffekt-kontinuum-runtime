@@ -5,8 +5,8 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 
 import java.io.IOException;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_DOCUMENT;
+import static org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.parameter;
 
 /**
  * Test case 0002: the period of cert reports is passed to the report processor. The {@code create-document}
@@ -15,7 +15,7 @@ import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CREATE_D
  */
 class TestCase0002Config01Test extends AbstractTestCase {
 
-    private static final String PERIOD_PARAMETER_PREFIX = "-Dparam.report.period.";
+    private static final String PERIOD_PARAMETER_PREFIX = "param.report.period.";
 
     @Test
     void localPipeline_passesCertReportPeriod() throws IOException {
@@ -36,9 +36,7 @@ class TestCase0002Config01Test extends AbstractTestCase {
         defaultPeriod.assertParameter("param.report.period.since", "1 week");
         defaultPeriod.assertParameter("param.report.period.until", "now");
 
-        PipelineStep vulnerabilityReport = createDocument(pipeline, "vulnerability-report");
-        assertTrue(vulnerabilityReport.lines().stream().noneMatch(line -> line.startsWith(PERIOD_PARAMETER_PREFIX)),
-                pipeline.toString());
+        createDocument(pipeline, "vulnerability-report").assertNoParameter(PERIOD_PARAMETER_PREFIX);
     }
 
     /**
@@ -46,6 +44,6 @@ class TestCase0002Config01Test extends AbstractTestCase {
      * processor receives.
      */
     private static PipelineStep createDocument(GeneratedPipeline pipeline, String reportId) {
-        return pipeline.mavenInvocation(CREATE_DOCUMENT,"-Dparam.asset.id='" + reportId + "'");
+        return pipeline.mavenInvocation(CREATE_DOCUMENT, parameter("param.asset.id", reportId));
     }
 }

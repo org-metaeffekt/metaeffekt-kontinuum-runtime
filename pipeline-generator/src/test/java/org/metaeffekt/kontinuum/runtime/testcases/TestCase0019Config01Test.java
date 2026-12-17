@@ -34,6 +34,6 @@ class TestCase0019Config01Test extends AbstractTestCase {
     }
 
     private Path document() {
-        return getReportFile(getResultProjectWorkspaceDir(), "vsr", "VSR", "en_US");
+        return reportDocument("vsr", "VSR", "en_US");
     }
 }

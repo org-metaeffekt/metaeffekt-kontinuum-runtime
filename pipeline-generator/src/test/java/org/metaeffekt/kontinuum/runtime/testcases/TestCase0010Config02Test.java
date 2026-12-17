@@ -32,11 +32,7 @@ class TestCase0010Config02Test extends AbstractTestCase {
     void gitlabPipeline_hasNoSpdxConversion() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertTrue(pipeline.mavenInvocations().stream()
-                           .noneMatch(lines -> lines.get(0).contains(INVENTORY_TO_SPDX.getPath())),
-                pipeline.toString());
-        assertTrue(pipeline.mavenInvocations().stream()
-                           .anyMatch(lines -> lines.get(0).contains(INVENTORY_TO_CYCLONEDX.getPath())),
-                pipeline.toString());
+        assertTrue(pipeline.mavenInvocations(INVENTORY_TO_SPDX).isEmpty(), pipeline.toString());
+        assertFalse(pipeline.mavenInvocations(INVENTORY_TO_CYCLONEDX).isEmpty(), pipeline.toString());
     }
 }

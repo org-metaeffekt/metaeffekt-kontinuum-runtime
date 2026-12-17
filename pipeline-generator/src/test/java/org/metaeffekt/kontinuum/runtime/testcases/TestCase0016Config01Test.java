@@ -5,12 +5,16 @@ import org.junit.jupiter.api.Test;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_VULNERABILITY_MIRROR_DIR;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_INDEX;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
+/**
+ * Test case 0016 (configuration 01): reports of the vulnerability types for a single asset, a vulnerability report
+ * (VR) in English and German and a cert report (CR) in English. The pipeline downloads the vulnerability index once,
+ * and each {@code create-document} invocation receives the directory of the vulnerability mirror.
+ */
 class TestCase0016Config01Test extends AbstractTestCase {
 
     @Test
@@ -43,26 +47,22 @@ class TestCase0016Config01Test extends AbstractTestCase {
         assertMirrorConfigured();
         runLocalPipeline();
 
-        assertDocumentCreated(document("vr", "VR", "en_US"));
-        assertDocumentCreated(document("vr", "VR", "de_DE"));
-        assertDocumentCreated(document("cr", "CR", "en_US"));
+        assertDocumentCreated(reportDocument("vr", "VR", "en_US"));
+        assertDocumentCreated(reportDocument("vr", "VR", "de_DE"));
+        assertDocumentCreated(reportDocument("cr", "CR", "en_US"));
     }
 
     private void assertCreateDocuments(GeneratedPipeline pipeline) {
-        assertCreateDocumentIncluded(pipeline, document("vr", "VR", "en_US"), "VR", "en");
-        assertCreateDocumentIncluded(pipeline, document("vr", "VR", "de_DE"), "VR", "de");
-        assertCreateDocumentIncluded(pipeline, document("cr", "CR", "en_US"), "CR", "en");
+        assertCreateDocumentIncluded(pipeline, reportDocument("vr", "VR", "en_US"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, reportDocument("vr", "VR", "de_DE"), "VR", "de");
+        assertCreateDocumentIncluded(pipeline, reportDocument("cr", "CR", "en_US"), "CR", "en");
         assertCreateDocumentCount(pipeline, 3);
     }
 
     private void assertMirrorForEachDocument(GeneratedPipeline pipeline) {
         String mirrorDir = ENV_VULNERABILITY_MIRROR_DIR.getKey();
-        createDocumentInvocation(pipeline, document("cr", "CR", "en_US")).assertHasParameter(mirrorDir);
-        createDocumentInvocation(pipeline, document("vr", "VR", "en_US")).assertHasParameter(mirrorDir);
-        createDocumentInvocation(pipeline, document("vr", "VR", "de_DE")).assertHasParameter(mirrorDir);
-    }
-
-    private Path document(String reportId, String type, String locale) {
-        return getReportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
+        createDocumentInvocation(pipeline, reportDocument("cr", "CR", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, reportDocument("vr", "VR", "en_US")).assertHasParameter(mirrorDir);
+        createDocumentInvocation(pipeline, reportDocument("vr", "VR", "de_DE")).assertHasParameter(mirrorDir);
     }
 }

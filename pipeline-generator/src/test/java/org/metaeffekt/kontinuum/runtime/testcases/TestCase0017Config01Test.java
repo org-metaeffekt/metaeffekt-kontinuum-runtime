@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
@@ -38,24 +37,20 @@ class TestCase0017Config01Test extends AbstractTestCase {
 
         for (String type : TYPES) {
             for (String[] locale : LOCALES) {
-                assertDocumentCreated(document("ab", type, locale[0]));
+                assertDocumentCreated(reportDocument("ab", type, locale[0]));
             }
         }
-        assertDocumentCreated(document("b-only", "VR", "en_US"));
+        assertDocumentCreated(reportDocument("b-only", "VR", "en_US"));
     }
 
     private void assertCreateDocuments(GeneratedPipeline pipeline) {
         for (String type : TYPES) {
             for (String[] locale : LOCALES) {
-                assertCreateDocumentIncluded(pipeline, document("ab", type, locale[0]), type, locale[1]);
+                assertCreateDocumentIncluded(pipeline, reportDocument("ab", type, locale[0]), type, locale[1]);
             }
         }
-        assertCreateDocumentIncluded(pipeline, document("b-only", "VR", "en_US"), "VR", "en");
+        assertCreateDocumentIncluded(pipeline, reportDocument("b-only", "VR", "en_US"), "VR", "en");
         // 2 types in 2 locales for both assets together and one for asset b: not one document per asset
         assertCreateDocumentCount(pipeline, 5);
-    }
-
-    private Path document(String reportId, String type, String locale) {
-        return getReportFile(getResultProjectWorkspaceDir(), reportId, type, locale);
     }
 }

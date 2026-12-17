@@ -3,15 +3,13 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.metaeffekt.core.inventory.processor.model.Artifact;
-import org.metaeffekt.core.inventory.processor.reader.InventoryReader;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.ATTACH_METADATA;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.CYCLONEDX_TO_INVENTORY;
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.DOWNLOAD_ASSET;
@@ -40,20 +38,14 @@ class TestCase0013Config01Test extends AbstractTestCase {
         // the converted inventory is the input of the following stage, and no directory scan runs
         pipeline.step(Stage.PREPARE, ATTACH_METADATA, "sbom")
                 .assertParameter("input.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
-        assertThrows(AssertionError.class, () -> pipeline.step(Stage.EXTRACT, SCAN_DIRECTORY, "sbom"));
+        pipeline.assertNoStep(Stage.EXTRACT, SCAN_DIRECTORY, "sbom");
     }
 
     @Test
     void gitlabPipeline_convertsCycloneDxDocumentToInventory() throws IOException {
-        GeneratedPipeline pipeline = generateGitlabPipeline();
-
-        List<List<String>> invocations = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(CYCLONEDX_TO_INVENTORY.getPath())).toList();
-        assertEquals(1, invocations.size(), pipeline.toString());
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dinput.bom.file='" + stageFile(Stage.FETCH, "sbom", BOM) + "'"), lines.toString());
-        assertTrue(lines.contains("-Doutput.inventory.file='"
-                + stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx") + "'"), lines.toString());
+        PipelineStep conversion = generateGitlabPipeline().mavenInvocation(CYCLONEDX_TO_INVENTORY);
+        conversion.assertParameter("input.bom.file", stageFile(Stage.FETCH, "sbom", BOM));
+        conversion.assertParameter("output.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
     }
 
     @Test
@@ -61,11 +53,8 @@ class TestCase0013Config01Test extends AbstractTestCase {
     void execution_convertsCycloneDxDocumentToInventory() throws Exception {
         runLocalPipeline();
 
-        Path inventory = stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx");
-        assertFileExists(inventory);
-
         // seven components of the document and the one nested in acme-internal-crypto
-        List<Artifact> artifacts = new InventoryReader().readInventory(inventory.toFile()).getArtifacts();
+        List<Artifact> artifacts = readArtifacts(stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
         assertEquals(8, artifacts.size(), artifacts.toString());
 
         Artifact log4j = artifacts.stream()
