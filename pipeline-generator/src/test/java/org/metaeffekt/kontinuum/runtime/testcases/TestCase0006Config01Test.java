@@ -6,6 +6,7 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 import static org.metaeffekt.kontinuum.runtime.models.shared.Processors.AGGREGATE_SOURCES;
 
@@ -30,6 +31,18 @@ class TestCase0006Config01Test extends AbstractTestCase {
      * {@code sources} or {@code retained-sources} below the target directory.
      */
     private static final String SOURCE_ARCHIVE = "sources/cyclonedx-core-java-10.2.1-sources.jar";
+
+    /**
+     * Uses the workbench of the test case even if {@code ae.workbench.dir} is set. The folder of the source archive
+     * depends on the source aggregation config of the workbench, and the steps up to the aggregation require no other
+     * resources of a workbench checkout.
+     *
+     * @return the workbench directory of the test case
+     */
+    @Override
+    protected Path getWorkbenchDir() {
+        return getTestCaseWorkbenchDir();
+    }
 
     @Test
     void localPipeline_aggregatesSources() throws IOException {
