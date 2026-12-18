@@ -13,4 +13,4 @@ projectProperties:
       type: "CYCLONEDX"
       reference: "${shared.workbench.dir}/inventories/reference-inventory/inventory"
       urlResolver:
-        url: "file:${workbench.dir}/boms/complex-sample-bom.cdx.json"
+        url: "file:${local.workbench.dir}/boms/complex-sample-bom.cdx.json"

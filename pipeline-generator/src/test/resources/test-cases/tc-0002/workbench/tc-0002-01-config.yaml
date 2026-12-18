@@ -52,7 +52,7 @@ reports:
 
 options:
   enrichment:
-    securityPolicyFile: "${workbench.dir}/policies/security-policy.json"
+    securityPolicyFile: "${local.workbench.dir}/policies/security-policy.json"
 
 # Expected parameters of the create-document invocation per report, in the local and the GitLab pipeline:
 #  cert-explicit-period  param.report.period.since='4 weeks', param.report.period.until='1 week'

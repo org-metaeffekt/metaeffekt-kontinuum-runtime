@@ -20,7 +20,7 @@ projectProperties:
       urlResolver:
         url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx"
       extractionScript:
-        script: "${workbench.dir}/scripts/dummy-script.kts"
+        script: "${local.workbench.dir}/scripts/dummy-script.kts"
     - id: "c"
       name: "c"
       version: "1.0.0"
@@ -34,4 +34,4 @@ projectProperties:
       urlResolver:
         url: "file:${workspace.dir}/01_extracted/input-inventory.xlsx"
       extractionScript:
-        script: "${workbench.dir}/scripts/dummy-script.kts"
+        script: "${local.workbench.dir}/scripts/dummy-script.kts"

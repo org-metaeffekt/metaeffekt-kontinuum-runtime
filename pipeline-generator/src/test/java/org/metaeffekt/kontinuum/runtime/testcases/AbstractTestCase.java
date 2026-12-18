@@ -387,6 +387,7 @@ abstract class AbstractTestCase {
 
         Map<String, Path> placeholders = Map.of(
                 "workbench.dir", getTestCaseWorkbenchDir(),
+                "local.workbench.dir", getTestCaseWorkbenchDir(),
                 "workspace.dir", getTestCaseWorkspaceDir(),
                 "shared.workbench.dir", SHARED_WORKBENCH_DIR);
 
