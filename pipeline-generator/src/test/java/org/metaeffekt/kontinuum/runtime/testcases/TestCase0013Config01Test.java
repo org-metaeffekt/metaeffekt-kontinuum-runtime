@@ -44,13 +44,9 @@ class TestCase0013Config01Test extends AbstractTestCase {
     void gitlabPipeline_convertsCycloneDxDocumentToInventory() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        List<List<String>> invocations = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(POM)).toList();
-        assertEquals(1, invocations.size(), pipeline.toString());
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dinput.bom.file='" + stageFile(Stage.FETCH, "sbom", BOM) + "'"), lines.toString());
-        assertTrue(lines.contains("-Doutput.inventory.file='"
-                + stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx") + "'"), lines.toString());
+        PipelineStep invocation = pipeline.mavenInvocation(POM);
+        invocation.assertParameter("input.bom.file", stageFile(Stage.FETCH, "sbom", BOM));
+        invocation.assertParameter("output.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
     }
 
     @Test

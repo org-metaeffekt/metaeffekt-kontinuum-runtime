@@ -50,19 +50,14 @@ class TestCase0011Config01Test extends AbstractTestCase {
             pipeline.step(Stage.PREPARE, CYCLONEDX_PROCESSOR, assetId);
             pipeline.step(Stage.SUMMARIZE, CYCLONEDX_PROCESSOR, assetId);
         }
-        assertEquals(4, cycloneDxInvocations(pipeline).size(), pipeline.toString());
+        assertEquals(4, pipeline.findMavenInvocationsOfPom(CYCLONEDX_POM).size(), pipeline.toString());
     }
 
     @Test
     void localPipeline_convertsAfterTheInventoryIsEnriched() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
-        String script = pipeline.toString();
-
         for (String assetId : List.of("a", "b")) {
-            int enrichment = script.indexOf("# --- PREPARE: enrich-with-reference (" + assetId + ") ----");
-            int conversion = script.indexOf("# --- PREPARE: " + CYCLONEDX_PROCESSOR + " (" + assetId + ") ----");
-            assertTrue(enrichment >= 0, script);
-            assertTrue(conversion > enrichment, "CycloneDX conversion of " + assetId + " must follow the enrichment:\n" + script);
+            pipeline.assertRunsBefore(Stage.PREPARE, "enrich-with-reference", CYCLONEDX_PROCESSOR, assetId);
         }
     }
 
@@ -70,19 +65,19 @@ class TestCase0011Config01Test extends AbstractTestCase {
     void gitlabPipeline_passesCycloneDxParameters() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        List<List<String>> invocations = cycloneDxInvocations(pipeline);
+        List<PipelineStep> invocations = pipeline.findMavenInvocationsOfPom(CYCLONEDX_POM);
         assertEquals(4, invocations.size(), pipeline.toString());
 
         for (String assetName : List.of("Application A", "Application B")) {
-            List<List<String>> ofAsset = invocations.stream()
-                    .filter(lines -> lines.contains("-Dparam.document.name='" + assetName + "'"))
+            List<PipelineStep> ofAsset = invocations.stream()
+                    .filter(invocation -> invocation.hasProperty("param.document.name", assetName))
                     .toList();
             assertEquals(2, ofAsset.size(), "Expected a conversion in prepare and summarize for " + assetName);
 
-            for (List<String> lines : ofAsset) {
-                assertTrue(lines.contains("-Dparam.document.organization='" + ORGANIZATION + "'"), lines.toString());
-                assertTrue(lines.contains("-Dparam.document.organization.url='" + ORGANIZATION_URL + "'"), lines.toString());
-                assertTrue(lines.contains("-Dparam.document.output.format='JSON'"), lines.toString());
+            for (PipelineStep invocation : ofAsset) {
+                invocation.assertParameter("param.document.organization", ORGANIZATION);
+                invocation.assertParameter("param.document.organization.url", ORGANIZATION_URL);
+                invocation.assertParameter("param.document.output.format", "JSON");
             }
         }
 
@@ -123,12 +118,8 @@ class TestCase0011Config01Test extends AbstractTestCase {
         step.assertParameter("param.document.output.format", "JSON");
     }
 
-    private static void assertGitlabOutput(List<List<String>> invocations, Path outputBom) {
-        assertTrue(invocations.stream().anyMatch(lines -> lines.contains("-Doutput.bom.file='" + outputBom + "'")),
+    private static void assertGitlabOutput(List<PipelineStep> invocations, Path outputBom) {
+        assertTrue(invocations.stream().anyMatch(invocation -> invocation.hasProperty("output.bom.file", outputBom)),
                 "No CycloneDX conversion writes " + outputBom + ":\n" + invocations);
-    }
-
-    private static List<List<String>> cycloneDxInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CYCLONEDX_POM)).toList();
     }
 }

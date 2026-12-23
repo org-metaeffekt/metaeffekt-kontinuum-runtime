@@ -34,8 +34,7 @@ class TestCase0011Config02Test extends AbstractTestCase {
     void gitlabPipeline_hasNoBomConversion() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertTrue(pipeline.mavenInvocations().stream()
-                           .noneMatch(lines -> lines.get(0).contains(CYCLONEDX_POM) || lines.get(0).contains(SPDX_POM)),
+        assertTrue(pipeline.findMavenInvocationsOfPom(CYCLONEDX_POM).isEmpty() && pipeline.findMavenInvocationsOfPom(SPDX_POM).isEmpty(),
                 pipeline.toString());
         assertFalse(pipeline.mavenInvocations().isEmpty(), pipeline.toString());
     }

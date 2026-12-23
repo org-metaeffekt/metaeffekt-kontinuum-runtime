@@ -33,10 +33,8 @@ class TestCase0010Config02Test extends AbstractTestCase {
     void gitlabPipeline_hasNoSpdxConversion() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        assertTrue(pipeline.mavenInvocations().stream().noneMatch(lines -> lines.get(0).contains(SPDX_POM)),
-                pipeline.toString());
-        assertTrue(pipeline.mavenInvocations().stream()
-                           .anyMatch(lines -> lines.get(0).contains("convert/convert_inventory-to-cyclonedx.xml")),
+        assertTrue(pipeline.findMavenInvocationsOfPom(SPDX_POM).isEmpty(), pipeline.toString());
+        assertFalse(pipeline.findMavenInvocationsOfPom("convert/convert_inventory-to-cyclonedx.xml").isEmpty(),
                 pipeline.toString());
     }
 }

@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class TestCase0002Config01Test extends AbstractTestCase {
 
     private static final String CREATE_DOCUMENT_POM = "report/report_create-document.xml";
-    private static final String PERIOD_PARAMETER_PREFIX = "-Dparam.report.period.";
 
     @Test
     void localPipeline_passesCertReportPeriod() throws IOException {
@@ -37,8 +36,8 @@ class TestCase0002Config01Test extends AbstractTestCase {
         defaultPeriod.assertParameter("param.report.period.until", "now");
 
         PipelineStep vulnerabilityReport = createDocument(pipeline, "vulnerability-report");
-        assertTrue(vulnerabilityReport.lines().stream().noneMatch(line -> line.startsWith(PERIOD_PARAMETER_PREFIX)),
-                pipeline.toString());
+        assertFalse(vulnerabilityReport.hasProperty("param.report.period.since"), pipeline.toString());
+        assertFalse(vulnerabilityReport.hasProperty("param.report.period.until"), pipeline.toString());
     }
 
     /**
@@ -46,6 +45,6 @@ class TestCase0002Config01Test extends AbstractTestCase {
      * processor receives.
      */
     private static PipelineStep createDocument(GeneratedPipeline pipeline, String reportId) {
-        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "-Dparam.asset.id='" + reportId + "'");
+        return pipeline.mavenInvocation(CREATE_DOCUMENT_POM, "param.asset.id", reportId);
     }
 }

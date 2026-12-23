@@ -4,6 +4,8 @@ import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,22 +27,53 @@ final class GeneratedPipeline {
     }
 
     /**
-     * Returns the single step of a local pipeline that runs the given processor for the given context. Fails the test
-     * if there is no such step or more than one.
+     * Returns the single execution of the given processor for the given context in a local pipeline. Fails the test if
+     * there is none or more than one. Use {@link #findSteps} for processors that run several times.
      *
-     * @param stage       the stage of the step
+     * @param stage       the stage of the execution
      * @param processorId the id of the processor, e.g. {@code copy-inventory}
      * @param context     the asset id, the report group or {@code pipeline}
      *
-     * @return the step
+     * @return the execution
      */
     PipelineStep step(Stage stage, String processorId, String context) {
-        assertHasSteps();
-        String header = STEP_HEADER_PREFIX + stage.name() + ": " + processorId + " (" + context + ") ----";
-        List<PipelineStep> matches = steps.stream().filter(step -> step.header().equals(header)).toList();
-        assertEquals(1, matches.size(), "Expected exactly one step [" + header + "], steps of the pipeline:\n"
-                                        + String.join("\n", steps.stream().map(PipelineStep::header).toList()));
+        List<PipelineStep> matches = findSteps(stage, processorId, context);
+        assertEquals(1, matches.size(), "Expected exactly one step [" + buildStepHeaderLine(stage, processorId, context)
+                                        + "], steps of the pipeline:\n" + listAllStepHeaderLines());
         return matches.get(0);
+    }
+
+    /**
+     * Returns all executions of the given processor for the given context in a local pipeline, in the order they run.
+     *
+     * @param stage       the stage of the executions
+     * @param processorId the id of the processor
+     * @param context     the asset id, the report group or {@code pipeline}
+     *
+     * @return the executions, empty if the processor does not run
+     */
+    List<PipelineStep> findSteps(Stage stage, String processorId, String context) {
+        assertHasSteps();
+        String header = buildStepHeaderLine(stage, processorId, context);
+        return steps.stream().filter(step -> step.header().equals(header)).toList();
+    }
+
+    /**
+     * Fails the test unless both processors run for the given context and every execution of the first one comes before
+     * every execution of the second one.
+     *
+     * @param stage   the stage of both processors
+     * @param first   the id of the processor that has to run first
+     * @param second  the id of the processor that has to run afterwards
+     * @param context the asset id, the report group or {@code pipeline}
+     */
+    void assertRunsBefore(Stage stage, String first, String second, String context) {
+        List<Integer> firstIndexes = findStepIndexes(stage, first, context);
+        List<Integer> secondIndexes = findStepIndexes(stage, second, context);
+        assertTrue(!firstIndexes.isEmpty() && !secondIndexes.isEmpty()
+                   && firstIndexes.get(firstIndexes.size() - 1) < secondIndexes.get(0),
+                "Expected [" + buildStepHeaderLine(stage, first, context) + "] to run before [" + buildStepHeaderLine(stage, second, context)
+                + "], steps of the pipeline:\n" + listAllStepHeaderLines());
     }
 
     /**
@@ -78,37 +111,53 @@ final class GeneratedPipeline {
     }
 
     /**
-     * Returns the single maven invocation of the given processor pom that passes all given parameters. Works for
-     * local and GitLab pipelines. The returned step has the {@code mvn} line as header and all lines of the
-     * invocation, including the {@code mvn} line, as lines. Fails the test if there is no such invocation or more
-     * than one.
+     * Returns the single maven invocation of the given processor pom. Works for local and GitLab pipelines. Fails the
+     * test if there is no such invocation or more than one.
      *
-     * @param pom        the processor pom, e.g. {@code report/report_create-document.xml}
-     * @param parameters parameters the invocation must pass, e.g. {@code -Dparam.asset.id='a'}
+     * @param pom the processor pom, e.g. {@code report/report_create-document.xml}
      *
      * @return the invocation
      */
-    PipelineStep mavenInvocation(String pom, String... parameters) {
-        List<String> expectedParameters = List.of(parameters);
-        List<List<String>> matches = mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(pom))
-                .filter(lines -> lines.containsAll(expectedParameters))
+    PipelineStep mavenInvocation(String pom) {
+        return requireExactlyOne(findMavenInvocationsOfPom(pom), pom);
+    }
+
+    /**
+     * Returns the single maven invocation of the given processor pom that passes the property with the given value.
+     *
+     * @param pom   the processor pom
+     * @param key   a property the invocation must pass, e.g. {@code param.asset.id}
+     * @param value the value of the property
+     *
+     * @return the invocation
+     */
+    PipelineStep mavenInvocation(String pom, String key, Object value) {
+        List<PipelineStep> matches = findMavenInvocationsOfPom(pom).stream()
+                .filter(invocation -> invocation.hasProperty(key, value))
                 .toList();
-        assertEquals(1, matches.size(), "Expected exactly one invocation of " + pom + " with "
-                                        + expectedParameters + ":\n" + content);
-        List<String> lines = matches.get(0);
-        return new PipelineStep(lines.get(0), lines);
+        return requireExactlyOne(matches, pom + " with " + key + "=" + value);
+    }
+
+    /**
+     * Returns all maven invocations of the given processor pom. Works for local and GitLab pipelines.
+     *
+     * @param pom the processor pom
+     *
+     * @return the invocations, empty if the pom is not invoked
+     */
+    List<PipelineStep> findMavenInvocationsOfPom(String pom) {
+        return mavenInvocations().stream().filter(invocation -> invocation.header().contains(pom)).toList();
     }
 
     /**
      * Splits the pipeline into its maven invocations. Each invocation starts with a line beginning with {@code mvn}
      * and continues as long as the previous line ends with a line continuation. The lines are trimmed and stripped of
-     * the line continuation, so local and GitLab pipelines yield the same parameter lines.
+     * the line continuation, so local and GitLab pipelines yield the same property lines.
      *
-     * @return the lines of each maven invocation
+     * @return all maven invocations, described by their {@code mvn} line
      */
-    List<List<String>> mavenInvocations() {
-        List<List<String>> invocations = new ArrayList<>();
+    List<PipelineStep> mavenInvocations() {
+        List<PipelineStep> invocations = new ArrayList<>();
         List<String> current = null;
         boolean continued = false;
 
@@ -119,13 +168,35 @@ final class GeneratedPipeline {
             } else if (trimmed.startsWith("mvn ")) {
                 current = new ArrayList<>();
                 current.add(stripContinuation(trimmed));
-                invocations.add(current);
+                invocations.add(new PipelineStep(current.get(0), current));
             } else {
                 current = null;
             }
             continued = current != null && trimmed.endsWith("\\");
         }
         return invocations;
+    }
+
+    private PipelineStep requireExactlyOne(List<PipelineStep> matches, String expected) {
+        assertEquals(1, matches.size(), "Expected exactly one invocation of " + expected + ":\n" + content);
+        return matches.get(0);
+    }
+
+    private List<Integer> findStepIndexes(Stage stage, String processorId, String context) {
+        assertHasSteps();
+        String header = buildStepHeaderLine(stage, processorId, context);
+        return IntStream.range(0, steps.size())
+                .filter(i -> steps.get(i).header().equals(header))
+                .boxed()
+                .toList();
+    }
+
+    private String listAllStepHeaderLines() {
+        return String.join("\n", steps.stream().map(PipelineStep::header).toList());
+    }
+
+    private static String buildStepHeaderLine(Stage stage, String processorId, String context) {
+        return STEP_HEADER_PREFIX + stage.name() + ": " + processorId + " (" + context + ") ----";
     }
 
     @Override
@@ -165,24 +236,65 @@ final class GeneratedPipeline {
     }
 
     /**
-     * A step of a local pipeline or a maven invocation of a local or GitLab pipeline: the header line and the lines of
-     * the processor invocation.
+     * One execution of a processor: a step of a local pipeline, described by its header line, or a maven invocation of
+     * a local or GitLab pipeline, described by its {@code mvn} line.
      */
     record PipelineStep(String header, List<String> lines) {
 
         /**
-         * Fails the test if the step does not pass the parameter {@code -D<key>='<value>'}.
+         * Returns whether the execution passes the property, i.e. {@code -D<key>=<value>}.
          */
-        void assertParameter(String key, Object value) {
-            assertContains("-D" + key + "='" + value + "'");
+        boolean hasProperty(String key) {
+            return findPropertyValue(key).isPresent();
         }
 
         /**
-         * Fails the test if no line of the step contains the expected text.
+         * Returns whether the execution passes the property with exactly the given value.
+         */
+        boolean hasProperty(String key, Object value) {
+            return findPropertyValue(key).filter(String.valueOf(value)::equals).isPresent();
+        }
+
+        /**
+         * Returns the value of the property without its surrounding single quotes. Fails the test if the execution does
+         * not pass the property.
+         */
+        String getPropertyValue(String key) {
+            return findPropertyValue(key).orElseGet(() -> fail("Missing property " + key + " in " + this));
+        }
+
+        /**
+         * Fails the test if the execution does not pass the property with the given value.
+         */
+        void assertParameter(String key, Object value) {
+            assertEquals(String.valueOf(value), getPropertyValue(key), "Property " + key + " of " + this);
+        }
+
+        /**
+         * Fails the test if no line of the execution contains the expected text.
          */
         void assertContains(String expected) {
             assertTrue(lines.stream().anyMatch(line -> line.contains(expected)),
-                    "Step [" + header + "] expected to contain [" + expected + "]:\n" + String.join("\n", lines));
+                    "Expected [" + expected + "] in " + this);
+        }
+
+        private Optional<String> findPropertyValue(String key) {
+            String prefix = "-D" + key + "=";
+            return lines.stream()
+                    .map(line -> stripContinuation(line.trim()))
+                    .filter(line -> line.startsWith(prefix))
+                    .map(line -> unquote(line.substring(prefix.length())))
+                    .findFirst();
+        }
+
+        private static String unquote(String value) {
+            boolean quoted = value.length() > 1 && value.startsWith("'") && value.endsWith("'");
+            return quoted ? value.substring(1, value.length() - 1) : value;
+        }
+
+        @Override
+        public String toString() {
+            return "[" + header + "]:\n" + String.join("\n", lines);
         }
     }
 }

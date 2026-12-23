@@ -3,13 +3,13 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
 /**
@@ -59,11 +59,10 @@ class TestCase0018Config01Test extends AbstractTestCase {
         assertCreateDocumentIncluded(pipeline, document("sda-ab", "en_US"), "SDA", "en");
         assertCreateDocumentCount(pipeline, 3);
 
-        List<List<String>> archives = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains("report/report_create-annex-archive.xml")).toList();
+        List<PipelineStep> archives = pipeline.findMavenInvocationsOfPom("report/report_create-annex-archive.xml");
         assertEquals(3, archives.size(), pipeline.toString());
-        assertTrue(archives.stream().anyMatch(lines -> lines.contains(
-                "-Doutput.annex.archive.file='" + annexArchive("sda-a", "de_DE") + "'")), archives.toString());
+        pipeline.mavenInvocation("report/report_create-annex-archive.xml",
+                "output.annex.archive.file", annexArchive("sda-a", "de_DE"));
     }
 
     private Path document(String reportId, String locale) {
