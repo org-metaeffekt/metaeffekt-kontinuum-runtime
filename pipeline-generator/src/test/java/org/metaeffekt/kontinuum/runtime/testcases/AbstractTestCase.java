@@ -14,6 +14,7 @@ import org.metaeffekt.kontinuum.runtime.models.local.LocalConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.PipelineConfiguration;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 import org.metaeffekt.kontinuum.runtime.models.shared.TermsMetadataOptions;
+import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -198,7 +199,7 @@ abstract class AbstractTestCase {
      *
      * @throws Exception if the pipeline cannot be generated or executed
      */
-    protected void runLocalPipelineUntil(Stage stage, String processorId, String context) throws Exception {
+    protected void runLocalPipelineUntil(Stage stage, ProcessorIds processorId, String context) throws Exception {
         runLocalPipeline(pipeline -> pipeline.until(stage, processorId, context));
     }
 

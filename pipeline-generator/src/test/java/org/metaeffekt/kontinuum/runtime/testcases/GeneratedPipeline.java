@@ -1,11 +1,12 @@
 package org.metaeffekt.kontinuum.runtime.testcases;
 
-import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds;
+import org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey;
+import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,12 +32,12 @@ final class GeneratedPipeline {
      * there is none or more than one. Use {@link #findSteps} for processors that run several times.
      *
      * @param stage       the stage of the execution
-     * @param processorId the id of the processor, e.g. {@code copy-inventory}
+     * @param processorId the id of the processor, e.g. {@link ProcessorIds#COPY_INVENTORY}
      * @param context     the asset id, the report group or {@code pipeline}
      *
      * @return the execution
      */
-    PipelineStep step(Stage stage, String processorId, String context) {
+    PipelineStep step(Stage stage, ProcessorIds processorId, String context) {
         List<PipelineStep> matches = findSteps(stage, processorId, context);
         assertEquals(1, matches.size(), "Expected exactly one step [" + buildStepHeaderLine(stage, processorId, context)
                                         + "], steps of the pipeline:\n" + listAllStepHeaderLines());
@@ -52,7 +53,7 @@ final class GeneratedPipeline {
      *
      * @return the executions, empty if the processor does not run
      */
-    List<PipelineStep> findSteps(Stage stage, String processorId, String context) {
+    List<PipelineStep> findSteps(Stage stage, ProcessorIds processorId, String context) {
         assertHasSteps();
         String header = buildStepHeaderLine(stage, processorId, context);
         return steps.stream().filter(step -> step.header().equals(header)).toList();
@@ -67,7 +68,7 @@ final class GeneratedPipeline {
      * @param second  the id of the processor that has to run afterwards
      * @param context the asset id, the report group or {@code pipeline}
      */
-    void assertRunsBefore(Stage stage, String first, String second, String context) {
+    void assertRunsBefore(Stage stage, ProcessorIds first, ProcessorIds second, String context) {
         List<Integer> firstIndexes = findStepIndexes(stage, first, context);
         List<Integer> secondIndexes = findStepIndexes(stage, second, context);
         assertTrue(!firstIndexes.isEmpty() && !secondIndexes.isEmpty()
@@ -86,7 +87,7 @@ final class GeneratedPipeline {
      *
      * @return the script up to the header of the following step
      */
-    String until(Stage stage, String processorId, String context) {
+    String until(Stage stage, ProcessorIds processorId, String context) {
         PipelineStep last = step(stage, processorId, context);
         int next = steps.indexOf(last) + 1;
         if (next == steps.size()) {
@@ -126,12 +127,12 @@ final class GeneratedPipeline {
      * Returns the single maven invocation of the given processor pom that passes the property with the given value.
      *
      * @param pom   the processor pom
-     * @param key   a property the invocation must pass, e.g. {@code param.asset.id}
+     * @param key   a property the invocation must pass, e.g. {@link ProcessorParameterKey#PARAM_ASSET_ID}
      * @param value the value of the property
      *
      * @return the invocation
      */
-    PipelineStep mavenInvocation(String pom, String key, Object value) {
+    PipelineStep mavenInvocation(String pom, ProcessorParameterKey key, Object value) {
         List<PipelineStep> matches = findMavenInvocationsOfPom(pom).stream()
                 .filter(invocation -> invocation.hasProperty(key, value))
                 .toList();
@@ -182,7 +183,7 @@ final class GeneratedPipeline {
         return matches.get(0);
     }
 
-    private List<Integer> findStepIndexes(Stage stage, String processorId, String context) {
+    private List<Integer> findStepIndexes(Stage stage, ProcessorIds processorId, String context) {
         assertHasSteps();
         String header = buildStepHeaderLine(stage, processorId, context);
         return IntStream.range(0, steps.size())
@@ -195,7 +196,7 @@ final class GeneratedPipeline {
         return String.join("\n", steps.stream().map(PipelineStep::header).toList());
     }
 
-    private static String buildStepHeaderLine(Stage stage, String processorId, String context) {
+    private static String buildStepHeaderLine(Stage stage, ProcessorIds processorId, String context) {
         return STEP_HEADER_PREFIX + stage.name() + ": " + processorId + " (" + context + ") ----";
     }
 
@@ -244,14 +245,14 @@ final class GeneratedPipeline {
         /**
          * Returns whether the execution passes the property, i.e. {@code -D<key>=<value>}.
          */
-        boolean hasProperty(String key) {
+        boolean hasProperty(ProcessorParameterKey key) {
             return findPropertyValue(key).isPresent();
         }
 
         /**
          * Returns whether the execution passes the property with exactly the given value.
          */
-        boolean hasProperty(String key, Object value) {
+        boolean hasProperty(ProcessorParameterKey key, Object value) {
             return findPropertyValue(key).filter(String.valueOf(value)::equals).isPresent();
         }
 
@@ -259,14 +260,14 @@ final class GeneratedPipeline {
          * Returns the value of the property without its surrounding single quotes. Fails the test if the execution does
          * not pass the property.
          */
-        String getPropertyValue(String key) {
+        String getPropertyValue(ProcessorParameterKey key) {
             return findPropertyValue(key).orElseGet(() -> fail("Missing property " + key + " in " + this));
         }
 
         /**
          * Fails the test if the execution does not pass the property with the given value.
          */
-        void assertParameter(String key, Object value) {
+        void assertParameter(ProcessorParameterKey key, Object value) {
             assertEquals(String.valueOf(value), getPropertyValue(key), "Property " + key + " of " + this);
         }
 
@@ -278,7 +279,7 @@ final class GeneratedPipeline {
                     "Expected [" + expected + "] in " + this);
         }
 
-        private Optional<String> findPropertyValue(String key) {
+        private Optional<String> findPropertyValue(ProcessorParameterKey key) {
             String prefix = "-D" + key + "=";
             return lines.stream()
                     .map(line -> stripContinuation(line.trim()))

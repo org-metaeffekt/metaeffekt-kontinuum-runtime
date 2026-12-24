@@ -7,6 +7,9 @@ import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.INVENTORY_TO_CYCLONEDX;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.INVENTORY_TO_SPDX;
 
 /**
  * Test case 0011 (configuration 02): the configuration has no {@code options} section at all. BOM generation is off
@@ -22,12 +25,12 @@ class TestCase0011Config02Test extends AbstractTestCase {
     void localPipeline_hasNoBomConversion() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        assertFalse(pipeline.toString().contains("inventory-to-cyclonedx"), pipeline.toString());
-        assertFalse(pipeline.toString().contains("inventory-to-spdx"), pipeline.toString());
+        assertFalse(pipeline.toString().contains(INVENTORY_TO_CYCLONEDX.getValue()), pipeline.toString());
+        assertFalse(pipeline.toString().contains(INVENTORY_TO_SPDX.getValue()), pipeline.toString());
 
         // the rest of the pipeline is still generated
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", "a");
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", "b");
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, "a");
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, "b");
     }
 
     @Test

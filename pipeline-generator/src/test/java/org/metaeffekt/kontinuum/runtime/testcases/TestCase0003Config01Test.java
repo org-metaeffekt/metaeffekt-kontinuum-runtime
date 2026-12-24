@@ -13,6 +13,12 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.DOWNLOAD_ASSET;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXECUTE_KOTLIN_SCRIPT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXTRACT_WINDOWS_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_KOTLIN_SCRIPT_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_URL;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_EXCLUDE_PATTERN_FILE;
 
 /**
  * Test case 0003: a Windows appliance extraction archive is extracted, and the prepared inventory of the SumatraPDF
@@ -31,15 +37,15 @@ class TestCase0003Config01Test extends AbstractTestCase {
     void localPipeline_extractsWindowsArchive() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.FETCH, "download-asset", "windows-appliance")
-                .assertParameter("param.asset.url", "file:" + getTestCaseWorkbenchDir().resolve("extractions/windows-extract.tar"));
+        pipeline.step(Stage.FETCH, DOWNLOAD_ASSET, "windows-appliance")
+                .assertParameter(PARAM_ASSET_URL, "file:" + getTestCaseWorkbenchDir().resolve("extractions/windows-extract.tar"));
 
-        PipelineStep extraction = pipeline.step(Stage.EXTRACT, "extract-windows-inventory", "windows-appliance");
+        PipelineStep extraction = pipeline.step(Stage.EXTRACT, EXTRACT_WINDOWS_INVENTORY, "windows-appliance");
         extraction.assertContains("extract/extract_windows-inventory.xml");
-        extraction.assertParameter("param.exclude.pattern.file", getTestCaseWorkbenchDir().resolve("configs/exclude-patterns.yaml"));
+        extraction.assertParameter(PARAM_EXCLUDE_PATTERN_FILE, getTestCaseWorkbenchDir().resolve("configs/exclude-patterns.yaml"));
 
-        PipelineStep selection = pipeline.step(Stage.EXTRACT, "execute-kotlin-script", "sumatrapdf");
-        selection.assertParameter("input.kotlin.script.file", getTestCaseWorkbenchDir().resolve("scripts/select-inventory.kts"));
+        PipelineStep selection = pipeline.step(Stage.EXTRACT, EXECUTE_KOTLIN_SCRIPT, "sumatrapdf");
+        selection.assertParameter(INPUT_KOTLIN_SCRIPT_FILE, getTestCaseWorkbenchDir().resolve("scripts/select-inventory.kts"));
         selection.assertContains("\"artifactIdPattern\":\"SumatraPDF-.*\"");
         selection.assertContains("\"inventoriesDir\":\"" + getTestCaseWorkbenchDir() + "/inventories\"");
 

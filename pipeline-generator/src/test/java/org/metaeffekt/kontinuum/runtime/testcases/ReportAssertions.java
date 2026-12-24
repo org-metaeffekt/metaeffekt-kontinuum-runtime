@@ -11,6 +11,9 @@ import java.util.List;
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_DOCUMENT_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_DOCUMENT_LANGUAGE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_DOCUMENT_TYPE;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -47,12 +50,12 @@ final class ReportAssertions {
      */
     static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
         List<PipelineStep> invocations = pipeline.findMavenInvocationsOfPom(CREATE_DOCUMENT_POM).stream()
-                .filter(invocation -> invocation.hasProperty("output.document.file", document)).toList();
+                .filter(invocation -> invocation.hasProperty(OUTPUT_DOCUMENT_FILE, document)).toList();
         assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document
                                             + ":\n" + pipeline);
         PipelineStep invocation = invocations.get(0);
-        invocation.assertParameter("param.document.type", type);
-        invocation.assertParameter("param.document.language", language);
+        invocation.assertParameter(PARAM_DOCUMENT_TYPE, type);
+        invocation.assertParameter(PARAM_DOCUMENT_LANGUAGE, language);
     }
 
     /**

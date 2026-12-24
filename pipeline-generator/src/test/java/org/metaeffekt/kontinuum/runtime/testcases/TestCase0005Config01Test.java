@@ -8,6 +8,14 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_DOWNLOAD;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.PORTFOLIO_UPLOAD;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_INVENTORY_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_GROUP_ID;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_NAME;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_VERSION;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_PROJECT_NAME;
 
 /**
  * Test case 0005: a portfolio manager project is configured, so the prepared inventory of asset {@code app} is
@@ -16,9 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * pipeline.
  */
 class TestCase0005Config01Test extends AbstractTestCase {
-
-    private static final String UPLOAD_PROCESSOR = "portfolio-upload";
-    private static final String DOWNLOAD_PROCESSOR = "portfolio-download";
     private static final String UPLOAD_POM = "prepare/prepare_portfolio-upload.xml";
     private static final String DOWNLOAD_POM = "aggregate/aggregate_portfolio-download.xml";
 
@@ -33,12 +38,12 @@ class TestCase0005Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_uploadsInventory() throws IOException {
-        assertUpload(generateLocalPipeline().step(Stage.PREPARE, UPLOAD_PROCESSOR, ASSET_ID));
+        assertUpload(generateLocalPipeline().step(Stage.PREPARE, PORTFOLIO_UPLOAD, ASSET_ID));
     }
 
     @Test
     void localPipeline_downloadsReportInventory() throws IOException {
-        PipelineStep download = generateLocalPipeline().step(Stage.PREPARE, DOWNLOAD_PROCESSOR, ASSET_ID);
+        PipelineStep download = generateLocalPipeline().step(Stage.PREPARE, PORTFOLIO_DOWNLOAD, ASSET_ID);
         assertDownload(download);
         download.assertContains(moveToReferenceInventory());
     }
@@ -59,17 +64,17 @@ class TestCase0005Config01Test extends AbstractTestCase {
 
     private void assertUpload(PipelineStep upload) {
         upload.assertContains(UPLOAD_POM);
-        upload.assertParameter("input.file", stageFile(Stage.PREPARE, ASSET_ID, PREPARED_INVENTORY));
-        upload.assertParameter("param.project.name", PORTFOLIO_PROJECT);
-        upload.assertParameter("param.asset.group.id", ASSET_ID + ":" + ASSET_VERSION);
-        upload.assertParameter("param.asset.name", ASSET_NAME);
-        upload.assertParameter("param.asset.version", ASSET_VERSION);
+        upload.assertParameter(INPUT_FILE, stageFile(Stage.PREPARE, ASSET_ID, PREPARED_INVENTORY));
+        upload.assertParameter(PARAM_PROJECT_NAME, PORTFOLIO_PROJECT);
+        upload.assertParameter(PARAM_ASSET_GROUP_ID, ASSET_ID + ":" + ASSET_VERSION);
+        upload.assertParameter(PARAM_ASSET_NAME, ASSET_NAME);
+        upload.assertParameter(PARAM_ASSET_VERSION, ASSET_VERSION);
     }
 
     private void assertDownload(PipelineStep download) {
         download.assertContains(DOWNLOAD_POM);
-        download.assertParameter("output.inventory.dir", portfolioDir() + "/");
-        download.assertParameter("param.project.name", PORTFOLIO_PROJECT);
+        download.assertParameter(OUTPUT_INVENTORY_DIR, portfolioDir() + "/");
+        download.assertParameter(PARAM_PROJECT_NAME, PORTFOLIO_PROJECT);
     }
 
     /**
