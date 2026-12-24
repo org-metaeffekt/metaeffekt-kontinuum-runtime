@@ -8,9 +8,16 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.ATTACH_METADATA;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.CYCLONEDX_TO_INVENTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.DOWNLOAD_ASSET;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.SCAN_DIRECTORY;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_BOM_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_INVENTORY_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_INVENTORY_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_URL;
 
 /**
  * Test case 0013 (configuration 02): the CycloneDX document has an empty components array. The conversion must still
@@ -25,31 +32,27 @@ class TestCase0013Config02Test extends AbstractTestCase {
     void localPipeline_convertsCycloneDxDocumentWithoutComponentsToInventory() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.FETCH, "download-asset", "sbom")
-                .assertParameter("param.asset.url", "file:" + getTestCaseWorkbenchDir().resolve("boms/" + BOM));
+        pipeline.step(Stage.FETCH, DOWNLOAD_ASSET, "sbom")
+                .assertParameter(PARAM_ASSET_URL, "file:" + getTestCaseWorkbenchDir().resolve("boms/" + BOM));
 
-        PipelineStep extraction = pipeline.step(Stage.EXTRACT, "cyclonedx-to-inventory", "sbom");
+        PipelineStep extraction = pipeline.step(Stage.EXTRACT, CYCLONEDX_TO_INVENTORY, "sbom");
         extraction.assertContains(POM);
-        extraction.assertParameter("input.bom.file", stageFile(Stage.FETCH, "sbom", BOM));
-        extraction.assertParameter("output.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
+        extraction.assertParameter(INPUT_BOM_FILE, stageFile(Stage.FETCH, "sbom", BOM));
+        extraction.assertParameter(OUTPUT_INVENTORY_FILE, stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
 
         // the converted inventory is the input of the following stage, and no directory scan runs
-        pipeline.step(Stage.PREPARE, "attach-metadata", "sbom")
-                .assertParameter("input.inventory.file", stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
-        assertThrows(AssertionError.class, () -> pipeline.step(Stage.EXTRACT, "scan-directory", "sbom"));
+        pipeline.step(Stage.PREPARE, ATTACH_METADATA, "sbom")
+                .assertParameter(INPUT_INVENTORY_FILE, stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
+        assertThrows(AssertionError.class, () -> pipeline.step(Stage.EXTRACT, SCAN_DIRECTORY, "sbom"));
     }
 
     @Test
     void gitlabPipeline_convertsCycloneDxDocumentWithoutComponentsToInventory() throws IOException {
         GeneratedPipeline pipeline = generateGitlabPipeline();
 
-        List<List<String>> invocations = pipeline.mavenInvocations().stream()
-                .filter(lines -> lines.get(0).contains(POM)).toList();
-        assertEquals(1, invocations.size(), pipeline.toString());
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dinput.bom.file='" + stageFile(Stage.FETCH, "sbom", BOM) + "'"), lines.toString());
-        assertTrue(lines.contains("-Doutput.inventory.file='"
-                + stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx") + "'"), lines.toString());
+        PipelineStep invocation = pipeline.mavenInvocation(POM);
+        invocation.assertParameter(INPUT_BOM_FILE, stageFile(Stage.FETCH, "sbom", BOM));
+        invocation.assertParameter(OUTPUT_INVENTORY_FILE, stageFile(Stage.EXTRACT, "sbom", "sbom-inventory.xlsx"));
     }
 
     @Test

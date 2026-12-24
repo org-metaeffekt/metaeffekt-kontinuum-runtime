@@ -8,6 +8,13 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 
 import java.io.IOException;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.DOWNLOAD_ASSET;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.ENRICH_WITH_REFERENCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.EXECUTE_KOTLIN_SCRIPT;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_KOTLIN_SCRIPT_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_ASSET_URL;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_REFERENCE_INVENTORY_DIR;
+
 /**
  * Test case 0001: the already prepared inventory of asset {@code app} is fetched, and the extraction script of the
  * nested asset {@code a} selects the inventory of the single artifact matching {@code a-.*} from the inventories of
@@ -20,17 +27,17 @@ class TestCase0001Config01Test extends AbstractTestCase {
     void localPipeline_resolvesAbsolutePaths() throws IOException {
         GeneratedPipeline pipeline = generateLocalPipeline();
 
-        pipeline.step(Stage.FETCH, "download-asset", "app")
-                .assertParameter("param.asset.url", "file:" + getTestCaseWorkspaceDir().resolve("02_prepared/app/app-inventory.xlsx"));
+        pipeline.step(Stage.FETCH, DOWNLOAD_ASSET, "app")
+                .assertParameter(PARAM_ASSET_URL, "file:" + getTestCaseWorkspaceDir().resolve("02_prepared/app/app-inventory.xlsx"));
 
-        PipelineStep selection = pipeline.step(Stage.EXTRACT, "execute-kotlin-script", "a");
-        selection.assertParameter("input.kotlin.script.file", getTestCaseWorkbenchDir().resolve("scripts/select-inventory.kts"));
+        PipelineStep selection = pipeline.step(Stage.EXTRACT, EXECUTE_KOTLIN_SCRIPT, "a");
+        selection.assertParameter(INPUT_KOTLIN_SCRIPT_FILE, getTestCaseWorkbenchDir().resolve("scripts/select-inventory.kts"));
         selection.assertContains("\"inventoriesDir\":\"" + getTestCaseWorkbenchDir() + "/inventories\"");
         selection.assertContains("\"artifactIdPattern\":\"a-.*\"");
 
-        pipeline.step(Stage.PREPARE, "enrich-with-reference", "app")
+        pipeline.step(Stage.PREPARE, ENRICH_WITH_REFERENCE, "app")
                 // the generator writes directories with a trailing slash
-                .assertParameter("param.reference.inventory.dir", getSharedWorkbenchDir().resolve("inventories/reference-inventory/inventory") + "/");
+                .assertParameter(PARAM_REFERENCE_INVENTORY_DIR, getSharedWorkbenchDir().resolve("inventories/reference-inventory/inventory") + "/");
 
         // Mirror step is not required for this test case
         pipeline.assertNoSteps(Stage.PRE);

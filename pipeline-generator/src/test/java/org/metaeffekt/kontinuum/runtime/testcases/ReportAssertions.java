@@ -2,6 +2,7 @@ package org.metaeffekt.kontinuum.runtime.testcases;
 
 import lombok.NoArgsConstructor;
 import org.metaeffekt.kontinuum.runtime.models.shared.Stage;
+import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +11,9 @@ import java.util.List;
 import static java.nio.file.Files.size;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_DOCUMENT_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_DOCUMENT_LANGUAGE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_DOCUMENT_TYPE;
 
 /**
  * Checks shared by the test cases of reports: the {@code create-document} invocations of a generated pipeline and the
@@ -45,13 +49,13 @@ final class ReportAssertions {
      * @param language the language, e.g. {@code de}
      */
     static void assertCreateDocumentIncluded(GeneratedPipeline pipeline, Path document, String type, String language) {
-        List<List<String>> invocations = extractDocumentInvocations(pipeline).stream()
-                .filter(lines -> lines.contains("-Doutput.document.file='" + document + "'")).toList();
+        List<PipelineStep> invocations = pipeline.findMavenInvocationsOfPom(CREATE_DOCUMENT_POM).stream()
+                .filter(invocation -> invocation.hasProperty(OUTPUT_DOCUMENT_FILE, document)).toList();
         assertEquals(1, invocations.size(), "Expected exactly one create-document invocation writing " + document
                                             + ":\n" + pipeline);
-        List<String> lines = invocations.get(0);
-        assertTrue(lines.contains("-Dparam.document.type='" + type + "'"), lines.toString());
-        assertTrue(lines.contains("-Dparam.document.language='" + language + "'"), lines.toString());
+        PipelineStep invocation = invocations.get(0);
+        invocation.assertParameter(PARAM_DOCUMENT_TYPE, type);
+        invocation.assertParameter(PARAM_DOCUMENT_LANGUAGE, language);
     }
 
     /**
@@ -59,16 +63,12 @@ final class ReportAssertions {
      * expected.
      */
     static void assertCreateDocumentCount(GeneratedPipeline pipeline, int expected) {
-        assertEquals(expected, extractDocumentInvocations(pipeline).size(), pipeline.toString());
+        assertEquals(expected, pipeline.findMavenInvocationsOfPom(CREATE_DOCUMENT_POM).size(), pipeline.toString());
     }
 
     static void assertDocumentCreated(Path document) throws java.io.IOException {
         assertTrue(Files.isRegularFile(document), "File was not created: " + document);
         assertTrue(size(document) > 0, "Document expected to be not empty: " + document);
 
-    }
-
-    private static List<List<String>> extractDocumentInvocations(GeneratedPipeline pipeline) {
-        return pipeline.mavenInvocations().stream().filter(lines -> lines.get(0).contains(CREATE_DOCUMENT_POM)).toList();
     }
 }

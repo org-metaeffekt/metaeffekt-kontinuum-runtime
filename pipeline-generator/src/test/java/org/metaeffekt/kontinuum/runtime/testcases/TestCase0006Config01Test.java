@@ -8,6 +8,13 @@ import org.metaeffekt.kontinuum.runtime.testcases.GeneratedPipeline.PipelineStep
 import java.io.IOException;
 import java.nio.file.Path;
 
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.AGGREGATE_SOURCES;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_INVENTORY_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.OUTPUT_TARGET_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_CONFIG_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_FAIL_ON_MISSING_SOURCES;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_PROTOCOL_FILE;
+
 /**
  * Test case 0006: the license documentation {@code ld} aggregates the sources of the artifacts in the merged
  * inventory of its report group. The {@code aggregate-sources} invocation is checked in the local and the GitLab
@@ -15,8 +22,6 @@ import java.nio.file.Path;
  * downloaded.
  */
 class TestCase0006Config01Test extends AbstractTestCase {
-
-    private static final String PROCESSOR = "aggregate-sources";
     private static final String POM = "util/util_aggregate-sources.xml";
 
     private static final String REPORT_ID = "ld";
@@ -35,7 +40,7 @@ class TestCase0006Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_aggregatesSources() throws IOException {
-        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, AGGREGATE_SOURCES, REPORT_GROUP);
         aggregation.assertContains(POM);
         assertSourceAggregation(aggregation);
     }
@@ -50,18 +55,18 @@ class TestCase0006Config01Test extends AbstractTestCase {
     void execution_aggregatesSources() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
-        runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        runLocalPipelineUntil(Stage.REPORT, AGGREGATE_SOURCES, REPORT_GROUP);
 
         assertFileExists(reportFile(SOURCES_DIR).resolve(SOURCE_ARCHIVE));
         assertFileExists(reportFile(PROTOCOL_FILE));
     }
 
     private void assertSourceAggregation(PipelineStep aggregation) {
-        aggregation.assertParameter("input.inventory.file", reportFile(MERGED_INVENTORY));
-        aggregation.assertParameter("output.target.dir", reportFile(SOURCES_DIR) + "/");
-        aggregation.assertParameter("param.config.file", getWorkbenchDir().resolve(CONFIG_FILE));
-        aggregation.assertParameter("param.protocol.file", reportFile(PROTOCOL_FILE));
-        aggregation.assertParameter("param.fail.on.missing.sources", false);
+        aggregation.assertParameter(INPUT_INVENTORY_FILE, reportFile(MERGED_INVENTORY));
+        aggregation.assertParameter(OUTPUT_TARGET_DIR, reportFile(SOURCES_DIR) + "/");
+        aggregation.assertParameter(PARAM_CONFIG_FILE, getWorkbenchDir().resolve(CONFIG_FILE));
+        aggregation.assertParameter(PARAM_PROTOCOL_FILE, reportFile(PROTOCOL_FILE));
+        aggregation.assertParameter(PARAM_FAIL_ON_MISSING_SOURCES, false);
     }
 
     private Path reportFile(String fileName) {

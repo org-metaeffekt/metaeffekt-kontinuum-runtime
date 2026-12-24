@@ -10,6 +10,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.metaeffekt.kontinuum.runtime.models.shared.DefaultProcessorCatalog.ProcessorIds.AGGREGATE_LICENSES;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.ENV_TMD_SOURCE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.INPUT_INVENTORY_FILE;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_REFERENCE_COMPONENTS_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_REFERENCE_INVENTORY_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_REFERENCE_LICENSES_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_TARGET_COMPONENTS_DIR;
+import static org.metaeffekt.kontinuum.runtime.models.shared.ProcessorParameterKey.PARAM_TARGET_LICENSES_DIR;
 
 /**
  * Test case 0007: the initial license documentation {@code ild} aggregates the licenses and components of the
@@ -18,8 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code cyclonedx-core-java} is aggregated.
  */
 class TestCase0007Config01Test extends AbstractTestCase {
-
-    private static final String PROCESSOR = "aggregate-licenses";
     private static final String POM = "util/util_aggregate-licenses.xml";
 
     private static final String REPORT_ID = "ild";
@@ -36,7 +42,7 @@ class TestCase0007Config01Test extends AbstractTestCase {
 
     @Test
     void localPipeline_aggregatesLicenses() throws IOException {
-        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        PipelineStep aggregation = generateLocalPipeline().step(Stage.REPORT, AGGREGATE_LICENSES, REPORT_GROUP);
         aggregation.assertContains(POM);
         assertLicenseAggregation(aggregation);
     }
@@ -51,21 +57,21 @@ class TestCase0007Config01Test extends AbstractTestCase {
     void execution_aggregatesLicenses() throws Exception {
         assertTmdConfigured();
         // the document generation after the aggregation requires the report templates of a workbench
-        runLocalPipelineUntil(Stage.REPORT, PROCESSOR, REPORT_GROUP);
+        runLocalPipelineUntil(Stage.REPORT, AGGREGATE_LICENSES, REPORT_GROUP);
 
         Path licenseFolder = reportFile(LICENSES_DIR).resolve(LICENSE_FOLDER);
         assertTrue(Files.isDirectory(licenseFolder), "License was not aggregated: " + licenseFolder);
     }
 
     private void assertLicenseAggregation(PipelineStep aggregation) {
-        aggregation.assertParameter("input.inventory.file", reportFile(MERGED_INVENTORY));
-        aggregation.assertParameter("param.reference.licenses.dir", workbenchDir(LICENSES_DIR));
-        aggregation.assertParameter("param.reference.components.dir", workbenchDir(COMPONENTS_DIR));
-        aggregation.assertParameter("param.reference.inventory.dir",
+        aggregation.assertParameter(INPUT_INVENTORY_FILE, reportFile(MERGED_INVENTORY));
+        aggregation.assertParameter(PARAM_REFERENCE_LICENSES_DIR, workbenchDir(LICENSES_DIR));
+        aggregation.assertParameter(PARAM_REFERENCE_COMPONENTS_DIR, workbenchDir(COMPONENTS_DIR));
+        aggregation.assertParameter(PARAM_REFERENCE_INVENTORY_DIR,
                 getSharedWorkbenchDir().resolve(REFERENCE_INVENTORY_DIR) + "/");
-        aggregation.assertParameter("param.target.licenses.dir", reportFile(LICENSES_DIR) + "/");
-        aggregation.assertParameter("param.target.components.dir", reportFile(COMPONENTS_DIR) + "/");
-        aggregation.assertParameter("env.tmd.source", TMD_SOURCE);
+        aggregation.assertParameter(PARAM_TARGET_LICENSES_DIR, reportFile(LICENSES_DIR) + "/");
+        aggregation.assertParameter(PARAM_TARGET_COMPONENTS_DIR, reportFile(COMPONENTS_DIR) + "/");
+        aggregation.assertParameter(ENV_TMD_SOURCE, TMD_SOURCE);
     }
 
     private Path reportFile(String fileName) {
