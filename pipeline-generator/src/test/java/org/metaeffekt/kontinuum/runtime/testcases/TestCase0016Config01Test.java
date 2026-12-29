@@ -8,6 +8,9 @@ import java.nio.file.Path;
 
 import static org.metaeffekt.kontinuum.runtime.testcases.ReportAssertions.*;
 
+/**
+ * Test case 0016 (Configuration 01): VR (English and German) and CR for a single asset, checked in both pipelines and executed.
+ */
 class TestCase0016Config01Test extends AbstractTestCase {
 
     @Test
